@@ -2,6 +2,29 @@
 
 What changed in each version, as a player sees it.
 
+## 0.1.3 (2026-12-25)
+
+The first chapter is a new story. It begins on the island, moves to a Thornwick full of new people, and ends when the road east opens. Some older places and people are away for now: the last two entries say which, and what happens to your saves.
+
+- **The day on the island.** The opening has more of the hero's childhood, and the day on Saltmere can be played in any order. The night, the morning after and the leaving are told in full.
+- **A new Thornwick.** Fifteen new people live in and around the village, and what they say changes as the chapter goes on. Skrimpa sells provisions, Grunk makes weapons, Bucklara sews armour and Burpina keeps the tavern.
+- **Two new quests.** In "The Mill Wolves" something is howling by the old mill. "Where's Nilo?" begins the day after, and leads to a cave that only the low tide uncovers.
+- **Mira.** A new companion, quick with a knife. She stays at your side until the chapter ends.
+- **Two new bosses.** Howlgrima fights with her two pups and changes once she is alone. The Keeper takes one of your commands away at the start of every round.
+- **New creatures.** Gullrak steals your coins and may fly off with them, but beat it and you get them back. Boingoar bounces through the fields, and Nessalt and Shellvoid live in the cave. In the rest of the Vale the Reedjab takes the place of the Copperbeak. The feathers and bestiary entries you already have stay yours.
+- **The first coins.** A new game starts with none, and monsters leave gold only once you have a pouch to keep it in. Skrimpa has one for you.
+- **Water and time.** High water cuts Thornwick off from the east and the north until the chapter is over. Until then the clock stands still, and only the story moves it.
+- **After the chapter.** The road east opens to Reedholm, the Goblin Warren opens, the travelling merchants pitch their tents, and news from the Vale starts to go round.
+- **Things to break and things to hear.** Some crates and barrels break open. Some of the things you find can be used from the bag to play a scene, such as a shell you hold to your ear.
+- **Rooms and nights.** The walls of most rooms are drawn from above, with one cornice and one skirting, so a room reads as a room. Trees at night are dark green instead of violet, people asleep close their eyes, and the story frames of the opening are redrawn.
+- **Easier to read.** Dialogue fills the whole box, which keeps its size while you create your hero. The emblem and name of a place sit in the middle of their banner.
+- **Fixes.**
+  - Close the game in the middle of an important scene, and it plays again from its start when you come back.
+  - When a scene leads to a battle, the rest of the scene waits until the battle is over.
+  - Waking up after a defeat no longer mentions lost gold when you lost none.
+- **Away for now.** The Sunken Archive is shut: its entrance is flooded. The baths of the Warmwell are closed. Thornwick's earlier villagers are away, among them Elder Hal, Nell, Pell, Brannock and Fenn, and so are their shops, quests and bounties. Oswin, Maelis and Corvin can't join a new party, and a new game can't get Nell's ferry glass, which makes the game run faster. None of this is deleted.
+- **Older saves keep working.** If your party had already left the island, it starts once from the beach on the Coast, with its levels, companions, gear and gold, and plays the new chapter from there. A line on the screen tells you so. A party still on the island stays where it is. Quests given by people who are away leave the journal but stay in your save, with the progress you made. An old party has to finish the chapter too before it can go back to Reedholm or the Warren, and finds no gold on monsters until it has the pouch.
+
 ## 0.1.2.1 (2026-12-24)
 
 A new beginning on a lighthouse island, a much larger Vale to cross, a town on a lake, and a long list of fixes from playing 0.1.2.

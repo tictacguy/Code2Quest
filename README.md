@@ -2,7 +2,7 @@
   <img src="docs/images/logo.png" alt="Code2Quest: The Eternal Codex" width="512">
 </p>
 
-Code2Quest: The Eternal Codex is a turn-based fantasy RPG with pixel art, played in your browser. Pick a class, gather a party, explore a valley full of people who remember what you did, and fight your way through a sunken library of rune magic.
+Code2Quest: The Eternal Codex is a turn-based fantasy RPG with pixel art, played in your browser. Pick a class, gather a party, explore a valley full of people who remember what you did, and find out what the sea is hiding when the tide goes out.
 
 It belongs to the classic console RPG family (towns, inns, a world map, menus, turn-based battles) but its world, characters, monsters and art are all its own.
 
@@ -19,20 +19,19 @@ It belongs to the classic console RPG family (towns, inns, a world map, menus, t
 | | |
 |---|---|
 | ![Saltmere, the hero's island: the lighthouse on its headland, with flower boxes, the well and the washing line on the step below](docs/images/saltmere.png) | ![Creating a hero: the class step, with the eight classes and the mage's portrait, stats and runes](docs/images/creator.png) |
-| ![Thornwick by day: Pell's Provisions behind its fence, and Brannock the smith outside his forge](docs/images/village.png) | ![Thornwick at night: the same corner in cool night colours, with the shop windows lit and the forge fire still glowing](docs/images/night.png) |
-| ![A battle in the meadows of the Vale against three gnawers, seen from behind the party](docs/images/battle.png) | ![The Sunken Archive by lantern light: dark stone halls, torches on the walls and chests at the edge of the light](docs/images/dungeon.png) |
+| ![Thornwick by day: Skrimpa's shop behind its fence, and Grunk the smith outside his forge](docs/images/village.png) | ![Thornwick at night: the same corner in cool night colours, with the shop windows lit and the forge fire still glowing](docs/images/night.png) |
+| ![A battle in the fields of the Vale, seen from behind the party](docs/images/battle.png) | ![A dungeon by lantern light, with the dark closing in at the edge of the light](docs/images/dungeon.png) |
 
 Every image above is the game itself, drawn by its own art tool exactly as the browser shows it.
 
 ## Features
 
 - **Pixel art in the browser.** The game stays sharp at any size, and the text keeps the same share of the screen on a laptop, a large display or a nearly square window. Maps blend grass, paths, sand and water at the pixel level, houses autotile, evenings and mornings outdoors take warm colours of their own, nights turn to cool night colours lit by lamps and windows, and your lantern lights the dark places.
-- **A classic party RPG.** Eight classes, each with its own look, four companions with their own personalities, gear, levels, shops and inns, and turn-based battles seen from behind the party, with bosses in arenas of their own. The guardian of the old archive notices your habits and adapts, and tells you when it does.
+- **A classic party RPG.** Eight classes, each with its own look, companions with their own personalities, gear, levels, shops and inns, and turn-based battles seen from behind the party, with bosses in arenas of their own. One boss changes once her pups are down, and another takes away one of your commands every round.
 - **Rune magic.** Twelve First Runes, found in the world and combined into spells.
 - **A world that remembers.** People remember what you did and talk about it, gossip spreads, companions approve or disapprove, and the chronicle records your deeds.
 - **A village with a day of its own.** People take short walks, stay at their work and go home to sleep at night, and almost anything you face has something to say when you look at it.
-- **A world that moves.** Factions gain and lose stores, raids and blights come and go, prices follow scarcity and your standing, and bounties let you step in. Close the game and the valley carries on for a few days.
-- **Generated dungeons** that keep their layout: same seed, same floors, and opened chests stay open.
+- **A world that moves.** After the first chapter, factions gain and lose stores, raids and blights come and go, and prices follow scarcity and your standing. Close the game and the valley carries on for a few days.
 - **Optional AI.** With a local [Ollama](https://ollama.com), or a cloud provider you choose, NPCs get extra lines of small talk, reactions and tales. It is never required, never blocks the game and never changes the rules.
 - **English and Italian.** The game starts in your browser's or system's language and can be switched in Settings at any time. The Italian text lives in `data/lang/it`, laid over the English data, and the tests check that nothing is left out.
 - **Safe saves.** Every slot lives in one SQLite file written in transactions, with automatic backups and versioned migrations.
@@ -49,7 +48,7 @@ You need [Rust](https://rustup.rs) 1.91 or newer.
 
 ```sh
 git clone https://github.com/tictacguy/code2quest.git
-cd Code2Quest
+cd code2quest
 cargo run --release
 ```
 
@@ -122,7 +121,7 @@ They are never written to `ai.toml`, saves, the answer cache or logs, and the se
 
 ## Status
 
-Chapter 1 is complete and playable from the prologue to the Sunken Archive: five areas, seven quests plus bounties, three bosses. The living world, the optional model, factions and regional events are in. Faction diplomacy, quests generated from scratch, sentient artifacts and the rest of the world are still to come. See [GAME_DESIGN.md](GAME_DESIGN.md) for the details.
+Chapter 1 is complete and playable, from the prologue on Saltmere to the road east out of Thornwick, with two main quests and two bosses. After it, Reedholm and the Goblin Warren are open to explore. The Sunken Archive, with its generated floors, is shut for now, and the earlier villagers of Thornwick are away with their quests and bounties. The living world, the optional model, factions and regional events are in. Faction diplomacy, quests generated from scratch, sentient artifacts and the rest of the world are still to come. See [GAME_DESIGN.md](GAME_DESIGN.md) for the details.
 
 ## For developers
 
