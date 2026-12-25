@@ -81,15 +81,7 @@ tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[signs]]
-at = [2, 3]
-scene = "parents_bed"
-
-[[signs]]
 at = [2, 4]
-scene = "parents_bed"
-
-[[signs]]
-at = [3, 3]
 scene = "parents_bed"
 
 [[signs]]
