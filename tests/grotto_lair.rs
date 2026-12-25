@@ -1,5 +1,5 @@
 //! The hall under the grotto, `grotto_lair`: what the party can look at before the fight, and that
-//! nobody gets to the heap of stones, or past the fight, without stepping into the circle.
+//! nobody gets past the stone table, to the heap of stones or the niches, without the fight.
 
 use code2quest::assets::Assets;
 use code2quest::content::Content;
@@ -12,10 +12,19 @@ const MAP: &str = "grotto_lair";
 /// Where the party comes in, in front of the way out.
 const ARRIVAL: Cell = (7, 11);
 const WAY_OUT: Cell = (7, 12);
-/// The heap of stones, the table and the books, as they stand on the map.
+/// The heap of stones, the wheel, the table and the books, as they stand on the map.
 const HEAP: [Cell; 3] = [(6, 5), (7, 5), (8, 5)];
+const WHEEL: [Cell; 3] = [(6, 2), (7, 2), (8, 2)];
 const TABLE: [Cell; 3] = [(6, 8), (7, 8), (8, 8)];
 const NICHES: [[Cell; 3]; 2] = [[(2, 2), (3, 2), (4, 2)], [(10, 2), (11, 2), (12, 2)]];
+/// The piles of books by the table, and the damp one.
+const PILES: [Cell; 2] = [(2, 8), (12, 8)];
+const DAMP_PILE: Cell = (3, 10);
+
+/// The first row past the table, from wall to wall: walking onto it starts the fight.
+fn line() -> BTreeSet<Cell> {
+    (2..=12).map(|x| (x, 7)).collect()
+}
 
 /// The circle in the floor, the heap's own cells left out.
 fn circle() -> BTreeSet<Cell> {
@@ -54,56 +63,91 @@ fn walk(c: &Content, shut: &BTreeSet<Cell>) -> BTreeSet<Cell> {
     seen
 }
 
+/// Whether one of these cells can be looked at from one of `from`.
+fn faced(from: &BTreeSet<Cell>, cells: &[Cell]) -> bool {
+    cells
+        .iter()
+        .any(|&at| beside(at).iter().any(|b| from.contains(b)))
+}
+
 #[test]
-fn the_books_the_table_and_the_circle_are_seen_before_the_circle_is_entered() {
+fn the_books_the_table_and_the_circle_are_seen_before_the_fight() {
     let c = content();
-    let aisles = walk(&c, &circle());
-    let faced = |cells: &[Cell]| {
-        cells
-            .iter()
-            .any(|&at| beside(at).iter().any(|b| aisles.contains(b)))
+    let near = walk(&c, &line());
+    let signs = &c.map(MAP).def.signs;
+    let scene_at = |at: Cell| {
+        let s = signs.iter().find(|s| s.at == at);
+        s.unwrap_or_else(|| panic!("nothing to read at {at:?}"))
+            .scene
+            .as_deref()
     };
-    for niche in &NICHES {
-        assert!(faced(niche), "the books at {niche:?} are out of reach");
+    for at in PILES {
+        assert!(!open(&c, at), "no books stand at {at:?}");
+        assert!(faced(&near, &[at]), "the books at {at:?} are out of reach");
+        assert_eq!(scene_at(at), Some("lair_books"), "{at:?}");
     }
+    assert!(!open(&c, DAMP_PILE) && faced(&near, &[DAMP_PILE]));
+    assert_eq!(scene_at(DAMP_PILE), None, "the damp pile has its own text");
     for at in TABLE {
         assert!(!open(&c, at), "nothing stands at {at:?}, the table's cell");
-        assert!(faced(&[at]), "the table at {at:?} is out of reach");
+        assert!(faced(&near, &[at]), "the table at {at:?} is out of reach");
+        assert_eq!(scene_at(at), Some("lair_table"), "{at:?}");
     }
-    let circle: Vec<Cell> = circle().into_iter().collect();
+    // The circle, on either side of the table.
+    for at in [(5, 7), (9, 7)] {
+        assert!(circle().contains(&at));
+        assert!(
+            faced(&near, &[at]),
+            "the circle at {at:?} cannot be looked at before the fight"
+        );
+        assert_eq!(scene_at(at), None, "the circle at {at:?} has its own text");
+    }
     assert!(
-        faced(&circle),
-        "the circle cannot be looked at from outside"
-    );
-    assert!(
-        beside(ARRIVAL).contains(&WAY_OUT) && aisles.contains(&WAY_OUT),
+        beside(ARRIVAL).contains(&WAY_OUT) && near.contains(&WAY_OUT),
         "the way out is shut before the fight"
     );
 }
 
 #[test]
-fn every_way_to_the_heap_of_stones_crosses_the_circle() {
+fn every_way_past_the_table_starts_the_fight() {
     let c = content();
     for at in HEAP {
         assert!(!open(&c, at), "the heap at {at:?} can be walked on");
     }
-    for at in circle() {
-        assert!(open(&c, at), "the circle at {at:?} cannot be entered");
+    for at in circle().into_iter().chain(line()) {
+        assert!(open(&c, at), "{at:?} cannot be walked on");
     }
-    let aisles = walk(&c, &circle());
-    for at in HEAP {
-        for next in beside(at) {
-            assert!(
-                !aisles.contains(&next),
-                "the heap is reached from {next:?} without crossing the circle"
-            );
-        }
+    let near = walk(&c, &line());
+    let [west, east] = NICHES;
+    for (what, cells) in [
+        ("heap", HEAP),
+        ("wheel", WHEEL),
+        ("west niche", west),
+        ("east niche", east),
+    ] {
+        assert!(
+            !faced(&near, &cells),
+            "the {what} is reached without the fight"
+        );
     }
-    // The fight starts on the whole circle and nowhere else.
-    for t in &c.map(MAP).def.triggers {
-        if t.scene == "keeper" {
-            assert_eq!(t.at.iter().copied().collect::<BTreeSet<_>>(), circle());
-        }
+    assert!(
+        near.iter().all(|at| at.1 > 7),
+        "a way round the fight: {near:?}"
+    );
+    // The fight starts on the whole row and nowhere else, until the Keeper is beaten.
+    let triggers = &c.map(MAP).def.triggers;
+    let fights: Vec<_> = triggers.iter().filter(|t| t.scene == "keeper").collect();
+    assert_eq!(fights.len(), 1, "one trigger starts the fight");
+    let t = fights[0];
+    assert_eq!(t.at.iter().copied().collect::<BTreeSet<_>>(), line());
+    assert!(t.repeat && t.save_before);
+    // After it, the niches can be read.
+    let all = walk(&c, &BTreeSet::new());
+    for niche in &NICHES {
+        assert!(
+            faced(&all, niche),
+            "the books at {niche:?} are out of reach"
+        );
     }
 }
 
