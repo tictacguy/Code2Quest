@@ -39,7 +39,7 @@ On the row under the level (the face; blocks):
 
 Under the face:
   scarp_shade, scarp_shade_sand   the shade a face casts on the row under it, on grass or sand.
-  scarp_shade_e  on plain grass right of an `e` side: the shade of the side wall.
+  scarp_shade_e  no longer placed: the engine draws the shade of a side wall (old maps may keep it).
   scarp_surf     (tools/art/coast.py) on the water under a face that stands in the sea.
 
 Every piece of a kind meets every other at the sides of its cell (each edge comes in at the

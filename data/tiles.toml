@@ -3334,6 +3334,32 @@ glyph = "#"
 color = "soil-1"
 layer = "ground"
 
+# A face one cell wide, a level's side on one hand and its own end on the other: the end, over the
+# face's own ground, so that no gap shows by the side.
+[[tile]]
+id = "scarp_earth_s_in_w_e"
+sprite = "scarp_earth_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "scarp_earth_s"
+inset = "e"
+
+[[tile]]
+id = "scarp_earth_s_in_e_w"
+sprite = "scarp_earth_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "scarp_earth_s"
+inset = "w"
+
 # The second row of a face two rows high, under a drop of two levels or more (earth).
 [[tile]]
 id = "scarp_earth_s_low"
@@ -3657,6 +3683,32 @@ encounter = 0
 glyph = "#"
 color = "stone-2"
 layer = "ground"
+
+# A face one cell wide, a level's side on one hand and its own end on the other: the end, over the
+# face's own ground, so that no gap shows by the side.
+[[tile]]
+id = "scarp_rock_s_in_w_e"
+sprite = "scarp_rock_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "scarp_rock_s"
+inset = "e"
+
+[[tile]]
+id = "scarp_rock_s_in_e_w"
+sprite = "scarp_rock_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "scarp_rock_s"
+inset = "w"
 
 # The second row of a face two rows high, under a drop of two levels or more (rock).
 [[tile]]
