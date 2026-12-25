@@ -2429,35 +2429,6 @@ XXXXXzzXXXXXXXXX
 zzzzzzzzzzzzzzzz
 
 # The low partition inside the lighthouse.
-sprite lh_part_h
-size 16 24
-frame base
-................
-................
-................
-................
-................
-................
-................
-mmmmmmmmmmmmmmmm
-XXXXXXXXXXXXXXXX
-nnnnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
-mmmmmmmmmmmmmmmm
-unUUUunUUUunUUUu
-unUUUunUUUunUUUu
-unUUUunUUUunUUUu
-unUUUunUUUunUUUu
-unUUUunUUUunUUUu
-unUUUunUUUunUUUu
-unUUUunUUUunUUUu
-unUUUunUUUunUUUu
-unUUUunUUUunUUUu
-unUUUunUUUunUUUu
-uuuuuuuuuuuuuuuu
-mmmmmmmmmmmmmmmm
-
-# The low partition inside the lighthouse.
 sprite lh_part_v
 size 16 24
 frame base
@@ -2514,27 +2485,6 @@ frame base
 ...mnUUUUUuuum..
 ...muuuuuuuuum..
 ...mmmmmmmmmmm..
-
-# The parapet before a hatch in the lighthouse.
-sprite lh_rail
-size 16 16
-frame base
-mmm..........mmm
-mXm..........mXm
-mnmmmmmmmmmmmmnm
-mnmXXXXXXXXXXmnm
-mnmnnnnnnnnnnmnm
-mnmmmmmmmmmmmmnm
-mnm.U..Uu..U.mnm
-mnm.U..Uu..U.mnm
-mnm.U..Uu..U.mnm
-mnm.U..Uu..U.mnm
-mnm.U..Uu..U.mnm
-mnm.U..Uu..U.mnm
-mnmmmmmmmmmmmmnm
-mnmUUUUUUUUUUmnm
-mnmmmmmmmmmmmmnm
-mmm..........mmm
 
 # The lighthouse, parents floor: the back of the round wall, rows 0-2, up to column 8 (tools/art/saltmere.py).
 sprite lh_parents_top
@@ -3027,62 +2977,4 @@ mllllmllllmllllm
 mllllmllllmllllm
 mmmmmmmmmmmmmmmm
 mmmmmmmmmmmmmmmm
-mmmmmmmmmmmmmmmm
-
-# A wall across the room, in the lighthouse.
-sprite lh_wall_attic
-size 16 24
-frame base
-mmmmmmmmmmmmmmmm
-5555555555555555
-4444444444444444
-4444444444444444
-4444444444444444
-3333333333333333
-mmmmmmmmmmmmmmmm
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uUUUUUuuuuuuuUUU
-uuuuuuuuuuuuuuuu
-uuuuuuuuuuuuuuuu
-mmmmmmmmmmmmmmmm
-
-# A wall across the room, in the lighthouse.
-sprite lh_wall_attic_w
-size 16 24
-frame base
-mmmmmmmmmmmmmmmm
-m555555555555555
-m444444444444444
-m444444444444444
-m444444444444444
-m333333333333333
-mmmmmmmmmmmmmmmm
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-mUUUUUuuuuuuuUUU
-muuuuuuuuuuuuuuu
-muuuuuuuuuuuuuuu
 mmmmmmmmmmmmmmmm
