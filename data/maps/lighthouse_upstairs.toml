@@ -15,8 +15,8 @@ grid = '''
 #...=...p><R#
 #n..........#
 #....12....x#
-##N..34....##
-###B....F.###
+##NB.34....##
+###.....F.###
 ######Z######
 '''
 
@@ -86,7 +86,7 @@ at = [11, 4]
 text = ["Books about places I've never seen."]
 
 [[signs]]
-at = [3, 8]
+at = [3, 7]
 text = ["Things the sea brought in: rope, corks, a bottle with no message."]
 
 [[signs]]
