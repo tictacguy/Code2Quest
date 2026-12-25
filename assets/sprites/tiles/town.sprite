@@ -2650,7 +2650,7 @@ mUnnnnnnUnnnnnnU
 mUnnnnnnUnnnnnnU
 mUnnnnnnUnnnnnnU
 mUnnnnnnUnnnnnnU
-nUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
 
 sprite stair_down_m_n
 size 16 32
@@ -2727,41 +2727,41 @@ uuuuKKKKKKKKKKKm
 sprite stair_down_w_s
 size 16 16
 frame base
-nUnnnnnnUnnnnnnU
-nUnnnnnnUnnnnnnU
-nUnnnnnnUnnnnnnU
-nUSSSSSSSSSSSSSS
-nUUUUUUUUUUUUUUU
-nUnnunnnUnunnnnU
-nUnnunnnUnunnnnU
-nUnnunnnUnunnnnU
-nUnnunnnUnunnnnU
-nUnnunnnUnunnnnU
-nUnnunnnUnunnnnU
-nUnnunnnUnunnnnU
-nUnnunnnUnunnnnU
-nUSSSSSSSSSSSSSS
-nUUUUUUUUUUUUUUU
-mmmmmmmmmmmmmmmm
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
 
 sprite stair_down_m_s
 size 16 16
 frame base
-UUUUUUuUUUUUUuuu
-UUUUUUuUUUUUUuuu
-UUUUUUuUUUUUUuuu
-SSSSSSSSSSSSSSSS
-UUUUUUUUUUUUUUUU
-uUUUUUuUUUUUuuuu
-uUUUUUuUUUUUuuuu
-uUUUUUuUUUUUuuuu
-uUUUUUuUUUUUuuuu
-uUUUUUuUUUUUuuuu
-uUUUUUuUUUUUuuuu
-uUUUUUuUUUUUuuuu
-uUUUUUuUUUUUuuuu
-SSSSSSSSSSSSSSSS
-UUUUUUUUUUUUUUUU
+nUUUUUuUUUUUUuuu
+nUUUUUuUUUUUUuuu
+nUUUUUuUUUUUUuuu
+nUSSSSSSSSSSSSSS
+nUUUUUUUUUUUUUUU
+nUUUUUuUUUUUuuuu
+nUUUUUuUUUUUuuuu
+nUUUUUuUUUUUuuuu
+nUUUUUuUUUUUuuuu
+nUUUUUuUUUUUuuuu
+nUUUUUuUUUUUuuuu
+nUUUUUuUUUUUuuuu
+nUUUUUuUUUUUuuuu
+nUSSSSSSSSSSSSSS
+nUUUUUUUUUUUUUUU
 mmmmmmmmmmmmmmmm
 
 sprite stair_down_e_s
@@ -3260,3 +3260,235 @@ UUUuUUUUUUUuUUUU
 uuUuuuuuuuUuuuuu
 aaUuaaaaaaUuaaaa
 .DUuDa.a.DUuDa.a
+
+sprite stair_down_round_w
+size 16 16
+frame base
+mUmmmmmmmmmmmmmm
+mU44444444444444
+mU33313333333313
+mU22222222222222
+mUKKKKKKKKKKKKKK
+mUSSSSSSSKKKKKKK
+mUnnnnnnUnnnnnnn
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+
+sprite stair_down_round_e
+size 16 16
+frame base
+mmmmmmmmmmmmmmm.
+444444444444444m
+333333313333333m
+222222222222222m
+nUKKKKKKKKKKKKKm
+nUKKKKKKKKKKKKKm
+nUKKKKKKKKKKKKKm
+nUSSSSSSSSSSSSSm
+nUUUUUUUUUUUUUUm
+nUuuuuuuuuuuuuKm
+nUuuuuuKKKKKuKKm
+nUuuuuuKKKKKuKKm
+nUuuuuuKKKKKuKKm
+nUSSSSSSSSSSSSSm
+nUUUUUUUUUUUUUUm
+mmmmmmmmmmmmmmm.
+
+sprite stair_rug
+size 16 16
+frame base
+yrrrrrrrrrrrrrry
+LRYYYYYYYYYYYYRL
+yRYRRRRYYRRRRYRy
+LRYRRRYooYRRRYRL
+yRYRRRYooYRRRYRy
+LRYRRRRYYRRRRYRL
+yRYYYYYYYYYYYYRy
+LrrrrrrrrrrrrrrL
+................
+................
+................
+................
+................
+................
+................
+................
+
+sprite stair_rug_l
+size 16 16
+frame base
+yrrrrrrrrrrrrrrr
+LRYYYYYYYYYYYYYY
+yRYRRRRYYRRRRRRR
+LRYRRRYooYRRRRRR
+yRYRRRYooYRRRRRR
+LRYRRRRYYRRRRRRR
+yRYYYYYYYYYYYYYY
+Lrrrrrrrrrrrrrrr
+................
+................
+................
+................
+................
+................
+................
+................
+
+sprite stair_rug_c
+size 16 16
+frame base
+rrrrrrrrrrrrrrrr
+YYYYYYYYYYYYYYYY
+RRRRRRRYYRRRRRRR
+RRRRRRYooYRRRRRR
+RRRRRRYooYRRRRRR
+RRRRRRRYYRRRRRRR
+YYYYYYYYYYYYYYYY
+rrrrrrrrrrrrrrrr
+................
+................
+................
+................
+................
+................
+................
+................
+
+sprite stair_rug_r
+size 16 16
+frame base
+rrrrrrrrrrrrrrry
+YYYYYYYYYYYYYYRL
+RRRRRRRYYRRRRYRy
+RRRRRRYooYRRRYRL
+RRRRRRYooYRRRYRy
+RRRRRRRYYRRRRYRL
+YYYYYYYYYYYYYYRy
+rrrrrrrrrrrrrrrL
+................
+................
+................
+................
+................
+................
+................
+................
+
+sprite stair_down_round_w_n
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+.m..............
+mUmmmmmmmmmmmmmm
+mU44444444444444
+mU33313333333313
+mU22212222222212
+mU22212222222212
+mU11111111111111
+mUKKKKKKKKKKKKKK
+mUSSSSSSSKKKKKKK
+mUnnnnnnUnnnnnnn
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+
+sprite stair_down_round_e_n
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+mmmmmmmmmmmmmmm.
+444444444444444m
+333333313333333m
+222222212222222m
+222222212222222m
+111111111111111m
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+UUUUUUUKKKKKKKKm
+uuuuuuKuuuuuuuKm
+uuuuuuKKKKKKKKKm
+uuuuuuKKKKKKKKKm
+uuuuuuKKKKKKKKKm
+uuuuuuKKKKKKKKKm
+uuuuuuKKKKKKKKKm
+
+sprite stair_down_round_w_s
+size 16 16
+frame base
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUnnnnnnUUUUUUUu
+mUSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+
+sprite stair_down_round_e_s
+size 16 16
+frame base
+nUuuuuKKKKKKKKKm
+nUuuuuKKKKKKKKKm
+nUuuuuKKKKKKKKKm
+nUSSSSSSSSSSSSSm
+nUUUUUUUUUUUUUUm
+nUuuuuuKKKKKuKKm
+nUuuuuuKKKKKuKKm
+nUuuuuuKKKKKuKKm
+nUuuuuuKKKKKuKKm
+nUuuuuuKKKKKuKKm
+nUuuuuuKKKKKuKKm
+nUuuuuuKKKKKuKKm
+nUuuuuuKKKKKuKKm
+nUSSSSSSSSSSSSSm
+nUUUUUUUUUUUUUUm
+mmmmmmmmmmmmmmm.
