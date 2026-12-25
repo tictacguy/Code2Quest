@@ -1,6 +1,6 @@
 [package]
 name = "code2quest"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 default-run = "code2quest"
 license = "MIT"
