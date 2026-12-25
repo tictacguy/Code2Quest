@@ -81,7 +81,7 @@ groups = [
 [[table]]
 id = "grotto"
 steps = 30
-backdrop = "bs_ruins"
+backdrop = "bs_grotto"
 groups = [
   { enemies = ["nessalt"], weight = 3 },
   { enemies = ["shellvoid"], weight = 2 },

@@ -43,7 +43,12 @@ fn assets(items: &str, meadow: bool) -> Assets {
             let t = if p == "data/items/keys.toml" {
                 format!("{t}\n{items}")
             } else if p == "data/start.toml" {
-                format!("{t}\nfirst_battle = \"ilka_cell\"\n")
+                // In place of the start's own first battle.
+                let kept: Vec<&str> = t
+                    .lines()
+                    .filter(|l| !l.starts_with("first_battle ="))
+                    .collect();
+                format!("{}\nfirst_battle = \"ilka_cell\"\n", kept.join("\n"))
             } else {
                 t.to_string()
             };

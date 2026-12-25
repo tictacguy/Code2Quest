@@ -97,8 +97,8 @@ fn sizes() -> [(&'static str, u16, u16, usize, f64); 3] {
 }
 
 /// The boy with the kite behind the class, the background and the points stands down to
-/// this row of the stage (his sprite: 64 rows from row 102).
-const BOY_BOTTOM: i64 = 166;
+/// this row of the stage (his sprite: 61 rows from row 99).
+const BOY_BOTTOM: i64 = 160;
 
 /// The screen row, in pixels, below the stage's row `y` as a scene paints the frame on a
 /// screen of `rows` cells `ch` pixels tall: zoomed to cover it, centred.

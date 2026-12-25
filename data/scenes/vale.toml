@@ -7,9 +7,18 @@ start = "a"
 [scene.nodes.a]
 say = [[
   "The ferry landing. A flat-bottomed boat is tied to the post, half full of rainwater.",
-  "A board is nailed above it: FERRY CLOSED UNTIL THE RIVER CALMS. FOR THE EAST ROAD: ASK AT THE INN.",
+  "A board is nailed above it: FERRY CLOSED UNTIL THE RIVER CALMS.",
   "The river runs fast and brown, west to the sea. Whatever lies across it, and down the east road, will have to wait.",
 ]]
+
+# The board by the Goblin Warren, until the way in opens at the end of Thornwick's chapter. After
+# that the board's own text is read (data/maps/vale.toml).
+[[scene]]
+id = "warren_board"
+start = "a"
+
+[scene.nodes.a]
+say = [["The entrance has caved in. There's no way through."]]
 
 [[scene]]
 id = "wayshrine"
@@ -121,3 +130,12 @@ say = [[
   "\"His last page. He asked me to keep it for the next one. And take ANIMA. You will need it further along the road.\"",
 ]]
 do = ["give:rootheart", "give:tidewright_page_6", "rune:anima", "codex:rootmother"]
+
+# The page alone, for whoever got the gift without it.
+[[scene]]
+id = "rootmother_last_page"
+start = "a"
+
+[scene.nodes.a]
+say = [["\"His last page. He asked me to keep it for the next one.\""]]
+do = ["give:tidewright_page_6"]

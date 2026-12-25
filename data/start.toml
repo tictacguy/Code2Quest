@@ -9,8 +9,13 @@ items = ["herb", "herb", "herb"]
 # Day 1 of Bloom, 08:00: the second season of the calendar, so this is day 29 counted from the
 # start.
 minute = 40800
-# The clock stands still until the boat leaves the island, and the party wears plain clothes
-# until Grandpa's wardrobe is opened. The opening sets both flags and the story clears them,
+# The clock stands still until chapter 1 is over, and the party wears plain clothes until
+# Grandpa's wardrobe is opened. The opening sets both flags and the story clears them,
 # so a save from before the island (0.1.2), which has neither, keeps its clock and clothes.
 clock = "!flag:clock_still"
 outfits = "!flag:plain_clothes"
+# Chapter 1: monsters leave gold only once Skrimpa has given the hero a pouch to keep it in.
+spoils_gold = "item:coin_pouch"
+# Shown once: before the first battle of the game, and on waking from the first defeat.
+first_battle = "first_battle"
+first_defeat = "first_defeat"

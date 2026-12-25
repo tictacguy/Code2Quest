@@ -227,6 +227,16 @@ def sheep_pen():
             ('w', hurdle(0, 5))]
 
 
+def sheep_pen_gored():
+    """The pen's stake by the gap with the marks of two horns: two short, deep notches side by side at
+    one height, pale torn wood on the lit edge and the dark of the hole beside it."""
+    frames = dict(sheep_pen())
+    g = frames['post']
+    for y, row in enumerate(('SUSu', 'SKSK', 'SKSK', 'nKUK'), 5):
+        g[y][6:10] = list(row)
+    return list(frames.items())
+
+
 def sprites():
     return [
         (TERRAIN, sprite_text('forest_floor', P, P, [('base', forest_floor())],
@@ -248,4 +258,6 @@ def sprites():
                                  'Arched plank door in a stone frame; anchored like door.')),
         (STRUCTURES, sprite_text('sheep_pen', 16, 16, sheep_pen(),
                                  'Woven hurdles between stakes: frames post n e s w, like fence.')),
+        (STRUCTURES, sprite_text('sheep_pen_gored', 16, 16, sheep_pen_gored(),
+                                 'The stake by the gap in the pen, two horn marks in it: frames as sheep_pen.')),
     ]

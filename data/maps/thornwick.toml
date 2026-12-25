@@ -1,8 +1,8 @@
 # Thornwick, the village at the heart of the Vale, at 90x60. Its buildings are drawn whole at the
 # hero's scale and stand on their door tiles, `block` on the rest of each foot (docs/ART_GUIDE.md).
 # Each house has its plot: a yard, a fence or a hedge, a garden. Earth paths curve between the plots
-# to the cobbled square with the statue and the well. Two terraces stand on level 1, the Warmwell's
-# to the north and Ada's to the north-east, up wide steps; the pond with its jetty lies south-west,
+# to the cobbled square with the statue and the well. Two terraces stand on level 1, Aldren's
+# to the north and Bucklara's to the north-east, up wide steps; the pond with its jetty lies south-west,
 # the farm and its fields south-east, and the gate south, where the road leaves for the Vale. The
 # heights are in thornwick.levels and the scarp pieces are the ones tools/art/levels.py places.
 
@@ -27,7 +27,7 @@ grid = '''
 &&&&&/.+,+.,......./..]....¤§].R,2...b2.,../../.......,..,...54,b.R.]....}}]..[[[[[..,&&&&
 &&&>>/......,..}}}}/bb].,..}}]oR....22.2b.,/../..............5o.,.G9].....,]..]...]....&&&
 &&&>>>.........}}}}/,b]....}}].G9....bb.b../../.,.......,...8F..,.SR]XXXXX.],.]XXX]....&&&
-&&&>>/.........}}}}/.b]....}}]oSR..2.2b.b..////......,......5S.bb..R]XX|XX.]..]X^X].,..&&&
+&&&>>/.........}}}}/.b]....}}]oSR..2.2b.b.././/......,......5S.bb..R]XX|XX.]..]X^X].,..&&&
 &&&&&/..XXXXXXX...,/.2].XXX}}]..R.2...,..........XXXXXXXXXXX54.b2b.R]..=...]..].=.]...&&&&
 &&&&&/..XXXXXXX.+.+/..].X0X..]..R....,...........XXXXXXXXXXX54.2b..R[[[=[[[[..[[=[[..,&&&&
 &&&&&/..XXX(XXX..../..]..=...]..R..,...,......,..XXXXXXXXXXX54..2.C6...=........=.....&&&&
@@ -44,26 +44,26 @@ grid = '''
 &&&&&/,........../.[[[[[[[[[........:::::::::::::::::....]}}....].=.],......]2/......,&/&&
 &&&../,........../.].......].......1:::::::::::::::::....]}}....].=.].......]b/.,.....&/&&
 &&&../.........../.].,...}}]....,...:::::::::::::::::...,]}},...].=.]..,....]./,......./&&
-&&&&./XXXXXXXXX../.].....}}]........:::::::YZ::::::::....]......].=.]XXXXXXX]b/.XXXXXXX/&&
-&&&&./XXXXXXXXX##/.]XXXXX..]...,....::::::::::::e::::....].XXXXX].=.]XXXXXXX]b/.XXXXXXX/&&
-&&&&./XXXXXXXXX.!/.]XX;XX..].......1:::::::::::::::::....].XX_XX].=.]XXXWXXX]b/.XXX?XXX/&&
-&&&&./XXXXaXXXX../.]..=....]........:::::::::::::::::....]...=..].=.]...=...]./.,..=..f/&&
-&&&&./////=///////.[[[=[[[[[........:::::::::::::::::....[[[[=[[[.=.[[[[=[[[[./////=////&&
+&&&&./XXXXXXXXX....].....}}]........:::::::YZ::::::::....]......].=.]XXXXXXX]b/.XXXXXXX/&&
+&&&&./XXXXXXXXX../.]XXXXX..]...,....::::::::::::e::::....].XXXXX].=.]XXXXXXX]b/.XXXXXXX/&&
+&&&&./XXXXXXXXX../.]XX;XX..].......1:::::::::::::::::....].XX_XX].=.]XXXWXXX]b/.XXX?XXX/&&
+&&&&./XXXXaXXXX....]..=....]........:::::::::::::::::....]...=..].=.]...=...]./.,..=.../&&
+&&&&./////=///////.[[[=[[[[[........:::::::::::::::::....[[[[=[[[.=.[[[[=[[[[./////=f///&&
 &&&.......=...........=.............:::::::::::::::::...1....=....=.....=..........=..&&&&
 &&&,......==========================:::::::::::::::::=================================&&&&
 &&&..b.b..==========================........===......=================================&&&&
 &&&..b.b....................................===........................................&&&
 &&&&.bb2............[[[[[[[[[[.............1===.....................///////////////////&&&
 &&&&....~~~~.,......]........][[[[[[[[[[.b..===..2[[[[[[[[[........./...........UUUUUUU&&&
-&&&&...~~~~~~.....,.].....}}}]]........]2...===.b.].......][[[[[[.../.,.........V...T.V&&&
-&&&&...~~~~~~.......].....}}}]].....}}}]...====...].....}}]]....].../.......,...V.T...V&&&
+&&&&...~~~~~~.....,.].....}}}]]........]2...===.b.].......][[[[[[.../.,.........Q.....V&&&
+&&&&...~~~~~~.......].....}}}]].....}}}]...====...].....}}]]....].../.......,.........V&&&
 &&&&..~~~~~~~~......].....}}}]].....}}}]bb.===..b.]..,..}}]]....].../..XXXXXXXXXV.....V&&&
-&&&.,.~~~~~~~~......]........]].....}}}]bb.===.1..].....}}]]....].../..XXXXXXXXXV..T..V&&&
+&&&.,.~~~~~~~~......]........]].....}}}]bb.===.1..].....}}]]....].../..XXXXXXXXXV.....V&&&
 &&&...~~~~~~~~~~....]........]]........]b..===....].......]]....].==...XXXX)XXXXUUUUUUU&&&
 &&&...~~~~~~~~~~....].XXXXX..]]........]b..===...b].......]]....].=./=======........../&&&
 &&&&,..~~~~~~~~~....].XXAXX..]].XXXXX..]2..====...].XXXXX.]].XXX].=./...........,,..,./&&&
 &&&&...~~~~~~~~~~77.]...=....]].XX*XX..]22..===.2.].XX;XX.]].X^X].=.///////////////////&&&
-&&&&...~~~~~~$$$$%7=[[[[=[[[[[]...=...,]....===...]...=...]]..=.].=...,...,.......,....&&&
+&&&&...~~~~~~qqqq%7=[[[[=[[[[[]...=...,]....===...]...=...]]..=.].=...,...,.......,....&&&
 &&&&..~~~~~~~~~~~77=....=.....[[[[=[[[[[....===...[[[[=[[[[[[[=[[.=.[[[[[[[[[[[[[[[[[[[&&&
 &&&&..~~~~~~~~~~...=....=.........=.......1.===.......=.......=...=.]}}}}}}}}}}}}}}}}}]&&&
 &&&&..~~~~~~~~~~...================================================.]}}}}}}}}}}}}}}}}}]&&&
@@ -79,10 +79,9 @@ grid = '''
 '''
 
 [legend]
+"q" = "dock_h_pond_rings"
+"Q" = "sheep_pen_gored"
 "o" = "bush"
-"!" = "crate"
-"#" = "barrel"
-"$" = "dock_h_pond"
 "%" = "dock_h_shore"
 "&" = "canopy"
 "(" = "elder_house"
@@ -121,7 +120,6 @@ grid = '''
 "M" = "scarp_earth_stairs_r"
 "R" = "scarp_earth_w"
 "S" = "scarp_shade"
-"T" = "sheep"
 "U" = "sheep_pen_h"
 "V" = "sheep_pen_v"
 "W" = "shop"
@@ -152,21 +150,45 @@ pos = [7, 8]
 at = [24, 45]
 to = "thornwick_cottage"
 pos = [4, 5]
+when = ["any:!flag:keeper_down|flag:nilo_met_after"]
+blocked = "I want to see Nilo."
+blocked_speaker = "mira"
 
 [[warps]]
 at = [72, 30]
 to = "shop"
 pos = [7, 7]
+when = ["any:!flag:keeper_down|flag:nilo_met_after"]
+blocked = "I want to see Nilo."
+blocked_speaker = "mira"
 
 [[warps]]
 at = [54, 15]
-to = "chapel"
-pos = [6, 10]
+to = "aldren_house"
+pos = [7, 8]
+
+[[warps]]
+at = [80, 11]
+to = "cards_house"
+pos = [4, 5]
+
+[[warps]]
+at = [54, 46]
+to = "school"
+pos = [5, 6]
+
+[[warps]]
+at = [62, 46]
+to = "dozzo_house"
+pos = [4, 5]
 
 [[warps]]
 at = [11, 14]
 to = "hal_house"
 pos = [6, 6]
+when = ["any:!flag:keeper_down|flag:nilo_met_after"]
+blocked = "I want to see Nilo."
+blocked_speaker = "mira"
 
 [[warps]]
 at = [71, 11]
@@ -198,90 +220,46 @@ at = [22, 30]
 to = "brannock_house"
 pos = [5, 5]
 
-[[npcs]]
-npc = "oswin"
-at = [67, 49]
-facing = "right"
+# Secrets: an old pot through the gap in the hedge east of Aldren's house, a hollow tree in the
+# clearing in the north-west wood, and a hollow log beside the forge's woodpile. Each shows what
+# it is and looks empty once taken.
 
-[[npcs]]
-npc = "dunstan"
-at = [75, 51]
-wander = 2
+# In the yard behind the tavern, to break open.
+[[chests]]
+id = "thornwick_crate"
+at = [16, 30]
+breaks = "crate"
+item = "herb"
 
-[[npcs]]
-npc = "hesper"
-at = [55, 30]
-when = ["!time:night"]
-wander = 1
+[[chests]]
+id = "tavern_barrel_1"
+at = [15, 29]
+breaks = "barrel"
+scene = "tavern_barrel"
 
-[[npcs]]
-npc = "kit"
-at = [47, 29]
-when = ["!time:night"]
-wander = 2
-
-[[npcs]]
-npc = "rook"
-at = [43, 55]
-when = ["!time:night"]
-facing = "right"
-
-[[npcs]]
-npc = "wynne"
-at = [47, 54]
-when = ["time:night"]
-facing = "left"
-
-[[npcs]]
-npc = "nell"
-at = [16, 47]
-when = ["!time:night"]
-facing = "left"
-
-[[npcs]]
-npc = "tamsin"
-at = [42, 28]
-when = ["!time:night"]
-wander = 1
-
-[[npcs]]
-npc = "villager_ada"
-at = [40, 31]
-when = ["!time:night"]
-wander = 3
-
-[[npcs]]
-npc = "villager_bram"
-at = [31, 28]
-when = ["!time:night"]
-wander = 2
-
-[[npcs]]
-npc = "brannock"
-at = [82, 31]
-when = ["!time:night"]
-facing = "down"
-
-# Secrets: Kit's old pot behind the hedge east of the Warmwell, a hollow tree in the clearing in
-# the north-west wood, and a hollow log beside the forge's woodpile. Each shows what it is and
-# looks empty once taken.
+[[chests]]
+id = "tavern_barrel_2"
+at = [16, 29]
+breaks = "barrel"
+scene = "tavern_barrel"
 
 [[chests]]
 id = "thornwick_nook"
 at = [45, 8]
 item = "fire_flask"
-gold = 40
 hidden = true
 look = "pot_old"
 look_open = "pot_old_empty"
 
+# A glint on the ground where the bramble path ends: the wooden ring, and no coins (the
+# first coins come with Skrimpa's pouch).
 [[chests]]
 id = "thornwick_clearing"
 at = [3, 10]
-gold = 35
+item = "wooden_ring"
 hidden = true
-look = "tree_hollow"
-look_open = "tree_hollow_empty"
+look = "glint"
+look_open = "forest_floor"
 
 [[chests]]
 id = "thornwick_woodpile"
@@ -292,46 +270,249 @@ look = "log_hollow"
 look_open = "log_hollow_empty"
 
 [[signs]]
-at = [9, 31]
-text = ["THE BARLEY & BELL. Beds, broth, and the best tonic in the Vale."]
+at = [11, 32]
+text = ["THE OFFENDED CLAM."]
 
 [[signs]]
 at = [71, 30]
-text = ["PELL'S PROVISIONS. Herbs, remedies, oddments."]
+text = ["TOO MUCH FOR EVERYTHING."]
 
 [[signs]]
 at = [82, 30]
-text = ["BRANNOCK'S FORGE. Blades mended while you wait (if you wait long)."]
+text = ["GRUNK'S FORGE. Blades mended while you wait (if you wait long)."]
 
 [[signs]]
 at = [43, 28]
-text = ["A weathered statue of a hooded scribe holding an open book. The plaque is worn smooth.", "Someone has left a sprig of barley at its feet."]
+scene = "statue"
 
 [[signs]]
 at = [48, 29]
-text = ["The village well. The rope is new; the bucket is not."]
+scene = "town_well"
 
-# The villagers' own houses: shut until their rooms are drawn.
-
-[[signs]]
-at = [80, 11]
-text = ["Bram's house. The door is shut, and something smells of burnt porridge."]
-
-[[signs]]
-at = [54, 46]
-text = ["Fenn's house. A towel hangs from the window to dry. Nobody answers."]
-
-[[signs]]
-at = [62, 46]
-text = ["Oswin's house. A pitchfork leans by the door. It is shut."]
-
-# The forge's own door, shut: Brannock works in the open bay in front of it.
+# The forge's own door, shut: Grunk works in the open bay in front of it.
 
 [[signs]]
 at = [83, 30]
-text = ["The door behind the bay is barred. Brannock does his work out here, where the air moves."]
+text = ["The door behind the bay is barred. Grunk does his work out here, where the air moves."]
 
-[[patches]]
-at = [44, 11]
-tile = "grass"
-when = ["flag:hedge_gap"]
+# Things to look at about the village: the empty sheep pen with its broken fence, the jetty, the
+# flowerbeds at Aldren's steps, the big wheat field, the pond and the washing.
+
+[[signs]]
+at = [80, 39]
+text = ["It is empty. A piece of the fence is missing, and the post bears the marks of two horns."]
+
+[[signs]]
+at = [17, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
+[[signs]]
+at = [51, 17]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [56, 17]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [50, 22]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [51, 22]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [56, 22]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [57, 22]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [68, 52]
+text = ["The wheat comes up to my waist. So much of it, for so few people."]
+
+[[signs]]
+at = [15, 44]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [27, 8]
+text = ["A shirt, a handkerchief and a pair of breeches. Three different sizes."]
+
+[[signs]]
+at = [84, 32]
+text = ["Wood cut with care. Every log has a C carved on it."]
+
+[[signs]]
+at = [14, 43]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [15, 43]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [15, 45]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [13, 46]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [14, 46]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [15, 46]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [16, 46]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [13, 48]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [14, 48]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [15, 48]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [16, 48]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [15, 49]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [15, 50]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [15, 51]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [68, 48]
+text = ["The wheat comes up to my waist. So much of it, for so few people."]
+
+[[signs]]
+at = [68, 49]
+text = ["The wheat comes up to my waist. So much of it, for so few people."]
+
+[[signs]]
+at = [68, 50]
+text = ["The wheat comes up to my waist. So much of it, for so few people."]
+
+[[signs]]
+at = [68, 53]
+text = ["The wheat comes up to my waist. So much of it, for so few people."]
+
+[[signs]]
+at = [68, 54]
+text = ["The wheat comes up to my waist. So much of it, for so few people."]
+
+[[signs]]
+at = [68, 55]
+text = ["The wheat comes up to my waist. So much of it, for so few people."]
+
+# The brambles at the end of the path, on both sides of the glint.
+
+[[signs]]
+at = [2, 9]
+text = ["The path ends in the brambles. There's no way through here."]
+
+[[signs]]
+at = [2, 11]
+text = ["The path ends in the brambles. There's no way through here."]
+
+[[signs]]
+at = [44, 28]
+scene = "statue"
+
+# Day 2: the place where Nilo played.
+[[signs]]
+at = [46, 28]
+scene = "nilo_empty_spot"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+# The rest of the jetty.
+[[signs]]
+at = [13, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
+[[signs]]
+at = [14, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
+[[signs]]
+at = [15, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
+[[signs]]
+at = [16, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
+# On day 3 Mira goes nowhere before seeing Nilo: not out of the gate, nor through the doors of
+# her mother, the archivist and the store, whose people no longer know her (the "when" of those
+# warps, where the line is hers).
+[[triggers]]
+id = "mira_gate"
+at = [[44, 58], [45, 58], [46, 58]]
+when = ["flag:keeper_down", "!flag:nilo_met_after"]
+scene = "mira_wants_nilo_gate"
+repeat = true
+
+# Day 2, out of Ommelda's door: he said to blow the whistle.
+[[triggers]]
+id = "whistle_hint"
+at = [[23, 46], [25, 46], [24, 47]]
+when = ["flag:night_passed", "!flag:keeper_down", "flag:asked_home", "!party:mira"]
+scene = "whistle_hint"
+
+# Day 2, back in town once the shells have been heard, if any was sold: by the gate, and by the
+# doors of Ommelda and Grumbolt for whoever hears them inside the walls.
+[[triggers]]
+id = "shells_sold"
+at = [[44, 56], [45, 56], [46, 56], [24, 47], [34, 47]]
+when = ["flag:night_passed", "!flag:keeper_down", "flag:heard_cave", "party:mira", "any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
+scene = "shells_sold"
+
+# The people of chapter 1 (data/npcs/thornwick_people.toml). Nilo is away on day 2, Mira is
+# here on day 1 only: on day 2 she is at home, and on day 3 she is with the hero.
+[[npcs]]
+npc = "nilo"
+at = [46, 28]
+when = ["any:!flag:night_passed|flag:keeper_down"]
+wander = 1
+
+[[npcs]]
+npc = "mira"
+at = [47, 27]
+when = ["!flag:night_passed"]
+facing = "left"
+
+[[npcs]]
+npc = "dozzo"
+at = [43, 55]
+facing = "right"
+
+[[npcs]]
+npc = "haybetta"
+at = [75, 51]
+wander = 2
+
+[[npcs]]
+npc = "grunk"
+at = [82, 31]
+facing = "down"

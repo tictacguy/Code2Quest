@@ -25,8 +25,8 @@
 use code2quest::assets::Assets;
 use code2quest::content::script::{Action, parse_action};
 use code2quest::content::{Content, Node};
-use code2quest::field::{Field, found_flag};
-use code2quest::game::{Character, GameState};
+use code2quest::field::{Field, Step, found_flag};
+use code2quest::game::{Character, Dir, GameState};
 use code2quest::render::Art;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -35,6 +35,12 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 type Excused = [(&'static str, &'static str, (i32, i32), &'static str)];
 
 const EXCUSED: &Excused = &[
+    (
+        "chapel",
+        "the map",
+        (0, 0),
+        "the spring keeps its map, but its building is Aldren's house now and no way leads in",
+    ),
     (
         "warren",
         "npc ilka",
@@ -49,6 +55,27 @@ const EXCUSED: &Excused = &[
         (55, 18),
         "the altar's flood and the swim back from the shrine's ledge land on the old quay, \
          above water only at the King's Still, the only time anyone reaches the shrine",
+    ),
+    (
+        "vale",
+        "arrival by the action `warp:vale:180:96`",
+        (180, 96),
+        "Mira turns the hero back on the bridge of the Drownway, where the trigger waits for \
+         keeper_down: by then the water that covers it has gone down",
+    ),
+    (
+        "vale",
+        "warp to archive_gate",
+        (72, 26),
+        "the Sunken Archive is shut: its entrance waits for archive_reopened, which nothing sets \
+         yet, and the bridge on the way there is under water until the chapter is over",
+    ),
+    (
+        "coast",
+        "warp to grotto",
+        (7, 9),
+        "the mouth of the grotto lies under the sea but for the Ebb, and opens only to a party \
+         that knows of it and has Mira: the_grotto_is_reached_at_the_ebb_and_only_then walks it",
     ),
 ];
 
@@ -148,7 +175,7 @@ fn flags_set(c: &Content) -> BTreeSet<String> {
     out
 }
 
-/// The flags the patches of map `id` hang on.
+/// The flags the patches of map `id` hang on: set, or not set yet (a flood that goes down).
 fn gates(c: &Content, id: &str) -> BTreeSet<String> {
     let d = &c.map(id).def;
     d.patches
@@ -156,7 +183,7 @@ fn gates(c: &Content, id: &str) -> BTreeSet<String> {
         .map(|p| &p.when)
         .chain(d.patch_sets.iter().map(|p| &p.when))
         .flatten()
-        .filter_map(|w| w.strip_prefix("flag:"))
+        .filter_map(|w| w.strip_prefix('!').unwrap_or(w).strip_prefix("flag:"))
         .map(str::to_string)
         .collect()
 }
@@ -268,7 +295,8 @@ fn targets(c: &Content, id: &str, field: &Field) -> BTreeMap<Target, (Use, Vec<S
             put(format!("npc {}", p.npc), p.at, Use::Talk, &p.when);
         }
     }
-    for (npc, n) in &c.npcs {
+    // A parked NPC's schedule is never read.
+    for (npc, n) in c.npcs.iter().filter(|(_, n)| !n.parked) {
         if !talks(npc) {
             continue;
         }
@@ -391,12 +419,16 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
                 }
             }
         }
-        // Walk again with each flag a patch hangs on: what that opens is reached once the
-        // flag is set, from every arrival, if it is still there then.
-        let mut opened: BTreeMap<&Target, Vec<String>> = BTreeMap::new();
-        for flag in gates(c, id) {
+        // Walk again with each flag a patch hangs on, then with all those the data sets at
+        // once: what that opens is reached by then, from every arrival, if it is still there.
+        let gates = gates(c, id);
+        let mut steps: Vec<BTreeSet<String>> =
+            gates.iter().map(|f| BTreeSet::from([f.clone()])).collect();
+        steps.push(gates.intersection(&set).cloned().collect());
+        let mut opened: BTreeMap<&Target, Vec<BTreeSet<String>>> = BTreeMap::new();
+        for flags in steps {
             let mut gx = g.clone();
-            gx.flags.insert(flag.clone());
+            gx.flags.extend(flags.iter().cloned());
             let fx = Field::enter(id, &gx, c);
             let walks: Vec<_> = starts.iter().map(|&at| reach(c, &fx, at)).collect();
             for t in cut_off.keys() {
@@ -406,7 +438,7 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
                 let more: Vec<String> = when
                     .iter()
                     .filter_map(|w| w.strip_prefix("flag:"))
-                    .filter(|f| *f != flag && set.contains(*f))
+                    .filter(|f| !flags.contains(*f) && set.contains(*f))
                     .map(str::to_string)
                     .collect();
                 if !more.is_empty() {
@@ -418,22 +450,23 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
                             .iter()
                             .all(|&at| within_reach(c, &ft, &reach(c, &ft, at), t.at, *how))
                     {
-                        opened.entry(t).or_default().push(flag.clone());
+                        opened.entry(t).or_default().push(flags.clone());
                     }
                 } else if gx.check_all(when, c)
                     && walks
                         .iter()
                         .all(|seen| within_reach(c, &fx, seen, t.at, *how))
                 {
-                    opened.entry(t).or_default().push(flag.clone());
+                    opened.entry(t).or_default().push(flags.clone());
                 }
             }
         }
         for (t, from) in cut_off {
             let flags = opened.get(t).cloned().unwrap_or_default();
-            if flags.iter().any(|f| set.contains(f)) {
+            if flags.iter().any(|f| f.is_subset(&set)) {
                 continue;
             }
+            let flags: Vec<String> = flags.into_iter().flatten().collect();
             let what = if flags.is_empty() {
                 format!("out of reach from {}", from.join("; "))
             } else {
@@ -510,6 +543,155 @@ fn from_every_arrival_the_party_reaches_every_door_warp_chest_sign_lever_plate_a
     );
 }
 
+/// A new game with these flags set.
+fn with_flags(c: &Content, flags: &[&str]) -> GameState {
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
+    let mut g = GameState::new(1, hero, c);
+    g.flags.extend(flags.iter().map(|f| f.to_string()));
+    g
+}
+
+/// The arrivals on `to` that the party `g` gets by walking map `id` from `from`: every step onto
+/// a warp from a cell it reaches, by the game's own rule.
+fn ways(c: &Content, g: &GameState, id: &str, from: (i32, i32), to: &str) -> BTreeSet<(i32, i32)> {
+    let field = Field::enter(id, g, c);
+    let seen = reach(c, &field, from);
+    let mut out = BTreeSet::new();
+    for w in &c.map(id).def.warps {
+        for dir in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
+            let (dx, dy) = dir.delta();
+            let mut g = g.clone();
+            (g.x, g.y) = (w.at.0 - dx, w.at.1 - dy);
+            if !seen.contains(&(g.x, g.y)) {
+                continue;
+            }
+            if let Step::Warp(map, x, y) = field.step(&g, dir, c)
+                && map == to
+            {
+                out.insert((x, y));
+            }
+        }
+    }
+    out
+}
+
+/// Thornwick's side of the Vale is an island until the Keeper is down: from the town's gate the
+/// party gets to the coast, the tower, the shrine, the warren and the hollow wood, not to Reedholm
+/// or the archive. Then the Drownway rises, and it is the only way across: nobody gets to
+/// Reedholm around the cell where Mira turns the hero back.
+#[test]
+fn thornwick_is_cut_off_until_the_keeper_is_down() {
+    let c = load_with(&[]);
+    let gate = (66, 77);
+    let bridge = (181, 96);
+    // Doors by the cell they stand on: whether one opens is another matter.
+    let door = |to: &str| {
+        let warps = &c.map("vale").def.warps;
+        let w = warps.iter().find(|w| w.to == to);
+        w.unwrap_or_else(|| panic!("no way to {to}")).at
+    };
+    let near = [
+        ("the coast", door("coast"), Use::Step),
+        ("the warren", door("warren"), Use::Step),
+        ("the hollow wood", door("rootmother_hollow"), Use::Step),
+        ("the tower", (151, 109), Use::Face),
+        ("the shrine", (73, 118), Use::Face),
+    ];
+    let (reedholm, archive) = (door("reedholm"), door("archive_gate"));
+
+    let before = with_flags(&c, &["night_passed"]);
+    let after = with_flags(&c, &["night_passed", "keeper_down"]);
+    for (g, down) in [(&before, false), (&after, true)] {
+        let field = Field::enter("vale", g, &c);
+        let seen = reach(&c, &field, gate);
+        for (what, at, how) in near {
+            assert!(
+                within_reach(&c, &field, &seen, at, how),
+                "{what} is out of reach from Thornwick"
+            );
+        }
+        for y in 51..=56 {
+            assert!(!seen.contains(&(67, y)), "the north bridge is open at {y}");
+        }
+        assert_eq!(
+            seen.contains(&reedholm),
+            down,
+            "Reedholm, Keeper down: {down}"
+        );
+        assert!(down || !seen.contains(&archive), "the archive is open");
+    }
+
+    let field = Field::enter("vale", &after, &c);
+    let open = |x: i32, y: i32| (x, y) != bridge && c.walk_at(|x, y| field.tile(x, y), x, y);
+    let mut seen = BTreeSet::from([gate]);
+    let mut queue = VecDeque::from([gate]);
+    while let Some((x, y)) = queue.pop_front() {
+        for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+            if open(n.0, n.1) && seen.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    assert!(
+        !seen.contains(&reedholm),
+        "Reedholm is reached around {bridge:?}, where Mira turns the hero back"
+    );
+}
+
+/// At the Ebb the party walks from where the boat lands to the circle in the hall under the
+/// grotto, and all the way back. At any other time the sea shuts the grotto's mouth, and at the
+/// Ebb it stays shut to a party that does not know of it.
+#[test]
+fn the_grotto_is_reached_at_the_ebb_and_only_then() {
+    let c = load_with(&[]);
+    let landing = (15, 33);
+    let circle = (7, 7);
+    let mut ebb = with_flags(&c, &["night_passed", "grotto_known"]);
+    ebb.recruit("mira", &c);
+
+    let mouth = ways(&c, &ebb, "coast", landing, "grotto");
+    assert_eq!(mouth, BTreeSet::from([(5, 22)]), "the way into the grotto");
+    let door = ways(&c, &ebb, "grotto", (5, 22), "grotto_lair");
+    assert_eq!(door, BTreeSet::from([(7, 11)]), "the way into the hall");
+    let hall = Field::enter("grotto_lair", &ebb, &c);
+    assert!(
+        reach(&c, &hall, (7, 11)).contains(&circle),
+        "the circle is out of reach from the hall's door"
+    );
+
+    assert!(
+        reach(&c, &hall, circle).contains(&(7, 11)),
+        "no way back from the circle to the hall's door"
+    );
+    let out = ways(&c, &ebb, "grotto_lair", (7, 11), "grotto");
+    assert_eq!(out, BTreeSet::from([(23, 2)]), "the way out of the hall");
+    let sand = ways(&c, &ebb, "grotto", (23, 2), "coast");
+    assert_eq!(sand, BTreeSet::from([(9, 11)]), "the way out of the grotto");
+    let coast = Field::enter("coast", &ebb, &c);
+    assert!(
+        reach(&c, &coast, (9, 11)).contains(&landing),
+        "no way back from the grotto to the landing"
+    );
+
+    for (flags, why) in [
+        (&["grotto_known"][..], "before the Ebb"),
+        (
+            &["night_passed", "grotto_known", "keeper_down"][..],
+            "once the sea is back",
+        ),
+        (&["night_passed"][..], "to a party that does not know of it"),
+    ] {
+        let mut g = with_flags(&c, flags);
+        g.recruit("mira", &c);
+        let mouth = ways(&c, &g, "coast", landing, "grotto");
+        assert!(mouth.is_empty(), "the grotto opens {why}");
+    }
+    let alone = with_flags(&c, &["night_passed", "grotto_known"]);
+    let mouth = ways(&c, &alone, "coast", landing, "grotto");
+    assert!(mouth.is_empty(), "the grotto opens without Mira");
+}
+
 /// Two copies of one small map that the party enters by a warp on its west side: in one the
 /// way to the east room is open, in the other a wall shuts it. The check must find the chest,
 /// the sign and the npc in the shut room, and nothing in the open one.
@@ -549,7 +731,7 @@ at = [7, 3]
 text = ["East room."]
 
 [[npcs]]
-npc = "hal"
+npc = "grunk"
 at = [6, 2]
 "##
         )
@@ -574,7 +756,7 @@ at = [6, 2]
         BTreeSet::from([
             "chest reach_shut_chest".to_string(),
             "sign".to_string(),
-            "npc hal".to_string(),
+            "npc grunk".to_string(),
         ]),
     );
 }
@@ -725,4 +907,77 @@ do = ["set:reach_gate_open"]
                 .to_string(),
         )],
     );
+}
+
+/// Two copies of a map whose east room opens with one flag and holds a warp that is there only
+/// with a second one. A scene sets the first flag, and the second on one map only. There the
+/// warp counts as reached, with the two flags together; on the other nothing ever brings it
+/// there, and the check still says so.
+#[test]
+fn a_thing_that_asks_for_a_flag_of_its_own_counts_only_if_something_sets_that_too() {
+    let map = |id: &str, own: &str| {
+        format!(
+            r##"
+id = "{id}"
+name = "Test"
+kind = "interior"
+region = "Test"
+grid = '''
+#########
+#...#...#
+....#...#
+#...#...#
+#########
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+
+[[warps]]
+at = [0, 2]
+to = "{id}"
+pos = [1, 2]
+
+[[warps]]
+at = [7, 1]
+to = "{id}"
+pos = [1, 2]
+when = ["flag:{own}"]
+
+[[patches]]
+at = [4, 2]
+tile = "floor_wood"
+when = ["flag:reach_pair_open"]
+"##
+        )
+    };
+    let both = map("reach_pair_both", "reach_pair_own");
+    let one = map("reach_pair_one", "reach_pair_never");
+    let scene = r#"
+[[scene]]
+id = "reach_pair_scene"
+start = "a"
+
+[scene.nodes.a]
+say = [["The wall swings back."]]
+do = ["set:reach_pair_open", "set:reach_pair_own"]
+"#;
+    let c = load_with(&[
+        ("data/maps/reach_pair_both.toml", &both),
+        ("data/maps/reach_pair_one.toml", &one),
+        ("data/scenes/reach_pair.toml", scene),
+    ]);
+    let found = out_of_reach(&c, &[]);
+    let on = |id: &str| found.iter().filter(|f| f.map == id).collect::<Vec<_>>();
+    assert!(
+        on("reach_pair_both").is_empty(),
+        "{:?}",
+        on("reach_pair_both")
+    );
+    let left = on("reach_pair_one");
+    assert_eq!(left.len(), 1, "{left:?}");
+    assert_eq!(left[0].thing, "warp to reach_pair_one");
+    assert_eq!(left[0].at, (7, 1));
+    assert!(left[0].what.starts_with("out of reach from"), "{left:?}");
 }

@@ -112,9 +112,22 @@ const BANK: (f32, f32) = (-4.0, 0.0);
 const STONE: i32 = 4;
 const STONE_R: (f32, f32) = (1.9, 2.7);
 /// The side of a cell with an `inset` shows its neighbour's ground in a strip this many
-/// pixels wide, darkened this much towards the ink on the east side, the shade of the bank.
+/// pixels wide.
 pub const INSET: i32 = 3;
-pub const INSET_SHADE: f32 = 0.35;
+/// The shade east of a scarp, from its wall on: how many in sixteen pixels of each column are
+/// in it, the strip of the `inset` and one more whole, then thinning out.
+pub const SCARP_SHADE: [i32; 7] = [16, 16, 16, 16, 12, 8, 4];
+/// Beside the face at a scarp's south end the shade thins out down to nothing at this row of
+/// the face's last cell.
+const SCARP_SHADE_END: i32 = 13;
+/// Under the scarp's north corner the shade opens aslant: its first column starts at this row
+/// of the cell, each of the others one lower.
+const SCARP_SHADE_START: i32 = 3;
+/// The rows under a face that its own shade (`scarp_shade`) darkens.
+const FACE_SHADE: i32 = 4;
+/// The order in which four pixels one under the other fill, each column a row further on than
+/// the one before, so every column has its own share.
+const DITHER: [i32; 4] = [0, 8, 4, 12];
 
 /// Signed distance in pixels from a point (`dx`, `dy`) away from a corner of the cells to the
 /// ground covering `cells` of the four that meet there (bit 0 the top left, 1 the top right,
@@ -567,15 +580,6 @@ impl<'a> Painter<'a> {
         self.ground(x, y)
     }
 
-    /// `col` in the shade of the bank when the world pixel lies in an east inset strip.
-    fn shaded(&self, col: Rgb, wx: i32, wy: i32) -> Rgb {
-        if self.strip(wx, wy) == 1 {
-            col.lerp(INK, INSET_SHADE)
-        } else {
-            col
-        }
-    }
-
     /// The frame a sprite with an `[anim]` table shows now at this cell; None for one
     /// without a table.
     pub fn anim_frame<'s>(
@@ -635,8 +639,7 @@ impl<'a> Painter<'a> {
     /// The colour of the ground at a world pixel.
     pub fn ground_px(&self, wx: i32, wy: i32) -> Rgb {
         let (x, y) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
-        let col = self.ground_of(self.source(x, y, wx, wy), wx, wy);
-        self.shaded(col, wx, wy)
+        self.ground_of(self.source(x, y, wx, wy), wx, wy)
     }
 
     /// The colour of the ground at a world pixel, the ground of cell (`tx`, `ty`) its own.
@@ -1225,7 +1228,6 @@ impl<'a> Painter<'a> {
             return false;
         }
         let corner = self.corner(own, cx, cy, at);
-        let shade = self.strip(at.0, at.1) == 1;
         let textures = self.textures(&corner, tx, ty);
         let texel = |k: usize, wx: i32, wy: i32| self.sample(textures[k], wx, wy);
         for y in y0..y1 {
@@ -1237,15 +1239,7 @@ impl<'a> Painter<'a> {
                 } else {
                     self.colour(&corner, wx, wy, |k| texel(k, wx, wy))
                 };
-                c.set(
-                    x,
-                    y,
-                    if shade {
-                        col.lerp(INK, INSET_SHADE)
-                    } else {
-                        col
-                    },
-                );
+                c.set(x, y, col);
             }
         }
         true
@@ -1360,6 +1354,159 @@ impl<'a> Painter<'a> {
         None
     }
 
+    /// Whether a cell of the map has no wall in it: floor, or something standing on it.
+    fn open(&self, tx: i32, ty: i32) -> bool {
+        self.tile(tx, ty).is_some() && !self.wallish(tx, ty)
+    }
+
+    /// Whether the wall at a cell shows its front: there is floor below it and it runs left or
+    /// right, or something hangs on it, or it is the upper row of such a wall.
+    fn wall_front(&self, tx: i32, ty: i32) -> bool {
+        let runs = self.wallish(tx - 1, ty) || self.wallish(tx + 1, ty);
+        match self.structure(tx, ty) {
+            Some((Autotile::Overlay, _)) => {}
+            Some((Autotile::Wall, _)) if runs => {}
+            _ => return false,
+        }
+        self.open(tx, ty + 1) || self.wall_front(tx, ty + 1)
+    }
+
+    /// The piece of a wall seen from above at a cell (of `WALL_PIECES`), indoors: the sides
+    /// of a room, the wall at its bottom, what divides it. None where the wall shows its front
+    /// or stands alone in one cell, and inside a wall thicker than one cell.
+    fn wall_piece(&self, tx: i32, ty: i32) -> Option<&'static str> {
+        if self.field.kind != MapKind::Interior || self.wall_front(tx, ty) {
+            return None;
+        }
+        let (w, e) = (self.wallish(tx - 1, ty), self.wallish(tx + 1, ty));
+        let (open_w, open_e) = (self.open(tx - 1, ty), self.open(tx + 1, ty));
+        if self.open(tx, ty + 1) {
+            return self.wallish(tx, ty - 1).then_some("v_end");
+        }
+        match (self.wall_front(tx - 1, ty), self.wall_front(tx + 1, ty)) {
+            (true, true) => return Some("tee"),
+            (true, false) if open_e => return Some("tee_l"),
+            (false, true) if open_w => return Some("tee_r"),
+            (true, false) => return Some("side_r_tee"),
+            (false, true) => return Some("side_l_tee"),
+            _ => {}
+        }
+        if self.open(tx, ty - 1) {
+            return Some(match (w, e) {
+                (false, false) => "v_top",
+                (true, _) if open_e => "bottom_r",
+                (_, true) if open_w => "bottom_l",
+                _ => "bottom",
+            });
+        }
+        match (open_w, open_e) {
+            (true, true) => Some("v"),
+            (false, true) => Some("side_l"),
+            (true, false) => Some("side_r"),
+            _ if !self.wallish(tx, ty - 1) => None,
+            _ => match (w, e) {
+                (true, true) => Some("bottom_tee"),
+                (false, true) => Some("corner_l"),
+                (true, false) => Some("corner_r"),
+                _ => None,
+            },
+        }
+    }
+
+    /// Which row of a wall two cells high seen from the front a cell is: `up` or `low`. None for
+    /// a wall one cell high, which has its cornice and its skirting in the same cell.
+    fn wall_row(&self, tx: i32, ty: i32) -> Option<&'static str> {
+        if !self.wall_front(tx, ty) {
+            None
+        } else if self.wall_front(tx, ty + 1) {
+            Some("up")
+        } else {
+            self.wall_front(tx, ty - 1).then_some("low")
+        }
+    }
+
+    /// The frame of a wall's sprite at a cell where its front would be `front` (l, c or r): one
+    /// of `WALL_PIECES`, if the sprite has them and the cell is indoors.
+    fn wall_frame(&self, sp: &'a Sprite, tx: i32, ty: i32, front: &str) -> &'a Frame {
+        let plain = sp.frame_or_first(front);
+        if self.field.kind != MapKind::Interior {
+            return plain;
+        }
+        let piece = self.wall_piece(tx, ty);
+        let row = match piece {
+            None => self.wall_row(tx, ty),
+            // It shows a little of the walls it joins.
+            Some("tee" | "tee_l" | "tee_r") => {
+                let rows = [tx - 1, tx + 1].map(|x| (self.wall_front(x, ty), self.wall_row(x, ty)));
+                match rows {
+                    [(true, w), (true, e)] => w.filter(|_| w == e),
+                    [(true, row), _] | [_, (true, row)] => row,
+                    _ => None,
+                }
+            }
+            Some(_) => None,
+        };
+        let name = piece.unwrap_or(front);
+        match row {
+            Some(row) => sp.frame(&format!("{name}_{row}")),
+            None => sp.frame(name),
+        }
+        .unwrap_or(plain)
+    }
+
+    /// The sprite and frame of the wall at a cell when it is drawn as a piece seen from above.
+    /// Such a piece may be narrower than its cell, with ground beside it.
+    fn wall_above(&self, tx: i32, ty: i32) -> Option<(&'a Sprite, &'a Frame)> {
+        let (Autotile::Wall, i) = self.structure(tx, ty)? else {
+            return None;
+        };
+        let sp = self.kind(i).sprite?;
+        sp.frame(self.wall_piece(tx, ty)?)?;
+        Some((sp, self.wall_frame(sp, tx, ty, "c")))
+    }
+
+    /// The cell nearest to an open one, itself first, whose tile says what its ground is, without
+    /// going through a wall: under a run of furniture lies the floor of its own room.
+    fn floor_near(&self, from: (i32, i32)) -> (i32, i32) {
+        let mut cells = vec![from];
+        let mut next = 0;
+        while let Some(&(x, y)) = cells.get(next) {
+            next += 1;
+            let says = |i: usize| {
+                let d = self.kind(i).def;
+                d.layer == Layer::Ground || d.ground.is_some()
+            };
+            if self.tile(x, y).is_some_and(says) {
+                return (x, y);
+            }
+            for cell in [(x, y + 1), (x - 1, y), (x + 1, y), (x, y - 1)] {
+                if self.open(cell.0, cell.1) && !cells.contains(&cell) {
+                    cells.push(cell);
+                }
+            }
+        }
+        from
+    }
+
+    /// The ground beside a wall that divides two rooms: on each half of its cell that of the
+    /// room on that side, or of the other when there is a wall there.
+    fn ground_beside(&self, c: &mut Canvas, cam_x: i32, cam_y: i32, tx: i32, ty: i32) {
+        let own = self.ground(tx, ty);
+        let side = |x: i32| self.open(x, ty).then(|| self.floor_near((x, ty)));
+        let (w, e) = (side(tx - 1), side(tx + 1));
+        for (from, cell) in [(0, w.or(e)), (TILE / 2, e.or(w))] {
+            let Some(cell) = cell.filter(|&(x, y)| self.ground(x, y) != own) else {
+                continue;
+            };
+            for dy in 0..TILE {
+                for dx in from..from + TILE / 2 {
+                    let (wx, wy) = (tx * TILE + dx, ty * TILE + dy);
+                    c.set(wx - cam_x, wy - cam_y, self.ground_of(cell, wx, wy));
+                }
+            }
+        }
+    }
+
     /// The sprite of a tile at a place: its own, or one of its alternatives.
     fn sprite_name<'d>(&self, d: &'d TileDef, tx: i32, ty: i32) -> &'d str {
         if d.alt.is_empty() {
@@ -1381,7 +1528,8 @@ impl<'a> Painter<'a> {
                     continue;
                 };
                 let d = self.kind(idx).def;
-                if d.layer != Layer::Floor {
+                // The shade east of a scarp is drawn with the others (`scarp_shades`).
+                if d.layer != Layer::Floor || d.id.starts_with("scarp_shade_e") {
                     continue;
                 }
                 if let Some(sp) = self.art.sprite(self.sprite_name(d, tx, ty)) {
@@ -1408,24 +1556,58 @@ impl<'a> Painter<'a> {
         // Shadows first, on the ground beside and below buildings (light from the top left):
         // walls in tiles, and whole buildings that ask for it (`wall_shadow`). They all go in
         // one mask, so a pixel in two shadows is darkened once.
-        let mut mask = vec![false; c.width * c.height];
+        let (width, height) = (c.width, c.height);
+        let mut mask = vec![false; width * height];
         let mut shade = |x: i32, y: i32| {
-            if x >= 0 && y >= 0 && (x as usize) < c.width && (y as usize) < c.height {
-                mask[y as usize * c.width + x as usize] = true;
+            if x >= 0 && y >= 0 && (x as usize) < width && (y as usize) < height {
+                mask[y as usize * width + x as usize] = true;
             }
         };
-        for ty in y0..=y1 {
-            for tx in x0..=x1 {
-                if self.layer(tx, ty) == Some(Layer::Structure) {
-                    continue;
-                }
+        for ty in y0 - 1..=y1 {
+            for tx in x0 - 1..=x1 {
                 let px = tx * TILE - cam_x;
                 let py = ty * TILE - cam_y;
+                if let Some((sp, f)) = self.wall_above(tx, ty) {
+                    self.ground_beside(c, cam_x, cam_y, tx, ty);
+                    // As wide as the wall drawn, from its own edges.
+                    let drawn = |x: i32, y: i32| sp.pixel(f, x as usize, y as usize).is_some();
+                    for dy in 0..TILE {
+                        if let Some(edge) = (0..TILE).rev().find(|&x| drawn(x, dy)) {
+                            for dx in 1..=4 - dy / 8 {
+                                shade(px + edge + dx, py + dy);
+                            }
+                        }
+                    }
+                    // The front of a wall it hangs from shades the ground beside it.
+                    let joined = self.wall_above(tx, ty - 1);
+                    for dx in 0..TILE {
+                        let under = match joined {
+                            Some((s, f)) => s.pixel(f, dx as usize, s.height - 1).is_some(),
+                            None => self.wallish(tx, ty - 1),
+                        };
+                        for dy in (0..3).filter(|_| under) {
+                            shade(px + dx, py + dy);
+                        }
+                    }
+                    if self.open(tx, ty + 1) {
+                        for dx in 0..TILE {
+                            if let Some(edge) = (0..TILE).rev().find(|&y| drawn(dx, y)) {
+                                for dy in 1..=3 {
+                                    shade(px + dx, py + edge + dy);
+                                }
+                            }
+                        }
+                    }
+                    continue;
+                }
+                if tx < x0 || ty < y0 || self.layer(tx, ty) == Some(Layer::Structure) {
+                    continue;
+                }
                 let left = matches!(
                     self.structure(tx - 1, ty),
                     Some((Autotile::Roof | Autotile::Wall | Autotile::Overlay, _))
-                );
-                let above = self.wallish(tx, ty - 1);
+                ) && self.wall_above(tx - 1, ty).is_none();
+                let above = self.wallish(tx, ty - 1) && self.wall_above(tx, ty - 1).is_none();
                 if !left && !above {
                     continue;
                 }
@@ -1439,10 +1621,13 @@ impl<'a> Painter<'a> {
             }
         }
         self.building_shadows(win, cam_x, cam_y, &mut shade);
+        self.scarp_shades(win, cam_x, cam_y, &mut shade);
         for (i, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
             let (x, y) = ((i % c.width) as i32, (i / c.width) as i32);
             let cell = ((x + cam_x).div_euclid(TILE), (y + cam_y).div_euclid(TILE));
-            if self.layer(cell.0, cell.1) != Some(Layer::Structure) {
+            if self.layer(cell.0, cell.1) != Some(Layer::Structure)
+                || self.wall_above(cell.0, cell.1).is_some()
+            {
                 let col = c.get(x as usize, y as usize).lerp(INK, 0.35);
                 c.set(x, y, col);
             }
@@ -1461,18 +1646,20 @@ impl<'a> Painter<'a> {
                     // Roofs stand in front of people: see `roofs`.
                     Autotile::Roof => {}
                     Autotile::Wall => {
-                        let frame = match (self.wallish(tx - 1, ty), self.wallish(tx + 1, ty)) {
+                        let front = match (self.wallish(tx - 1, ty), self.wallish(tx + 1, ty)) {
                             (false, _) => "l",
                             (true, false) => "r",
                             _ => "c",
                         };
-                        self.draw_named(c, sp, frame, px, py);
+                        let f = self.wall_frame(sp, tx, ty, front);
+                        c.draw_frame(self.palette, sp, f, px, py, DrawOpts::default());
                     }
                     Autotile::Overlay => {
                         if let Some(w) = self.wall_under(tx, ty)
                             && let Some(ws) = self.kind(w).sprite
                         {
-                            self.draw_named(c, ws, "c", px, py);
+                            let f = self.wall_frame(ws, tx, ty, "c");
+                            c.draw_frame(self.palette, ws, f, px, py, DrawOpts::default());
                         }
                         // Anchored at the bottom: a hearth's chimney breast rises above it.
                         let f = self.pick(sp, tx, ty).name.clone();
@@ -1689,6 +1876,85 @@ impl<'a> Painter<'a> {
             (0, 0)
         };
         (tx * TILE + TILE / 2 + jx, ty * TILE + TILE + jy)
+    }
+
+    /// The id of the scarp piece at a cell, without its skin: "e", "ne", "s_in_w"...
+    fn scarp(&self, tx: i32, ty: i32) -> Option<&'a str> {
+        let id = self
+            .kind(self.tile(tx, ty)?)
+            .def
+            .id
+            .strip_prefix("scarp_")?;
+        ["earth_", "rock_", "stone_"]
+            .iter()
+            .find_map(|skin| id.strip_prefix(skin))
+    }
+
+    /// Whether the scarp piece at a cell is a face, seen from the south.
+    fn scarp_face(&self, tx: i32, ty: i32) -> bool {
+        self.scarp(tx, ty)
+            .is_some_and(|p| p == "s" || p.starts_with("s_"))
+    }
+
+    /// The shade that scarps cast on the lower ground east of them, one band all the way down
+    /// a side whatever stands or lies on that ground: it opens under the north corner, and
+    /// thins out beside the face at the south end. It comes from the scarp's own cells, not from
+    /// the cells it falls on. None on water, in a wood, or where a face has its shade already.
+    fn scarp_shades(
+        &self,
+        win: (i32, i32, i32, i32),
+        cam_x: i32,
+        cam_y: i32,
+        shade: &mut impl FnMut(i32, i32),
+    ) {
+        if !self.insets {
+            return;
+        }
+        let (x0, y0, x1, y1) = win;
+        for ty in y0..=y1 {
+            for tx in (x0 - 1)..=x1 {
+                // Rows of face from the south end of a side to here, this one included.
+                let mut faces = 0;
+                while self.scarp_face(tx, ty - faces) {
+                    faces += 1;
+                }
+                if self.inset(tx, ty - faces) != 1 {
+                    continue;
+                }
+                let east = self.tile(tx + 1, ty).map(|i| self.kind(i).def);
+                if self.water(tx + 1, ty) || east.is_some_and(|d| d.forest.is_some()) {
+                    continue;
+                }
+                let corner = self.scarp(tx, ty) == Some("ne");
+                let shaded = east.is_some_and(|d| {
+                    d.id.starts_with("scarp_shade") && !d.id.starts_with("scarp_shade_e")
+                });
+                let mut left = 0;
+                while faces > 0 && self.scarp_face(tx, ty + left + 1) {
+                    left += 1;
+                }
+                let end = (faces + left - 1) * TILE + SCARP_SHADE_END;
+                for y in 0..TILE {
+                    for (d, &full) in (0..).zip(&SCARP_SHADE) {
+                        if corner && y < SCARP_SHADE_START + d
+                            || shaded && y < FACE_SHADE && d >= INSET
+                        {
+                            continue;
+                        }
+                        // In sixteenths, times `end` beside a face.
+                        let (full, of) = match faces {
+                            0 => (full, 1),
+                            n => (full * (end - (n - 1) * TILE - y).max(0), end),
+                        };
+                        let (wx, wy) = (tx * TILE + TILE - INSET + d, ty * TILE + y);
+                        let order = DITHER[((wx + wy) & 3) as usize] + (wx & 3);
+                        if order * of < full {
+                            shade(wx - cam_x, wy - cam_y);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's

@@ -1,5 +1,5 @@
 //! Whoever sleeps lies in a bed: every schedule slot with `pose = "sleep"` is on a bed cell,
-//! whatever the map's patches and patch sets do to it.
+//! whatever the map's patches and patch sets do to it. Parked NPCs are left out.
 
 use code2quest::app::{Ctx, Settings};
 use code2quest::assets::Assets;
@@ -26,7 +26,8 @@ fn every_sleeper_lies_in_a_bed() {
     let c = ctx().content;
     let mut wrong = Vec::new();
     let mut sleepers = 0;
-    for (id, npc) in &c.npcs {
+    // A parked NPC appears nowhere, so their schedule is never read.
+    for (id, npc) in c.npcs.iter().filter(|(_, n)| !n.parked) {
         for s in npc.schedule.iter().filter(|s| s.pose == Pose::Sleep) {
             sleepers += 1;
             let m = c.map(&s.map);

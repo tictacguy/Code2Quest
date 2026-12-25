@@ -1,8 +1,10 @@
-# A farmhouse: a kitchen with a big table set for the family on a rug, a hearth between a tall
-# sideboard and a tall dresser, and the two beds against the side walls.
+# Haybetta's farmhouse: a kitchen with a big table set for the family on a rug, a hearth between a
+# tall sideboard and a tall dresser, the sacks of grain and the rack of scythes by the east bed,
+# and the two beds. Along the east side, behind a whole fence, the empty stable
+# with the last of its hay.
 
 id = "farm"
-name = "Dunstan's Farmhouse"
+name = "Haybetta's Farm"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -10,17 +12,22 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [75, 44] }
 
 grid = '''
-############
-###o#&#o####
-#H..B.M...H#
-#b..1223..b#
-#...jEFk...#
-#...jGJk...#
-#P..7889..P#
-#####_######
+#################
+###o#&#o#########
+#H..B.M.stH.VqQe#
+#b..1223..b.VZee#
+#...jEFk....Veee#
+#...jGJk....VeeZ#
+#P..7889..P.VeqQ#
+#####_###########
 '''
 
 [legend]
+"q" = "hay_l"
+"Q" = "hay_r"
+"Z" = "hay_low"
+"V" = "fence_v"
+"e" = "floor_earth"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
@@ -43,3 +50,17 @@ grid = '''
 "E" = "table_sq_nw"
 "F" = "table_sq_ne"
 "J" = "table_sq_se"
+"s" = "sacks"
+"t" = "shelf_tools"
+
+[[signs]]
+at = [9, 2]
+text = ["Ten scythes hung in a row. Nine of them are rusty."]
+
+[[signs]]
+at = [8, 2]
+text = ["Grain ready for the mill. The sacks are full of cobwebs."]
+
+[[signs]]
+at = [12, 4]
+text = ["There would be room for six cows. Only the hay is left."]

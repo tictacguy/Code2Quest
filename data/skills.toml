@@ -216,7 +216,7 @@ kind = "physical"
 target = "enemy"
 power = 0.55
 hits = [2, 3]
-description = "A rattle of copper-beaked pecks."
+description = "A rattle of quick pecks."
 verb = "{user} dives at {target}, beak first!"
 
 [[skill]]
@@ -665,3 +665,12 @@ target = "enemy"
 status = { status = "blind", chance = 0.35, turns = 2 }
 description = "A handful of itself, in the eyes."
 verb = "{user} throws salt in {target}'s eyes!"
+
+[[skill]]
+id = "coin_snatch"
+name = "Coin Snatch"
+kind = "steal_gold"
+target = "enemy"
+mp = 0
+description = "Takes a few coins and keeps them close."
+verb = "{user} goes for {target}'s purse!"

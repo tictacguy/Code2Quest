@@ -67,6 +67,11 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Thornwick | Thornwick |
 | Thornwick Vale (regione e mappa) | Valle di Thornwick (nei dialoghi anche "la Valle") |
 | Saltmere / Saltmere Isle | Saltmere / Isola di Saltmere |
+| Seashell Cave | Grotta delle Conchiglie |
+| The Drownway | Drownway |
+| The Ebb (la bassa marea che scopre la grotta) | la Secca |
+| The Offended Clam | La Vongola Offesa |
+| Too Much for Everything | Tutto a Troppo |
 | Sunken Archive | Archivio Sommerso |
 | Sunken Archive Gate | Porta dell'Archivio Sommerso |
 | Sunken Archive, Reading Rooms | Archivio Sommerso, Sale di lettura |
@@ -79,6 +84,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Pell's Provisions & Brannock's Forge | Provviste di Pell e Forgia di Brannock |
 | Pell's Provisions | Provviste di Pell |
 | Brannock's Forge | Forgia di Brannock |
+| Grunk's Forge | Fucina di Grunk |
 | Quill's Travelling Wares | Merci ambulanti di Quill |
 | The Hollow Wood | Il Bosco Cavo |
 | Goblin Warren | Cunicoli dei Goblin |
@@ -92,12 +98,16 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Gran, Mum, Dad (la famiglia dell'eroe) | Nonna, Mamma, Papà | maiuscolo solo quando li si chiama ("Mamma? Papà? Nonna?"); nel racconto e nei nomi dei luoghi minuscolo: "la nonna", "il nonno", "la stanza di mamma e papà" |
 | The Lighthouse, The Boathouse | Il Faro, Il Capanno della Barca | |
 | tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Jonas Merrow, Sabra) | invariati | |
+| Aldren, Bucklara, Burpina, Choppina, Dozzo, Grumbolt Saltbeard, Grunk, Haybetta, Mira, Nilo, Ommelda, Scribbolo, Skrimpa Pennypinch, Twinda, Twondo, Waddlo Drybottom (Thornwick, capitolo 1) | invariati | |
 | Thornwick (fazione) | Thornwick | |
 | The Warmwell (fazione) | La Fonte | |
 | The Collegium | il Collegium | latino, come le rune |
 | the goblins / a goblin | i goblin / un goblin | nome comune, invariabile e maschile |
 | Vaedris, Lantern of the Deep Roots | Vaedris, Lanterna delle Radici Profonde | spirito del bosco; prima "Rootmother" / "Madreradice" |
 | Orrimund, Keeper of the First Leaf | Orrimund, Custode del Primo Foglio | prima "Archive Warden" / "Guardiano dell'Archivio" |
+| Keeper (il mostro della grotta) | Keeper | invariato; è un altro rispetto al "Keeper of the First Leaf" |
+| Bailiff (titolo di Aldren) | Balivo | |
+| Countess Clogs (la mula di Waddlo) | Contessa Zoccola | |
 | Skarrow, King of Scrap | Skarrow, Re dei Rottami | prima "Pot-King Grubb" / "Re Pentolone Grubb" |
 | Village, Order, Academy, Island, Goblin warband (tipo di fazione) | Villaggio, Ordine, Accademia, Isola, Banda di goblin | campo `label` |
 
@@ -140,13 +150,14 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 |---|---|
 | Bramblehog / Gilded Bramblehog (in arrivo) | Rovospino / Rovospino dorato |
 | Gnawer | Rosicchione |
-| Copperbeak | Beccorame |
+| Reedjab | Reedjab |
 | Gloomcap | Cupofungo |
 | Mire Wisp | Fuoco fatuo |
 | Thornwolf | Lupo spinoso |
 | Goblin | Goblin |
 | Rust Sentinel | Sentinella arrugginita |
 | Inkling | Inchiostrino |
+| Boingoar, Gullrak, Howlgrima, Nessalt, Shellvoid, Wolfetti | invariati |
 
 ## Oggetti
 ### Consumabili
@@ -169,7 +180,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 |---|---|
 | Pell's Crate | Cassa di Pell |
 | Gloomcap Cap | Cappello di Cupofungo |
-| Copper Feather | Piuma di rame |
+| Brown Feather | Piuma bruna |
 | Thorn Pelt | Pelliccia spinosa |
 | Rusted Cog | Ingranaggio arrugginito |
 | Inkling Quill | Penna d'Inchiostrino |

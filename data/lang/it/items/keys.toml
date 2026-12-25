@@ -26,8 +26,8 @@ description = "Un cappello di fungo viola e floscio. Sa di cantina. Si dice che 
 
 [[item]]
 id = "copper_feather"
-name = "Piuma di rame"
-description = "Una piuma di beccorame. I fabbricanti di frecce le pagano bene."
+name = "Piuma bruna"
+description = "Una lunga piuma bruna e lucida. La perdono i reedjab. I fabbricanti di frecce le pagano bene."
 
 [[item]]
 id = "thorn_pelt"
@@ -73,3 +73,80 @@ description = "'Il padre di Hal mi ha lasciato copiare le sue mappe. La strada a
 id = "tidewright_page_6"
 name = "Pagina del Leggimaree VI"
 description = "'Lo spirito del ceppo nel Bosco Cavo mi ha mostrato come le strade del mondo sono annodate tra loro. Se non torno, date questa pagina a chi arriverà dal mare dopo di me. J. M.'"
+
+[[item]]
+id = "coin_pouch"
+name = "Sacchetto per le monete"
+description = "Serve a tenere le monete d'oro. Per ora tiene solo aria."
+
+[[item]]
+id = "whistle_nilo"
+name = "Fischietto di legno"
+description = "Intagliato a mano. Sul lato c'è una N storta."
+
+[[item]]
+id = "shell_1"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description_when = [{ text = "Era qualcuno." }]
+
+[[item]]
+id = "shell_2"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description_when = [{ text = "Era qualcuno." }]
+
+[[item]]
+id = "shell_3"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description_when = [{ text = "Era qualcuno." }]
+
+[[item]]
+id = "shell_4"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description_when = [{ text = "Era qualcuno." }]
+
+[[item]]
+id = "shell_5"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description_when = [{ text = "Era qualcuno." }]
+
+[[item]]
+id = "shell_6"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description_when = [{ text = "Era qualcuno." }]
+
+[[item]]
+id = "shell_7"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+description_when = [{ text = "Era qualcuno." }]
+
+[[item]]
+id = "bottle_message"
+name = "Bottiglia con messaggio"
+description = "Una bottiglia con dentro quello che sembra essere un messaggio. Il messaggio è scritto in una lingua incomprensibile."
+
+[[item]]
+id = "shell_small"
+name = "Conchiglia piccola"
+description = "È ancora tiepida."
+
+[[item]]
+id = "shell_nilo"
+name = "Conchiglia di Nilo"
+description = "Parla a raffica."
+
+[[item]]
+id = "grumbolt_rope"
+name = "Corda di Grumbolt"
+description = "Odora di pesce e di buone intenzioni."
+
+[[item]]
+id = "whistle_raw"
+name = "Fischietto grezzo"
+description = "Non suona ancora. Mira non lo lascia toccare a nessuno."

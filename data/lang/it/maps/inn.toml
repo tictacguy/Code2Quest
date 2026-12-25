@@ -1,4 +1,10 @@
 # Italiano, sopra data/maps/inn.toml. Solo id e testi: il resto viene dal file inglese.
 id = "inn"
-name = "L'Orzo e la Campana"
+name = "La Vongola Offesa"
 region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Molte righe sono vuote, come se l'inchiostro fosse svanito."]
+
+[[signs]]
+text = ["Sette boccali, ognuno con un nome inciso. I nomi non si leggono più."]

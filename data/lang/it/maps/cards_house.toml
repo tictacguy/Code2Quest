@@ -1,0 +1,10 @@
+# Italiano, sopra data/maps/cards_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "cards_house"
+name = "Casa della partita a carte"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Due cappelli dello stesso modello. Uno è molto più consumato dell'altro."]
+
+[[signs]]
+text = ["Spento. Qualcuno aveva già preparato la legna per la sera."]

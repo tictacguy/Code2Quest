@@ -1,9 +1,10 @@
-# A cottage in Thornwick: a hearth between a tall sideboard and a tall dresser, a table on a rug
-# with a chair at each side, one bed with a chest of drawers across from it, and a plant on each
-# side of the door.
+# The cottage of Ommelda, Mira and Nilo: a hearth between a tall sideboard and the shelf of
+# shells, a table on a rug with three chairs, a chest of drawers, the notches of the children's
+# heights on the wall, and three beds, every head against the back wall: Ommelda's in the west
+# corner, Nilo's and Mira's in the east half.
 
 id = "thornwick_cottage"
-name = "Cottage"
+name = "Ommelda's House"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -11,13 +12,13 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [24, 46] }
 
 grid = '''
-#########
-##o#&#o##
-#H.B.M.d#
-#b.1A3..#
-#..jVk..#
-#P.789.P#
-####_####
+############
+##o#&SZ##T##
+#H.B...dN.Q#
+#b.1FK..n.q#
+#..jfk.....#
+#..789.....#
+####_#######
 '''
 
 [legend]
@@ -25,19 +26,185 @@ grid = '''
 "&" = "hearth"
 "." = "floor_wood"
 "1" = "carpet_nw"
-"3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"P" = "plant"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
 "o" = "window"
 "j" = "chair_side_r_rug"
-"A" = "table_long_n_rug"
-"V" = "table_long_s_rug"
 "k" = "chair_side_l_rug"
-"d" = "dresser"
+"K" = "chair_side_l_rug_ne"
+"d" = "dresser_low"
 "B" = "sideboard_tall"
-"M" = "dresser_tall"
+"S" = "shelf_shells_l"
+"Z" = "shelf_shells_r"
+"T" = "wall_notches_two"
+"N" = "bed_nilo_head"
+"n" = "bed_nilo"
+"Q" = "bed_mira_head"
+"q" = "bed_mira"
+"F" = "table_family_n"
+"f" = "table_family_s"
+
+[[npcs]]
+npc = "ommelda"
+at = [7, 3]
+
+# Day 2, until she joins the hero.
+[[npcs]]
+npc = "mira"
+at = [10, 4]
+when = ["flag:night_passed", "!flag:keeper_down", "!party:mira"]
+
+# What changes with the story, with the conditions of the texts in data/scenes/thornwick.toml.
+# Day 2: two plates, one row of notches, rounds in the dust, and for Nilo's bed a heap of stores
+# with a trail of wet sand from the bucket to the door.
+[[patches]]
+at = [4, 3]
+tile = "table_two_plates_n"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [4, 4]
+tile = "table_two_plates_s"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [5, 1]
+tile = "shelf_dust_l"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [6, 1]
+tile = "shelf_dust_r"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [9, 1]
+tile = "wall_notches_gone"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [8, 2]
+tile = "sacks"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [8, 3]
+tile = "bucket_sand"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [8, 4]
+tile = "sand_trail_1"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [7, 4]
+tile = "sand_trail_2"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [7, 5]
+tile = "sand_trail_3"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [6, 5]
+tile = "sand_trail_4"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [5, 5]
+tile = "sand_trail_5"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [4, 5]
+tile = "sand_trail_6"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+# Day 3: three plates, Nilo's notches, one shell, crumbs in his bed, and Mira's is a wardrobe.
+[[patches]]
+at = [4, 3]
+tile = "table_three_plates_n"
+when = ["flag:keeper_down"]
+
+[[patches]]
+at = [4, 4]
+tile = "table_three_plates_s"
+when = ["flag:keeper_down"]
+
+[[patches]]
+at = [5, 1]
+tile = "shelf_shell_one_l"
+when = ["flag:keeper_down"]
+
+[[patches]]
+at = [6, 1]
+tile = "shelf_shell_one_r"
+when = ["flag:keeper_down"]
+
+[[patches]]
+at = [9, 1]
+tile = "wall_notches_one"
+when = ["flag:keeper_down"]
+
+[[patches]]
+at = [8, 2]
+tile = "bed_nilo_crumbs_head"
+when = ["flag:keeper_down"]
+
+[[patches]]
+at = [8, 3]
+tile = "bed_nilo_crumbs"
+when = ["flag:keeper_down"]
+
+[[patches]]
+at = [10, 2]
+tile = "wardrobe_wall"
+when = ["flag:keeper_down"]
+
+[[patches]]
+at = [10, 3]
+tile = "floor_wood"
+when = ["flag:keeper_down"]
+
+[[signs]]
+at = [4, 3]
+scene = "cottage_table"
+
+[[signs]]
+at = [4, 4]
+scene = "cottage_table"
+
+[[signs]]
+at = [9, 1]
+scene = "cottage_wall"
+
+[[signs]]
+at = [8, 2]
+scene = "cottage_nilo_bed"
+
+[[signs]]
+at = [8, 3]
+scene = "cottage_nilo_bed"
+
+[[signs]]
+at = [10, 2]
+scene = "cottage_mira_bed"
+
+[[signs]]
+at = [10, 3]
+scene = "cottage_mira_bed"
+when = ["!flag:keeper_down"]
+
+[[signs]]
+at = [5, 1]
+scene = "cottage_shelf"
+
+[[signs]]
+at = [6, 1]
+scene = "cottage_shelf"

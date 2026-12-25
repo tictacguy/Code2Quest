@@ -17,11 +17,11 @@ description = "Un ratto da cantina grosso come un cane da pastore, con le orecch
 
 [[enemy]]
 id = "copperbeak"
-name = "Beccorame"
+name = "Reedjab"
 species = "Uccello"
-habitat = "Prati aperti, pali dei recinti, la vecchia torre di guardia"
+habitat = "Erba alta, la vecchia torre di guardia"
 diet = "Scarabei, cose luccicanti"
-description = "Un uccellaccio blu e pesante con un becco di rame vero. Con la pioggia diventa verde, e forse è per questo che i beccorame odiano bagnarsi."
+description = "Un airone bruno con il becco come una lancia. Sta fermo come un palo finché qualcosa non si avvicina. Per essere un airone, ci tiene stranamente a restare all'asciutto."
 
 [[enemy]]
 id = "gloomcap"
@@ -29,7 +29,7 @@ name = "Cupofungo"
 species = "Fungo"
 habitat = "Ombra umida, cantine, le sale allagate dell'Archivio"
 diet = "Marciume, e i sogni di chiunque si addormenti lì vicino"
-description = "Un fungo che si è alzato e si è messo a camminare, e sembra già stufo. Le sue spore fanno addormentare. I guaritori della Fonte ne bollono i cappelli per farne un impiastro che estrae il veleno."
+description = "Un fungo che si è alzato e si è messo a camminare, e sembra già stufo. Le sue spore fanno addormentare. C'è chi ne bolle i cappelli per farne una crema che toglie il veleno."
 
 [[enemy]]
 id = "mire_wisp"

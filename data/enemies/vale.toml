@@ -48,8 +48,8 @@ description = "A cellar rat grown to the size of a sheepdog. Its ears are notche
 
 [[enemy]]
 id = "copperbeak"
-name = "Copperbeak"
-sprite = "copperbeak"
+name = "Reedjab"
+sprite = "reedstalker"
 level = 2
 hp = 15
 attack = 12
@@ -66,9 +66,9 @@ behavior = "ambusher"
 actions = [{ skill = "attack", weight = 2 }, { skill = "peck_flurry", weight = 1 }]
 drops = [{ item = "copper_feather", chance = 0.35 }]
 species = "Bird"
-habitat = "Open meadow, fence posts, the old watchtower"
+habitat = "Tall grass, the old watchtower"
 diet = "Beetles, shiny things"
-description = "A heavy blue bird with a beak of real copper. It goes green in the rain, which may be why copperbeaks hate getting wet."
+description = "A brown heron with a beak like a spear. It stands as still as a fence post until something comes close. For a heron, it is oddly fond of staying dry."
 
 [[enemy]]
 id = "gloomcap"
@@ -93,7 +93,7 @@ drops = [{ item = "gloomcap_cap", chance = 0.5 }, { item = "herb", chance = 0.15
 species = "Fungus"
 habitat = "Damp shade, cellars, the Archive's flooded halls"
 diet = "Rot, and the dreams of whatever falls asleep nearby"
-description = "A mushroom that got up and walked, and seems tired of it. Its spores send you to sleep. The Warmwell's healers boil the caps into a poultice that draws out poison."
+description = "A mushroom that got up and walked, and seems tired of it. Its spores send you to sleep. Some people boil the caps into a salve that draws out poison."
 
 [[enemy]]
 id = "mire_wisp"

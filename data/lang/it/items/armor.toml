@@ -47,7 +47,7 @@ description = "Un berretto di cuoio indurito."
 [[item]]
 id = "feathered_cap"
 name = "Berretto piumato"
-description = "Un berretto da ramingo con una piuma di beccorame. Aguzza la vista."
+description = "Un berretto da ramingo con una piuma di reedjab. Aguzza la vista."
 
 [[item]]
 id = "iron_helm"
@@ -93,3 +93,18 @@ description = "Una bussola marina d'ottone con il vetro incrinato. L'ago non pun
 id = "rootheart"
 name = "Cuor di radice"
 description = "Un nodo di radice viva che batte, molto piano, come un cuore. Cura chi lo porta mentre cammina."
+
+[[item]]
+id = "wooden_ring"
+name = "Anello di legno"
+description = "Intagliato con pazienza. All'interno c'è scritto: \"Per C.\""
+
+[[item]]
+id = "oak_bracelet"
+name = "Bracciale di quercia"
+description = "Duro come la testa di chi l'ha fatto."
+
+[[item]]
+id = "grumbolt_charm"
+name = "Amuleto di Grumbolt"
+description = "Non sa perché te l'ha dato. Sa che te lo doveva."

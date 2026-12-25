@@ -1,3 +1,6 @@
+# Thornwick's old villagers. Parked: the people of chapter 1 live in
+# Thornwick now (data/npcs/thornwick_people.toml). Nothing here is deleted: take `parked` away and
+# put their [[npcs]] back on the maps to bring them back.
 # The people of Thornwick. Talk: the first entry whose conditions pass is played.
 # Schedules, goals and `knows` feed the living-world simulation (Phase 2); placement on the maps
 # (with time conditions) decides where they stand today.
@@ -6,6 +9,7 @@
 
 [[npc]]
 id = "hal"
+parked = true
 name = "Elder Hal"
 sprite = "elder"
 species = "Human"
@@ -161,6 +165,7 @@ say = [
 
 [[npc]]
 id = "oswin"
+parked = true
 name = "Oswin"
 sprite = "oswin"
 species = "Human"
@@ -236,6 +241,7 @@ do = ["quest:done:thorns_barley", "recruit:oswin", "trust:oswin:+0.2", "remember
 
 [[npc]]
 id = "dunstan"
+parked = true
 name = "Dunstan"
 sprite = "farmer"
 species = "Human"
@@ -296,6 +302,7 @@ say = [
 
 [[npc]]
 id = "hesper"
+parked = true
 name = "Hesper"
 sprite = "villager_f_c"
 recolor = [["u", "r"], ["U", "R"], ["n", "o"], ["P", "U"], ["p", "u"], ["v", "n"]]
@@ -372,6 +379,7 @@ say = [["The sheep are fat and stupid again. I've never been happier to say it."
 
 [[npc]]
 id = "kit"
+parked = true
 name = "Kit"
 sprite = "child_b"
 recolor = [["u", "r"], ["U", "R"], ["n", "o"]]
@@ -396,7 +404,7 @@ talk = [
 say = [[
   "Are you the sea person? Did you really row all the way? Can I see your blisters?",
   "I know all the secrets in Thornwick. ALL of them. But secrets cost something.",
-  "A copperbeak feather. They're shiny and Mum won't let me climb the tower to get one.",
+  "A reedjab feather. They're shiny and Mum won't let me climb the tower to get one.",
 ]]
 do = ["set:met_kit"]
 choices = [
@@ -404,9 +412,9 @@ choices = [
 ]
 
 [npc.nodes.deal]
-say = [["Did you bring a copperbeak feather? Secrets aren't free, you know."]]
+say = [["Did you bring a reedjab feather? Secrets aren't free, you know."]]
 choices = [
-  { text = "Here's a copper feather.", when = ["item:copper_feather"], go = "secret", do = ["take:copper_feather:1"] },
+  { text = "Here's a brown feather.", when = ["item:copper_feather"], go = "secret", do = ["take:copper_feather:1"] },
   { text = "Not yet.", go = "later" },
 ]
 
@@ -419,7 +427,7 @@ say = [[
 do = ["set:hedge_gap"]
 
 [npc.nodes.later]
-say = [["Copperbeaks sit on fence posts and on the old tower. They peck. A lot."]]
+say = [["Reedjabs hide in the tall grass and nest on the old tower. They peck. A lot."]]
 
 [npc.nodes.after]
 say = [
@@ -436,6 +444,7 @@ say = [["Is that a turnip? Why is it whistling? Make it do it again! Again!"]]
 
 [[npc]]
 id = "rook"
+parked = true
 name = "Rook"
 sprite = "guard"
 species = "Human"
@@ -546,6 +555,7 @@ say = [
 
 [[npc]]
 id = "wynne"
+parked = true
 name = "Wynne"
 sprite = "wynne"
 recolor = []
@@ -584,6 +594,7 @@ say = [
 
 [[npc]]
 id = "nell"
+parked = true
 name = "Nell"
 sprite = "nell"
 recolor = []
@@ -681,6 +692,7 @@ say = [
 
 [[npc]]
 id = "tamsin"
+parked = true
 name = "Tamsin"
 sprite = "bard"
 species = "Human"
@@ -764,6 +776,7 @@ say = [["Safe roads, sailor."]]
 
 [[npc]]
 id = "villager_ada"
+parked = true
 name = "Ada"
 sprite = "villager_f_b"
 recolor = [["u", "y"], ["U", "Y"], ["n", "L"]]
@@ -791,6 +804,7 @@ say = [["The Warmwell's bell rang at noon for the first time in a week! Maelis m
 
 [[npc]]
 id = "villager_bram"
+parked = true
 name = "Bram"
 sprite = "villager_m_d"
 recolor = [["k", "U"], ["s", "n"], ["S", "s"]]
@@ -828,6 +842,7 @@ say = [
 
 [[npc]]
 id = "marta"
+parked = true
 name = "Marta"
 sprite = "innkeeper"
 species = "Human"
@@ -866,6 +881,7 @@ do = ["inn:12"]
 
 [[npc]]
 id = "pell"
+parked = true
 name = "Pell"
 sprite = "merchant"
 species = "Human"
@@ -968,6 +984,7 @@ choices = [
 
 [[npc]]
 id = "brannock"
+parked = true
 name = "Brannock"
 sprite = "brannock"
 recolor = []
@@ -1007,6 +1024,7 @@ say = [["Keep your edge dry."]]
 
 [[npc]]
 id = "maelis"
+parked = true
 name = "Maelis"
 sprite = "maelis"
 species = "Human"
@@ -1077,6 +1095,7 @@ do = ["quest:done:lantern_stone", "take:lantern_stone", "rune:lux", "set:lantern
 
 [[npc]]
 id = "fenn"
+parked = true
 name = "Fenn"
 sprite = "villager_m_b"
 recolor = [["u", "y"], ["U", "Y"], ["n", "L"]]

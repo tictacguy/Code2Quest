@@ -1,8 +1,8 @@
 # The first creatures of the mainland, met by a hero who fights alone: two in Thornwick's
 # fields, two in the grotto under the shore, and the two bosses of the chapter. Their names are
-# the same in every language. Gullrak is drawn as the blue bird and Boingoar as the hog; the
-# others' own sprites are still to come: until then each borrows another creature's, with other
-# colours where it is a common one.
+# the same in every language. Gullrak is drawn as the blue bird and Boingoar as the hog; the two
+# in the grotto and Howlgrima have sprites of their own, and the Keeper is drawn like
+# Orrimund.
 
 # --- Thornwick's fields and the shore -------------------------------------------------------------
 
@@ -21,9 +21,9 @@ luck = 8
 xp = 6
 gold = 6
 weak = ["wind"]
-behavior = "ambusher"
-# Stealing coins is a kind of skill still to come: its action goes in this list.
-actions = [{ skill = "attack", weight = 3 }, { skill = "peck_flurry", weight = 1 }]
+# It snatches coins while there are any, and flies off with them when it is alone and hurt.
+behavior = "opportunistic"
+actions = [{ skill = "attack", weight = 3 }, { skill = "peck_flurry", weight = 1 }, { skill = "coin_snatch", weight = 3 }, { skill = "flee", weight = 2 }]
 drops = [{ item = "herb", chance = 0.1 }]
 species = "Bird"
 habitat = "Thornwick's fields and the shore"
@@ -56,8 +56,7 @@ description = "A boar wrapped in brambles. It attacks by bouncing, thorns first.
 [[enemy]]
 id = "nessalt"
 name = "Nessalt"
-sprite = "inkling"
-recolor = [["b", "4"], ["B", "5"], ["P", "3"], ["L", "W"], ["Y", "5"], ["r", "3"]]
+sprite = "nessalt"
 level = 4
 hp = 30
 attack = 15
@@ -73,14 +72,13 @@ behavior = "opportunistic"
 actions = [{ skill = "attack", weight = 3 }, { skill = "salt_throw", weight = 1 }]
 drops = [{ item = "clear_drops", chance = 0.15 }]
 species = "Spirit"
-habitat = "The grotto"
+habitat = "Seashell Cave"
 description = "A little heap of salt in the shape of a person, with no face."
 
 [[enemy]]
 id = "shellvoid"
 name = "Shellvoid"
-sprite = "mossback"
-recolor = [["g", "z"], ["G", "e"], ["h", "E"], ["H", "f"], ["L", "W"]]
+sprite = "shellvoid"
 level = 5
 hp = 32
 attack = 16
@@ -97,7 +95,7 @@ behavior = "defensive"
 actions = [{ skill = "attack", weight = 3 }, { skill = "moss_slam", weight = 1 }, { skill = "defend", weight = 1 }]
 drops = [{ item = "herb", chance = 0.2 }]
 species = "Construct"
-habitat = "The grotto"
+habitat = "Seashell Cave"
 description = "A shell that walks on its own. Inside, it is empty."
 
 # --- Howlgrima and her two pups, by the old mill --------------------------------------------------
@@ -105,9 +103,9 @@ description = "A shell that walks on its own. Inside, it is empty."
 [[enemy]]
 id = "howlgrima"
 name = "Howlgrima"
-sprite = "greymane"
+sprite = "howlgrima"
 level = 4
-hp = 60
+hp = 70
 attack = 9
 defense = 5
 magic = 0
@@ -126,12 +124,12 @@ species = "Beast"
 habitat = "The old mill, north of Thornwick"
 description = "An enormous she-wolf who weeps as she howls, with two pups."
 
-# Left alone she hits harder and guards less. Forms can only begin below a share of health for
-# now: this one waits for `alone`, and her numbers are to be measured again with it.
-# [[enemy.phase]]
-# alone = true
-# attack = 12
-# defense = 3
+# Left alone she guards less and acts twice a round.
+[[enemy.phase]]
+alone = true
+attack = 9
+defense = 3
+actions_per_round = 2
 
 [[enemy]]
 id = "wolfetti"
@@ -156,16 +154,16 @@ description = "One of Howlgrima's pups."
 
 # --- The Keeper -----------------------------------------------------------------------------------
 # Drawn like Orrimund, the archive_warden, and nothing else of it: its numbers are for a hero and
-# one companion at level 5. No seal_of_silence: it will also steal commands, a field still to come
-# (steals_commands), and the two together would leave nothing to do.
+# one companion at level 5. No seal_of_silence: it already takes a command at the start
+# of every round, and the two together would leave nothing to do.
 
 [[enemy]]
 id = "keeper"
 name = "Keeper"
 sprite = "archive_warden"
 level = 6
-hp = 150
-attack = 25
+hp = 130
+attack = 17
 defense = 11
 magic = 8
 spirit = 9
@@ -180,14 +178,15 @@ boss = true
 actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "grotto_quake", weight = 1 }]
 drops = [{ item = "tonic", chance = 1.0 }]
 species = "Construct"
-habitat = "The grotto"
+habitat = "Seashell Cave"
 diet = "Memories"
 description = "A colossus of stones with a single eye. He cares a great deal about good manners."
+steals_commands = true
 
 [[enemy.phase]]
 below = 0.4
 sprite = "archive_warden_p2"
 say = "The Keeper's stones come loose and circle around him."
-attack = 18
+attack = 13
 actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "grotto_quake", weight = 1 }]
 actions_per_round = 2

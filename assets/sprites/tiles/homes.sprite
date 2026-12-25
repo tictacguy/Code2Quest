@@ -1,0 +1,341 @@
+# A cradle on rockers, full of split logs.
+sprite cradle_wood
+size 16 16
+frame base
+.......mm.......
+.mm...mnnm......
+mnnm.mnSSUm.....
+mnUm.muUUum.....
+mnUmmnnmmnnm.mm.
+mnUmnSSUnSSUmnnm
+mnUmuUUuuUUumnUm
+mnUSSSSSSSSSSnUm
+mnUnunununununUm
+mnUnunununununUm
+mnUnunununununUm
+mnUUUUUUUUUUUnUm
+UmmUmmmmmmmmUmmU
+UUmUmmmmmmmmUmUU
+mUUUUUUUUUUUUUUm
+.mmmmmmmmmmmmmm.
+
+# The north end of a very long table, one plate on it.
+sprite table_great_n
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSnnm
+mSnnnnnnUnnnnnnm
+mSnnnnnnUnnnnnnm
+mSnnnnnnUnnUnnnm
+mSnnnnnnUnnUnnnm
+mSnnWWWnnnnUnnnm
+mSnW555WnnnUnnnm
+mSnnWWWnnnnUnnnm
+mSnnnnnnnnnUnnnm
+mSnnnnnnnUnUnnnm
+mSnnUnnnnUnUnnnm
+mSnnUnnnnUnUnnnm
+mSnnUnnnnUnUnnnm
+mSnnUnnnnUnUnnnm
+
+# Its middle: repeat it for the length.
+sprite table_great_m
+size 16 16
+frame base
+mSnnUnnnnUnUnnnm
+mSnnUnnnnUnUnnnm
+mSnnUnnnnUnUnnnm
+mSnnUnnnnUnUnnnm
+mSnnUnnnnnnUnnnm
+mSnnUnnnnnnUnnnm
+mSnnnnnnnnnUnnnm
+mSnnnnUnnnnUnnnm
+mSnnnnUnnnnUnnnm
+mSnnnnUnnnnnnnnm
+mSnnnnUnnnnnnnnm
+mSnnnnUnnnnnnnnm
+mSnnnnUnnnnUnnnm
+mSnnUnUnnnnUnnnm
+mSnnUnUnnnnUnnnm
+mSnnUnnnnnnUnnnm
+
+# Its south end.
+sprite table_great_s
+size 16 16
+frame base
+mSnnUnnnnnnUnnnm
+mSnnUnUnnnnUnnnm
+mSnnUnUnnnnUnnnm
+mSnnnnUnnnnUnnnm
+mSnnnnUnnnnnnnnm
+mSnnnnUnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSSSSSSSSSSSSnnm
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.muummmmmmmmuum.
+.mum.......mum..
+..m.........m...
+................
+
+# A double bed, four cells: nw.
+sprite bed_double_nw
+size 16 16
+frame base
+.mmmmmmmmmmmmmmm
+mSnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+mnUnnnnnnnnnnnnn
+mnUuuuuuuuuuuuuu
+mnUUUUUUUUUUUUUU
+mnuuuuuuuuuuuuuu
+mnmmmmmmmmmmmmmm
+mnm5WWWWWWWW5m55
+mnmWWWWWWWWW5m55
+mnmWWWWWWWWW5m55
+mnm5555555555m55
+mnW5555555555555
+mnWWWWWWWWWWWWWW
+mnWWWWWWWWWWWWWW
+mn55555555555555
+
+# A double bed, four cells: ne.
+sprite bed_double_ne
+size 16 16
+frame base
+mmmmmmmmmmmmmmm.
+nnnnnnnnnnnnnnUm
+UUUUUUUUUUUUUUum
+nnnnnnnnnnnnnUum
+uuuuuuuuuuuuuUum
+UUUUUUUUUUUUUUum
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmmmmum
+55m5WWWWWWWW5mum
+55mWWWWWWWWW5mum
+55mWWWWWWWWW5mum
+55m5555555555mum
+5555555555555Wum
+WWWWWWWWWWWWWWum
+WWWWWWWWWWWWW5um
+55555555555555um
+
+# A double bed, four cells: sw.
+sprite bed_double_sw
+size 16 16
+frame base
+mnRRRRRRRRRRRRRR
+mnRoRRRRRoRRRRoR
+mnRRRRRRRRRRRRRR
+mnRRRRoRRRRRoRRR
+mnRRRRRRRRRRRRRR
+mnRRoRRRRoRRRRRo
+mnRRRRRRRRRRRRRR
+mnRRRRRoRRRRoRRR
+mnRRRRRRRRRRRRRR
+mnrrrrrrrrrrrrrr
+mnoooooooooooooo
+mnRRRRRRRRRRRRRR
+mSnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+mumm............
+.mm.............
+
+# A double bed, four cells: se.
+sprite bed_double_se
+size 16 16
+frame base
+RRRRRRRRRRRRRrum
+RRRRoRRRRoRRRrum
+RRRRRRRRRRRRRrum
+RoRRRRRoRRRRorum
+RRRRRRRRRRRRRrum
+RRRRoRRRRRoRRrum
+RRRRRRRRRRRRRrum
+RRoRRRRoRRRRRrum
+RRRRRRRRRRRRRrum
+rrrrrrrrrrrrrrum
+oooooooooooooorm
+RRRRRRRRRRRRRRrm
+nnnnnnnnnnnnnnUm
+UUUUUUUUUUUUUUum
+............mmum
+.............mm.
+
+# The west half of the double bed, sunk by one sleeper: nw.
+sprite bed_double_worn_nw
+size 16 16
+frame base
+.mmmmmmmmmmmmmmm
+mSnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+mnUnnnnnnnnnnnnn
+mnUuuuuuuuuuuuuu
+mnUUUUUUUUUUUUUU
+mnuuuuuuuuuuuuuu
+mnmmmmmmmmmmmmmm
+mnm5W55555WW5m55
+mnmW5444445W5m55
+mnmWW55555WW5m55
+mnm5555555555m55
+mnW5555555555555
+mnWWWWWWWWWWWWWW
+mnW555555555555W
+mn5WWWWWWWWWWWW5
+
+# The west half of the double bed, sunk by one sleeper: sw.
+sprite bed_double_worn_sw
+size 16 16
+frame base
+mnRWWWWWWWWWWWWR
+mnR555555555555R
+mnRRRRRRRRRRRRrN
+mnRoRRRRRoRRRRrN
+mnRRRRRRRRRRRRrN
+mnRRRRoRRRRRoRrN
+mnRRRRRRRRRRRRrN
+mnRRoRRRRoRRRRrN
+mnRRRRRRRRRRRRrN
+mnrRRRRoRRRRoRrN
+mnorrrrrrrrrrrro
+mnRooooooooooooR
+mSnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+mumm............
+.mm.............
+
+# A saw for two, a handle at each end, on two pegs.
+sprite wall_saw
+size 16 24
+frame base
+................
+................
+................
+................
+.m............m.
+mSm..........mSm
+mnm.m......m.mnm
+mnmmnm....mnmmnm
+mnmmummmmmmummnm
+mn555555555555nm
+mn444444444444nm
+mUm344444444m3Um
+mUmmm3m3m3m3mmUm
+.m...m.m.m.m..m.
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A blackboard in an oak frame, chalk on its ledge.
+sprite blackboard
+size 16 24
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnggggggggggggUm
+mnWWWgggggWWWgUm
+mnggWgg4ggggWgUm
+mnWWWg444gWWWgUm
+mnWgggg4ggWgggUm
+mnWWWgggggWWWgUm
+mnggggggggggggUm
+mng444ggggggggUm
+mnggggggiiiiigUm
+mng444ggggggggUm
+mnggggggggggggUm
+mnUUUUUUUUWWUUUm
+mnnnnnnnnnnnnnnm
+muuuuuuuuuuuuuum
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................
+
+# A portrait: a man far over on the left, the rest of the canvas empty.
+sprite wall_portrait
+size 16 24
+frame base
+................
+.mmmmmmmmmmmmmm.
+mLYYYYYYYYYYYYLm
+mYxxxxxxxxxxxxym
+mYxwwwwwwwwwwwym
+mYx44wwwwwwwwwym
+mY4SS4wwwwwwwwym
+mY4SSwwwwwwwwwym
+mYx44wwwwwwwwwym
+mYGGGhwwwwwwwwym
+mYGGGhwwwwwwwwym
+mYGGGwwwwwwwwwym
+mYGGGwwwwwwwwwym
+mYgGgwwwwwwwwwym
+mYgxgxxxxxxxxxym
+mYxxxxxxxxxxxxym
+mLyyyyyyyyyyyyLm
+muuuuuuuuuuuuuum
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................
+
+# The oak wardrobe, against the back wall.
+sprite wardrobe_wall
+size 16 40
+frame base
+.mmmmmmmmmmmmmm.
+mmmmmmmmmmmmmmmm
+mnnnnnnnnnnnUUUm
+mnnnnnnnnnnnUUUm
+mnnnUUUUUUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUYUuUYUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUUUUUuuum
+mnuuuuuuuuuuuuum
+mmmmmmmmmmmmmmmm
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................
+................
+................

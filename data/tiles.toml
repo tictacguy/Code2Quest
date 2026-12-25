@@ -884,6 +884,16 @@ autotile = "overlay"
 glow = 28
 
 [[tile]]
+id = "hearth_cold"
+sprite = "hearth_cold"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "stone-3"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
 id = "fountain"
 sprite = "fountain"
 walk = false
@@ -1612,6 +1622,17 @@ color = "soil-2"
 layer = "structure"
 autotile = "fence"
 
+# The stake by the gap in the pen east of the village, with the marks of two horns.
+[[tile]]
+id = "sheep_pen_gored"
+sprite = "sheep_pen_gored"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "soil-2"
+layer = "structure"
+autotile = "fence"
+
 # Nell's jetty on the pond, running east to west: dock_h over the water, dock_h_shore on the
 # bank, a rail on the water north of it and roped piles on the water south of it.
 
@@ -1639,6 +1660,17 @@ ground = "sand"
 [[tile]]
 id = "dock_h_pond"
 sprite = "dock_h"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "pond"
+
+# The same planks with two mooring rings.
+[[tile]]
+id = "dock_h_pond_rings"
+sprite = "dock_h_rings"
 walk = true
 encounter = 0
 glyph = "="
@@ -2307,6 +2339,16 @@ shadow = false
 glow = 28
 
 [[tile]]
+id = "lh_hearth_out"
+sprite = "lh_hearth_out"
+walk = false
+encounter = 0
+glyph = "&"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "wardrobe"
 sprite = "wardrobe"
 walk = false
@@ -2390,6 +2432,16 @@ encounter = 0
 glyph = "="
 color = "oak"
 layer = "object"
+
+[[tile]]
+id = "covered_body"
+sprite = "covered_body"
+walk = false
+encounter = 0
+glyph = "~"
+color = "slate-2"
+layer = "object"
+shadow = false
 
 # Outside: the lighthouse in three pieces (set them side by side, the door in the middle),
 # the cliff under the ledge (two rows of ground, 64 wide so they never repeat by tile, and an
@@ -2678,6 +2730,16 @@ shadow = false
 [[tile]]
 id = "grave_gramps"
 sprite = "grave_gramps"
+walk = false
+encounter = 0
+glyph = "+"
+color = "stone-4"
+layer = "object"
+
+# The same grave once the striped shell from the beach has been left there.
+[[tile]]
+id = "grave_gramps_shell"
+sprite = "grave_gramps_shell"
 walk = false
 encounter = 0
 glyph = "+"
@@ -2974,6 +3036,55 @@ sprite = "beach_rock"
 walk = false
 encounter = 0
 glyph = "o"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+# Between dry sand and `lakebed`: it blends over both with no rim, as dune_grass does.
+[[tile]]
+id = "sand_damp"
+sprite = "sand_damp"
+walk = true
+encounter = 0.6
+glyph = "."
+color = "sand-1"
+layer = "ground"
+priority = 3
+blend = true
+decals = [["shell", 0.1], ["pebbles_b", 0.12]]
+
+# The two old wrecks on the Coast and the mouth of the grotto (tools/art/coast.py): `block` on
+# the rest of their foot.
+[[tile]]
+id = "wreck_mast"
+sprite = "wreck_mast"
+walk = false
+encounter = 0
+glyph = "%"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "wreck_over"
+sprite = "wreck_over"
+walk = false
+encounter = 0
+glyph = "%"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "grotto_mouth"
+sprite = "grotto_mouth"
+walk = true
+encounter = 0
+glyph = "C"
 color = "stone-3"
 layer = "object"
 shadow = false
@@ -4759,6 +4870,38 @@ glyph = "s"
 color = "tan"
 layer = "object"
 wall_shadow = true
+
+# Hay for a stable: a heap two cells wide, and a little of it strewn on the floor.
+[[tile]]
+id = "hay_l"
+sprite = "hay_l"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "gold"
+layer = "object"
+ground = "floor_earth"
+
+[[tile]]
+id = "hay_r"
+sprite = "hay_r"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "gold"
+layer = "object"
+ground = "floor_earth"
+
+[[tile]]
+id = "hay_low"
+sprite = "hay_low"
+walk = true
+encounter = 0.0
+glyph = ","
+color = "gold"
+layer = "object"
+ground = "floor_earth"
+shadow = false
 
 [[tile]]
 id = "basket"
@@ -7175,6 +7318,8 @@ glyph = "["
 color = "tan"
 tall = true
 layer = "object"
+shadow = false
+wall_shadow = true
 
 [[tile]]
 id = "dresser_tall"
@@ -7185,6 +7330,20 @@ glyph = "["
 color = "tan"
 tall = true
 layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "dresser_low"
+sprite = "dresser_low"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
 
 [[tile]]
 id = "shelf_pantry_floor"
@@ -9280,3 +9439,1100 @@ glyph = "i"
 color = "stone-2"
 layer = "object"
 ground = "canal_quay"
+
+# The sea cave (tools/art/grotto.py): the shells on its walls all face the room.
+[[tile]]
+id = "grotto_floor"
+sprite = "grotto_floor"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "stone-3"
+layer = "ground"
+blend = true
+decals = [["shell", 0.04], ["pebbles_b", 0.05]]
+
+[[tile]]
+id = "grotto_rock"
+sprite = "grotto_rock"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+tall = true
+priority = 5
+blend = true
+edge = "K"
+
+[[tile]]
+id = "grotto_face"
+sprite = "grotto_face"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "ground"
+tall = true
+priority = 4
+blend = true
+edge = "K"
+
+[[tile]]
+id = "grotto_pool"
+sprite = "grotto_pool"
+walk = false
+encounter = 0
+glyph = "~"
+color = "rune"
+layer = "ground"
+water = true
+priority = 3
+blend = true
+edge = "1"
+glow = 20
+glow_color = "rune"
+
+[[tile]]
+id = "shells_w"
+sprite = "shells_w"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_w_b"]
+
+[[tile]]
+id = "shells_e"
+sprite = "shells_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_e_b"]
+
+[[tile]]
+id = "shells_n"
+sprite = "shells_n"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_n_b"]
+
+[[tile]]
+id = "shells_nw"
+sprite = "shells_nw"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_nw_b"]
+
+[[tile]]
+id = "shells_ne"
+sprite = "shells_ne"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_ne_b"]
+
+[[tile]]
+id = "shells_we"
+sprite = "shells_we"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_we_b"]
+
+[[tile]]
+id = "shells_nwe"
+sprite = "shells_nwe"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_nwe_b"]
+
+[[tile]]
+id = "shell_niche"
+sprite = "shell_niche"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-5"
+layer = "object"
+tall = true
+ground = "grotto_face"
+shadow = false
+
+[[tile]]
+id = "shell_niche_set"
+sprite = "shell_niche_set"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-5"
+layer = "object"
+tall = true
+ground = "grotto_face"
+shadow = false
+
+[[tile]]
+id = "stone_door_ajar"
+sprite = "stone_door_ajar"
+walk = true
+encounter = 0
+glyph = "/"
+color = "stone-4"
+layer = "object"
+ground = "grotto_face"
+shadow = false
+
+[[tile]]
+id = "shell_glint"
+sprite = "shell_glint"
+alt = ["shell_glint_b"]
+walk = true
+encounter = 1.0
+glyph = "."
+color = "stone-3"
+layer = "object"
+ground = "grotto_floor"
+shadow = false
+glow = 5
+glow_color = "rune"
+
+# The homes of Thornwick, from tools/art/homes.py.
+
+[[tile]]
+id = "cradle_wood"
+sprite = "cradle_wood"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "table_great_n"
+sprite = "table_great_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_m"
+sprite = "table_great_m"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_s"
+sprite = "table_great_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "bed_double_nw"
+sprite = "bed_double_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_ne"
+sprite = "bed_double_ne"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_worn_nw"
+sprite = "bed_double_worn_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_sw"
+sprite = "bed_double_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_double_se"
+sprite = "bed_double_se"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_double_worn_sw"
+sprite = "bed_double_worn_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "wall_saw"
+sprite = "wall_saw"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-4"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "blackboard"
+sprite = "blackboard"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "pine"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_portrait"
+sprite = "wall_portrait"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+# What people look at in those homes, from tools/art/cottage.py.
+[[tile]]
+id = "shelf_shells_l"
+sprite = "shelf_shells_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_shells_r"
+sprite = "shelf_shells_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_dust_l"
+sprite = "shelf_dust_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_dust_r"
+sprite = "shelf_dust_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_shell_one_l"
+sprite = "shelf_shell_one_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_shell_one_r"
+sprite = "shelf_shell_one_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_notches_two"
+sprite = "wall_notches_two"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_notches_gone"
+sprite = "wall_notches_gone"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_notches_one"
+sprite = "wall_notches_one"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "bed_nilo_head"
+sprite = "bed_nilo_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_nilo"
+sprite = "bed_nilo"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_nilo_crumbs_head"
+sprite = "bed_nilo_crumbs_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_nilo_crumbs"
+sprite = "bed_nilo_crumbs"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_mira_head"
+sprite = "bed_mira_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_mira"
+sprite = "bed_mira"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "table_family_n"
+sprite = "table_family_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_n"
+shadow = false
+
+[[tile]]
+id = "table_family_s"
+sprite = "table_family_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "table_two_plates_n"
+sprite = "table_two_plates_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_n"
+shadow = false
+
+[[tile]]
+id = "table_two_plates_s"
+sprite = "table_two_plates_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "table_three_plates_n"
+sprite = "table_three_plates_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_n"
+shadow = false
+
+[[tile]]
+id = "table_three_plates_s"
+sprite = "table_three_plates_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "chair_side_l_rug_ne"
+sprite = "chair_side_l"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+ground = "carpet_ne"
+wall_shadow = true
+
+[[tile]]
+id = "bucket_sand"
+sprite = "bucket_sand"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "sand_trail_1"
+sprite = "sand_trail_1"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_trail_2"
+sprite = "sand_trail_2"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_trail_3"
+sprite = "sand_trail_3"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_trail_4"
+sprite = "sand_trail_4"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_trail_5"
+sprite = "sand_trail_5"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "carpet_se"
+shadow = false
+
+[[tile]]
+id = "sand_trail_6"
+sprite = "sand_trail_6"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "carpet_s"
+shadow = false
+
+[[tile]]
+id = "wardrobe_wall"
+sprite = "wardrobe_wall"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+# The hall under the grotto (`tools/art/lair.py`), the room of the battle scene
+# bs_archive_warden. The far wall is two rows: lair_wall_top over lair_wall. The niches, the
+# wheel, the door, the heap, the table and the bucket are three cells wide and stand on the middle one, with
+# `block` on the other two. The circle is one texture, five
+# cells by five, laid from column 5 and row 3.
+[[tile]]
+id = "lair_wall_top"
+sprite = "lair_wall_top"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "ground"
+tall = true
+
+[[tile]]
+id = "lair_wall"
+sprite = "lair_wall"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "ground"
+tall = true
+
+[[tile]]
+id = "lair_circle"
+sprite = "lair_circle"
+walk = true
+encounter = 0
+glyph = "*"
+color = "rune"
+layer = "ground"
+glow = 14
+glow_color = "rune"
+
+[[tile]]
+id = "lair_circle_out"
+sprite = "lair_circle_out"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "lair_column"
+sprite = "lair_column"
+walk = false
+encounter = 0
+glyph = "O"
+color = "stone-4"
+layer = "object"
+tall = true
+ground = "lair_wall"
+shadow = false
+
+[[tile]]
+id = "lair_column_broken"
+sprite = "lair_column_broken"
+walk = false
+encounter = 0
+glyph = "O"
+color = "stone-4"
+layer = "object"
+ground = "dfloor"
+
+[[tile]]
+id = "lair_niche_a"
+sprite = "lair_niche_a"
+walk = false
+encounter = 0
+glyph = "["
+color = "violet"
+layer = "object"
+tall = true
+ground = "lair_wall"
+shadow = false
+
+[[tile]]
+id = "lair_niche_b"
+sprite = "lair_niche_b"
+walk = false
+encounter = 0
+glyph = "["
+color = "violet"
+layer = "object"
+tall = true
+ground = "lair_wall"
+shadow = false
+
+[[tile]]
+id = "lair_wheel"
+sprite = "lair_wheel"
+walk = false
+encounter = 0
+glyph = "O"
+color = "rune"
+layer = "object"
+tall = true
+ground = "lair_wall"
+shadow = false
+
+[[tile]]
+id = "lair_door"
+sprite = "lair_door"
+walk = true
+encounter = 0
+glyph = "/"
+color = "stone-5"
+layer = "object"
+ground = "dwall"
+shadow = false
+
+[[tile]]
+id = "lair_mound"
+sprite = "lair_mound"
+walk = false
+encounter = 0
+glyph = "%"
+color = "stone-4"
+layer = "object"
+ground = "lair_circle"
+wall_shadow = true
+
+[[tile]]
+id = "lair_table"
+sprite = "lair_table"
+walk = false
+encounter = 0
+glyph = "T"
+color = "stone-5"
+layer = "object"
+ground = "dfloor"
+wall_shadow = true
+
+[[tile]]
+id = "lair_books_a"
+sprite = "lair_books_a"
+walk = false
+encounter = 0
+glyph = "="
+color = "red"
+layer = "object"
+ground = "dfloor"
+
+[[tile]]
+id = "lair_books_b"
+sprite = "lair_books_b"
+walk = false
+encounter = 0
+glyph = "="
+color = "sky"
+layer = "object"
+ground = "dfloor"
+
+[[tile]]
+id = "lair_books_c"
+sprite = "lair_books_c"
+walk = false
+encounter = 0
+glyph = "="
+color = "gold"
+layer = "object"
+ground = "dfloor"
+
+[[tile]]
+id = "lair_candles"
+sprite = "lair_candles"
+walk = false
+encounter = 0
+glyph = "i"
+color = "flame"
+layer = "object"
+ground = "dfloor"
+shadow = false
+glow = 26
+
+[[tile]]
+id = "lair_basin"
+sprite = "lair_basin"
+walk = false
+encounter = 0
+glyph = "u"
+color = "stone-4"
+layer = "object"
+tall = true
+ground = "dfloor"
+
+[[tile]]
+id = "lair_bucket"
+sprite = "lair_bucket"
+walk = false
+encounter = 0
+glyph = "u"
+color = "oak"
+layer = "object"
+ground = "dfloor"
+
+[anim.lair_circle]
+frames = ["f0", "f1", "f2", "f3"]
+ticks = [24, 24, 24, 24]
+
+[anim.lair_candles]
+frames = ["f0", "f1", "f2"]
+ticks = [9, 7, 11]
+
+# Inside Saltmere's boathouse (tools/art/shed.py).
+
+[[tile]]
+id = "shed_wall_top"
+sprite = "shed_wall_top"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_wall"
+sprite = "shed_wall"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_side_l"
+sprite = "shed_side_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_side_r"
+sprite = "shed_side_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_bottom"
+sprite = "shed_bottom"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_corner_l"
+sprite = "shed_corner_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_corner_r"
+sprite = "shed_corner_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_void"
+sprite = "shed_void"
+walk = false
+encounter = 0.0
+glyph = " "
+color = "ink"
+layer = "ground"
+
+[[tile]]
+id = "shed_porthole"
+sprite = "shed_porthole"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "stone-5"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shed_oars_l"
+sprite = "shed_oars_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shed_oars_r"
+sprite = "shed_oars_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+# The Drownway and its bank (tools/art/ebb.py): the lamps of the causeway on the dry road and with
+# the sea halfway up them, the north bridge under water, a carter's cart (two cells) and mule.
+[[tile]]
+id = "causeway_lamp_a"
+sprite = "causeway_lamp_a"
+walk = false
+encounter = 0
+glyph = "!"
+color = "stone-3"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "causeway_lamp_b"
+sprite = "causeway_lamp_b"
+walk = false
+encounter = 0
+glyph = "!"
+color = "stone-3"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "causeway_lamp_drowned_a"
+sprite = "causeway_lamp_drowned_a"
+walk = false
+encounter = 0
+glyph = "!"
+color = "stone-3"
+layer = "object"
+ground = "river"
+tall = true
+shadow = false
+
+[[tile]]
+id = "causeway_lamp_drowned_b"
+sprite = "causeway_lamp_drowned_b"
+walk = false
+encounter = 0
+glyph = "!"
+color = "stone-3"
+layer = "object"
+ground = "river"
+tall = true
+shadow = false
+
+[[tile]]
+id = "bridge_drowned_n"
+sprite = "bridge_drowned_n"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+ground = "river"
+shadow = false
+
+[[tile]]
+id = "bridge_drowned_v"
+sprite = "bridge_drowned_v"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+ground = "river"
+shadow = false
+
+[[tile]]
+id = "bridge_drowned_pier_v"
+sprite = "bridge_drowned_pier_v"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+ground = "river"
+shadow = false
+
+[[tile]]
+id = "bridge_drowned_s"
+sprite = "bridge_drowned_s"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+ground = "river"
+shadow = false
+
+[[tile]]
+id = "ow_cart_l"
+sprite = "ow_cart_l"
+walk = false
+encounter = 0
+glyph = "c"
+color = "oak"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "ow_cart_r"
+sprite = "ow_cart_r"
+walk = false
+encounter = 0
+glyph = "c"
+color = "oak"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "mule"
+sprite = "mule"
+walk = false
+encounter = 0
+glyph = "m"
+color = "stone-3"
+layer = "object"
+tall = true
+
+# The mule waits: an ear, her tail, long still. At night she sleeps on her feet.
+[anim.mule]
+frames = ["f0", "f1", "f0", "f2", "f0", "f1"]
+ticks = [90, 10, 60, 14, 75, 8]
+night = ["n0", "n1"]
+night_ticks = [75, 75]

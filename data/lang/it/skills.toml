@@ -110,7 +110,7 @@ verb = "{user} affonda i denti gialli in {target}!"
 [[skill]]
 id = "peck_flurry"
 name = "Raffica di beccate"
-description = "Un crepitio di beccate dal becco di rame."
+description = "Un crepitio di beccate veloci."
 verb = "{user} si getta in picchiata su {target}, becco in avanti!"
 
 [[skill]]
@@ -370,3 +370,9 @@ id = "salt_throw"
 name = "Lancio di sale"
 description = "Una manciata di sé, negli occhi."
 verb = "{user} lancia sale negli occhi di {target}!"
+
+[[skill]]
+id = "coin_snatch"
+name = "Furto di monete"
+description = "Prende qualche moneta e se la tiene stretta."
+verb = "{user} punta alla borsa di {target}!"

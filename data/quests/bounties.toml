@@ -1,6 +1,7 @@
 # Bounties: quests the world itself raises. Each is offered in dialogue only while its
 # regional event is going on (see data/events.toml), can be taken again the next time the
-# event comes round, and ends the event when it is done.
+# event comes round, and ends the event when it is done. The people who offer them are parked
+# (data/npcs/thornwick.toml), so none can be taken for now.
 
 [[quest]]
 id = "bounty_raiders"

@@ -383,6 +383,8 @@ pub struct Create {
     extra: Stats,
     cursor: usize,
     pub age: u64,
+    /// The age at the last key: what is chosen is told from its first lines again.
+    turned: u64,
 }
 
 impl Create {
@@ -404,6 +406,7 @@ impl Create {
             extra: Stats::default(),
             cursor: 0,
             age: 0,
+            turned: 0,
         }
     }
 
@@ -440,6 +443,7 @@ impl Create {
         c.story = Some(steps);
         c.cursor = 0;
         c.age = 0;
+        c.turned = 0;
         if c.step == Step::Class {
             c.hair_follows_class(&app.ctx.content);
         }
@@ -554,6 +558,7 @@ impl Create {
 
     pub fn key(&mut self, app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         let content = &app.ctx.content;
+        self.turned = self.age;
         if self.step == Step::Name {
             match key.code {
                 KeyCode::Char(c)
@@ -985,31 +990,31 @@ impl Create {
 }
 
 impl Create {
-    /// The making of the hero over a story frame: a band across the bottom of the screen,
-    /// darkened like the band under a scene's words, the picture showing above it. On it,
-    /// the five steps with this one lit, the hero turning on the spot, the choices, what
-    /// they mean, and the keys. False if the screen is too small for it.
+    /// The making of the hero over a story frame, on the band of the scene's words, as tall
+    /// as that at every step. On it, the five steps with this one lit, the hero turning on the
+    /// spot, the choices, what they mean, and the keys. Where the band is low, lists scroll,
+    /// what a choice means turns its pages by itself, and the row of the steps goes. False if
+    /// the screen is smaller than the game is made for.
     fn draw_band(&self, app: &App, buf: &mut Buffer, area: Rect, talk: &super::talk::Talk) -> bool {
-        // As tall as the longest step needs, but never much more than a third of the
-        // screen: lists scroll and lines go before the picture is covered.
-        let rows = (BODY + 5).min((area.height * 2 / 5).max(BAND_MIN));
-        if area.height < rows + 4 || area.width < 64 {
+        if area.height < super::MIN_SIZE.1 || area.width < 64 {
             return false;
         }
         let stand = matches!(self.step, Step::Class | Step::Background | Step::Points)
             .then_some(BEACH_STAND);
-        let Some(stage) = talk.paint_stage(app, buf, area, rows, stand, BAND_DARK) else {
+        let Some(stage) = talk.paint_stage(app, buf, area, stand, BAND_DARK) else {
             return false;
         };
         let band = stage.band();
-        let pad = u16::from(rows > BODY + 4);
-        let rect = Rect::new(band.x + 2, band.y + pad, band.width - 4, band.height - pad);
+        let rect = Rect::new(band.x + 2, band.y, band.width - 4, band.height);
         let mut c = stage.under(rect);
         let content = &app.ctx.content;
         let cols = i32::from(rect.width);
         let rows = i32::from(rect.height);
-        // The rows between the steps and the keys, a blank row either side.
-        let body = rows - 4;
+        // The rows between the steps and the keys, a blank row either side once the longest
+        // step fits.
+        let head = i32::from(rows >= 5);
+        let top = head + i32::from(rows > BODY + 2);
+        let body = rows - 1 - top - i32::from(rows > BODY + 3);
         let put = |c: &mut Canvas, col: i32, row: i32, text: &str, color: Rgb| {
             kit::big_text(c, col * CW, row * CH + 2, text, color, 1);
         };
@@ -1028,7 +1033,7 @@ impl Create {
             .position(|(s, _)| *s == self.step)
             .unwrap_or(steps.len() - 1);
         let mut x = 0;
-        for (i, (_, name)) in steps.iter().enumerate() {
+        for (i, (_, name)) in steps.iter().enumerate().take(steps.len() * head as usize) {
             let label = format!("{} {name}", i + 1);
             let color = match i.cmp(&now) {
                 std::cmp::Ordering::Equal => ui::LEMON,
@@ -1061,7 +1066,7 @@ impl Create {
             chosen.push(&b.name);
         }
         let summary = chosen.join(" · ");
-        if !summary.is_empty() && x + 4 + len(&summary) <= cols {
+        if head > 0 && !summary.is_empty() && x + 4 + len(&summary) <= cols {
             put(&mut c, cols - len(&summary), 0, &summary, ui::TEXT);
         }
 
@@ -1088,8 +1093,8 @@ impl Create {
         let mut left = 0;
         if let Some(fig) = view::sprite_canvas(app, sprite, &frame, &self.recolor(app), KEY) {
             let (fw, fh) = (fig.width as i32, fig.height as i32);
-            let (x0, y0) = (CW, 2 * CH + 2);
-            let room = (rows - 3) * CH - 4;
+            let (x0, y0) = (CW, top * CH + 2);
+            let room = (rows - top) * CH - 4;
             let k = (1..=3).rev().find(|k| (fh + 2) * k <= room).unwrap_or(1);
             let solid = |x: i32, y: i32| {
                 x >= 0 && y >= 0 && x < fw && y < fh && fig.get(x as usize, y as usize) != KEY
@@ -1115,7 +1120,8 @@ impl Create {
             left = (x0 + (fw + 2) * k + CW - 1) / CW + 3;
         }
 
-        // The choices, scrolled to keep the cursor in sight, and what the one under it means.
+        // The choices, scrolled to keep the cursor in sight: how wide they are, and the first
+        // one shown.
         let list = |c: &mut Canvas, top: i32, room: i32, names: &[String], at: usize| {
             let room = room.max(1) as usize;
             let first = at
@@ -1135,17 +1141,49 @@ impl Create {
                     if on { ui::LEMON } else { ui::TEXT },
                 );
             }
-            // Small arrows where the list goes on past the band.
+            // Small arrows after the names where the list goes on past the band.
+            let w = names.iter().map(|n| len(n)).max().unwrap_or(0) + 2;
+            let x = (left + w) * CW + CW / 2;
             if first > 0 {
-                arrow(c, left * CW + CW / 2, top * CH + CH / 2, Cap::Up, ui::DIM);
+                arrow(c, x, top * CH + CH / 4, Cap::Up, ui::TEXT);
             }
             if first + room < names.len() {
-                let y = (top + room as i32 - 1) * CH + CH / 2;
-                arrow(c, left * CW + CW / 2, y, Cap::Down, ui::DIM);
+                let y = (top + room as i32) * CH - CH / 4;
+                arrow(c, x, y, Cap::Down, ui::TEXT);
             }
-            names.iter().map(|n| len(n)).max().unwrap_or(0) + 2
+            (w, first)
         };
-        let top = 2;
+        // What the choice under the cursor means, from (`col`, `row`) down to the keys: a blank
+        // row before `tail` if there is one to spare. What does not fit is told a page at a
+        // time, each up as long as its lines take to read, with its number at the right.
+        let tell = |c: &mut Canvas, col: i32, row: i32, words: &Words, tail: &Words| {
+            let room = (top + body - row).max(1) as usize;
+            let width = (cols - col).max(16) as usize;
+            let wrapped = |part: &Words, width: usize| -> Words {
+                part.iter()
+                    .flat_map(|(l, color)| kit::wrap(l, width).into_iter().map(|l| (l, *color)))
+                    .collect()
+            };
+            let (mut lines, mut last) = (wrapped(words, width), wrapped(tail, width));
+            if lines.len() + last.len() < room && !last.is_empty() {
+                lines.push((String::new(), ui::TEXT));
+            }
+            lines.append(&mut last);
+            let mut page = 0;
+            if lines.len() > room {
+                lines = wrapped(words, width - 4);
+                lines.append(&mut wrapped(tail, width - 4));
+                let pages = lines.len().div_ceil(room);
+                let up =
+                    (self.age.saturating_sub(self.turned) / (LINE_TICKS * room as u64)) as usize;
+                page = up % pages;
+                let mark = format!("{}/{pages}", page + 1);
+                put(c, cols - len(&mark), row, &mark, ui::DIM);
+            }
+            for (i, (l, color)) in lines.iter().skip(page * room).take(room).enumerate() {
+                put(c, col, row + i as i32, l, *color);
+            }
+        };
         let mut keys: Vec<(&[Cap], String)> = Vec::new();
         match self.step {
             Step::Name => {
@@ -1162,7 +1200,14 @@ impl Create {
                     ""
                 };
                 let name = format!("{}{caret}", self.name);
-                kit::big_text(&mut c, left * CW, (top + 2) * CH, &name, ui::LEMON, 2);
+                // Twice the size where it fits under the question.
+                let (row, size) = match body {
+                    ..3 => (top + 1, 1),
+                    3 => (top + 1, 2),
+                    _ => (top + 2, 2),
+                };
+                let y = row * CH + if size == 1 { 2 } else { 0 };
+                kit::big_text(&mut c, left * CW, y, &name, ui::LEMON, size);
                 keys.push((&[], tr("Type a name").to_string()));
                 keys.push((&[Cap::Back], tr("delete").to_string()));
             }
@@ -1173,9 +1218,9 @@ impl Create {
                 }
                 let first = if ask { top + 2 } else { top };
                 let names: Vec<String> = self.parts.iter().map(|(p, _)| part_name(p)).collect();
-                let w = list(&mut c, first, body - (first - top), &names, self.cursor);
-                for (k, (part, i)) in self.parts.iter().enumerate() {
-                    let row = first + k as i32;
+                let (w, from) = list(&mut c, first, body - (first - top), &names, self.cursor);
+                for (k, (part, i)) in self.parts.iter().enumerate().skip(from) {
+                    let row = first + (k - from) as i32;
                     if row >= top + body {
                         break;
                     }
@@ -1190,65 +1235,35 @@ impl Create {
             }
             Step::Class => {
                 let names: Vec<String> = content.classes.iter().map(|c| c.name.clone()).collect();
-                let w = list(&mut c, top, body, &names, self.class);
-                let info = left + w + 4;
-                let width = (cols - info).max(16) as usize;
-                let stat = |a: &Attr| format!("{} {:>2}", a.short(), class.base.get(*a));
-                // The numbers on one row if they fit, else two.
-                let one = Attr::ALL.iter().map(stat).collect::<Vec<_>>().join("   ");
-                let half = Attr::ALL.len() / 2;
-                let stats = if len(&one) as usize <= width {
-                    vec![one]
+                let (w, _) = list(&mut c, top, body, &names, self.class);
+                let words = vec![
+                    (class.role.clone(), ui::LEMON),
+                    (class.description.clone(), ui::TEXT),
+                ];
+                let stat = |a: &Attr| format!("{} {}", a.short(), class.base.get(*a));
+                // The numbers on one row if they fit beside a page's number, else on two.
+                let stats: Vec<String> = Attr::ALL.iter().map(stat).collect();
+                let one = stats.join(" · ");
+                let half = if len(&one) <= cols - (left + w + 4) - 4 {
+                    stats.len()
                 } else {
-                    vec![
-                        Attr::ALL[..half]
-                            .iter()
-                            .map(stat)
-                            .collect::<Vec<_>>()
-                            .join("   "),
-                        Attr::ALL[half..]
-                            .iter()
-                            .map(stat)
-                            .collect::<Vec<_>>()
-                            .join("   "),
-                    ]
+                    stats.len() / 2
                 };
+                let mut tail: Words = stats
+                    .chunks(half)
+                    .map(|s| (s.join(" · "), ui::TEXT))
+                    .collect();
                 let runes: Vec<&str> = class
                     .runes
                     .iter()
                     .filter_map(|r| content.rune(r))
                     .map(|r| r.name.as_str())
                     .collect();
-                let runes = if runes.is_empty() {
-                    Vec::new()
-                } else {
-                    kit::wrap(
-                        &trf("Runes: {runes}", &[("runes", &runes.join(", "))]),
-                        width,
-                    )
-                };
-                // The role, then as much of the description as fits over the numbers, a blank
-                // row between them if there is one to spare.
-                let mut r = top;
-                put(&mut c, info, r, &class.role, ui::LEMON);
-                r += 1;
-                let words = kit::wrap(&class.description, width);
-                let room = body - 1 - (stats.len() + runes.len()) as i32;
-                let gap = (words.len() as i32) < room;
-                let room = (room - i32::from(gap)).max(0) as usize;
-                for l in words.iter().take(room) {
-                    put(&mut c, info, r, l, ui::TEXT);
-                    r += 1;
+                if !runes.is_empty() {
+                    let runes = trf("Runes: {runes}", &[("runes", &runes.join(", "))]);
+                    tail.push((runes, ui::RUNE));
                 }
-                r += i32::from(gap);
-                for l in &stats {
-                    put(&mut c, info, r, l, ui::TEXT);
-                    r += 1;
-                }
-                for l in runes.iter().take((top + body - r).max(0) as usize) {
-                    put(&mut c, info, r, l, ui::RUNE);
-                    r += 1;
-                }
+                tell(&mut c, left + w + 4, top, &words, &tail);
                 keys.push((&[Cap::Up, Cap::Down], tr("choose").to_string()));
             }
             Step::Background => {
@@ -1261,28 +1276,20 @@ impl Create {
                 let first = if ask { top + 2 } else { top };
                 let names: Vec<String> =
                     content.backgrounds.iter().map(|b| b.name.clone()).collect();
-                let w = list(&mut c, first, body - (first - top), &names, self.background);
+                let (w, _) = list(&mut c, first, body - (first - top), &names, self.background);
                 if let Some(b) = background {
-                    let info = left + w + 4;
-                    let width = (cols - info).max(16) as usize;
-                    let mut r = first;
-                    let extra = 1 + i32::from(b.item.is_some());
-                    let room = (top + body - r - 1 - extra).max(1) as usize;
-                    for l in kit::wrap(&b.description, width).iter().take(room) {
-                        put(&mut c, info, r, l, ui::TEXT);
-                        r += 1;
-                    }
-                    r += 1;
                     let bonus: Vec<String> = Attr::ALL
                         .iter()
                         .filter(|a| b.bonus.get(**a) != 0)
                         .map(|a| format!("{} {:+}", a.short(), b.bonus.get(*a)))
                         .collect();
-                    put(&mut c, info, r, &bonus.join("  "), ui::GREEN);
+                    let mut tail = vec![(bonus.join(" · "), ui::GREEN)];
                     if let Some(i) = &b.item {
                         let item = trf("starts with {item}", &[("item", &content.item(i).name)]);
-                        put(&mut c, info, r + 1, &item, ui::GREEN);
+                        tail.push((item, ui::GREEN));
                     }
+                    let words = vec![(b.description.clone(), ui::TEXT)];
+                    tell(&mut c, left + w + 4, first, &words, &tail);
                 }
                 keys.push((&[Cap::Up, Cap::Down], tr("choose").to_string()));
             }
@@ -1296,12 +1303,7 @@ impl Create {
                 );
                 put(&mut c, left, top, &points, ui::TEXT);
                 // The numbers: the class's, the origin's, the player's, and what they make.
-                let mut r = top
-                    + if body >= Attr::ALL.len() as i32 + 3 {
-                        2
-                    } else {
-                        1
-                    };
+                let mut r = top + 1 + i32::from(body >= Attr::ALL.len() as i32 + 3);
                 let names: Vec<String> = Attr::ALL.iter().map(|a| a.long().to_string()).collect();
                 let w = names.iter().map(|n| len(n)).max().unwrap_or(0) + 3;
                 // Each column as wide as its name or its numbers, two spaces between.
@@ -1310,14 +1312,18 @@ impl Create {
                 let origin = base + len(heads[0]).max(3) + 2;
                 let you = origin + len(heads[1]).max(3) + 2;
                 let sum = you + len(heads[2]).max(2) + 2;
-                for (head, col) in heads.iter().zip([base, origin, you]) {
-                    put(&mut c, col, r, head, ui::DIM);
+                let about = r;
+                if body >= 4 {
+                    for (head, col) in heads.iter().zip([base, origin, you]) {
+                        put(&mut c, col, r, head, ui::DIM);
+                    }
+                    r += 1;
                 }
-                r += 1;
-                list(&mut c, r, top + body - r, &names, self.cursor);
+                let room = top + body - r;
+                let (_, from) = list(&mut c, r, room, &names, self.cursor);
                 let bonus = background.map(|b| b.bonus).unwrap_or_default();
                 let total = self.base(app);
-                for a in Attr::ALL.iter().take((top + body - r).max(0) as usize) {
+                for a in Attr::ALL.iter().skip(from).take(room.max(1) as usize) {
                     put(
                         &mut c,
                         base,
@@ -1342,43 +1348,50 @@ impl Create {
                     );
                     r += 1;
                 }
-                let about = sum + 7;
-                let width = (cols - about).max(16) as usize;
-                let lines = kit::wrap(Attr::ALL[self.cursor].about(), width);
-                for (i, l) in lines.iter().take(body as usize - 2).enumerate() {
-                    put(&mut c, about, top + 2 + i as i32, l, ui::TEXT);
-                }
+                let words = vec![(Attr::ALL[self.cursor].about().to_string(), ui::TEXT)];
+                tell(&mut c, sum + 7, about, &words, &Vec::new());
                 keys.push((&[Cap::Up, Cap::Down], tr("talent").to_string()));
                 keys.push((&[Cap::Right], tr("add a point").to_string()));
                 keys.push((&[Cap::Left], tr("take one back").to_string()));
             }
         }
         keys.push((&[Cap::Enter], tr("confirm").to_string()));
-        // The keys along the bottom, each drawn as a key.
-        let mut x = left * CW;
+        // The keys along the bottom, each drawn as a key, closer together if they must be.
         let y = (rows - 1) * CH;
-        for (caps, what) in &keys {
-            for cap in *caps {
-                x += cap.draw(&mut c, x, y) + 2;
+        let row = |c: &mut Canvas, gap: i32| {
+            let mut x = left * CW;
+            for (i, (caps, what)) in keys.iter().enumerate() {
+                x += if i > 0 { gap } else { 0 };
+                for cap in *caps {
+                    x += cap.draw(c, x, y) + 2;
+                }
+                if !caps.is_empty() {
+                    x += 3;
+                }
+                kit::big_text(c, x, y + 2, what, ui::TEXT, 1);
+                x += len(what) * CW;
             }
-            if !caps.is_empty() {
-                x += 3;
-            }
-            kit::big_text(&mut c, x, y + 2, what, ui::TEXT, 1);
-            x += len(what) * CW + 3 * CW;
-        }
+            x
+        };
+        let wide = row(&mut Canvas::new(1, 1, INK), 3 * CW);
+        let over = (wide - c.width as i32).max(0);
+        let gaps = (keys.len() as i32 - 1).max(1);
+        row(&mut c, (3 * CW - (over + gaps - 1) / gaps).max(CW));
         app.surface.paint_fine(buf, rect, &c);
         true
     }
 }
 
 /// Rows the longest step needs between the steps and the keys (the talents: the points left,
-/// a blank row, the column names and six talents), and the fewest rows the band shrinks to.
-const BODY: u16 = 9;
-const BAND_MIN: u16 = 10;
+/// the column names and six talents).
+const BODY: i32 = 8;
+/// How long a line of a page of what a choice means stays up.
+const LINE_TICKS: u64 = 2 * super::FPS;
+/// Lines to tell, each with its colour.
+type Words = Vec<(String, Rgb)>;
 /// The boy with the kite on the beach behind the class, the background and the points
 /// stands down to this row of the stage: the band never covers him.
-const BEACH_STAND: i32 = 166;
+const BEACH_STAND: i32 = 160;
 /// How much the band darkens the picture under it.
 const BAND_DARK: f32 = 0.72;
 /// The light edge round the hero on the band.
