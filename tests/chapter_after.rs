@@ -613,6 +613,32 @@ fn skrimpa_shows_her_goods_when_she_asks_for_the_shells() {
     }
 }
 
+/// The board by the Warren tells of the goblins only once the way in is open: until the chapter
+/// ends it says that the entrance has caved in.
+#[test]
+fn the_board_by_the_warren_sends_nobody_there_while_it_is_shut() {
+    const BOARD: Cell = (81, 147);
+    let dir = TempDir::new("after-board");
+    let mut app = App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"));
+    app.press(Act::Confirm);
+    settle(&mut app);
+    for (over, says, hides) in [
+        (false, "The entrance has caved in", "GOBLINS BELOW"),
+        (true, "GOBLINS BELOW", "caved in"),
+    ] {
+        let g = &mut app.session.as_mut().unwrap().g;
+        g.repel_steps = 100_000;
+        if over {
+            g.flags.insert("thornwick_done".into());
+        }
+        app.warp("vale", BOARD.0, BOARD.1 + 1);
+        settle(&mut app);
+        app.session.as_mut().unwrap().g.facing = Dir::Up;
+        let said = step_and_read(&mut app, Act::Confirm);
+        assert!(said.contains(says) && !said.contains(hides), "{said}");
+    }
+}
+
 /// Press a direction for one step, and return everything said until the map is back.
 fn step_and_read(app: &mut App, act: Act) -> String {
     let mut said = String::new();

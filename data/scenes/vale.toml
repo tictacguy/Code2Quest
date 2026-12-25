@@ -11,6 +11,15 @@ say = [[
   "The river runs fast and brown, west to the sea. Whatever lies across it, and down the east road, will have to wait.",
 ]]
 
+# The board by the Goblin Warren, until the way in opens at the end of Thornwick's chapter. After
+# that the board's own text is read (data/maps/vale.toml).
+[[scene]]
+id = "warren_board"
+start = "a"
+
+[scene.nodes.a]
+say = [["The entrance has caved in. There's no way through."]]
+
 [[scene]]
 id = "wayshrine"
 start = "a"
