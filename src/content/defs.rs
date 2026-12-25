@@ -1534,6 +1534,10 @@ pub struct Node {
     /// them.
     #[serde(default)]
     pub quiet: bool,
+    /// Its words are a voice heard, such as one in a shell: with no name, in a box and a
+    /// colour of their own, so they are not taken for the narrator's.
+    #[serde(default)]
+    pub voice: bool,
     /// With `false`, the speaker's name shows over the words but not their face: the hero
     /// as a child, say, before they have the face they grow up with.
     #[serde(default = "yes")]
