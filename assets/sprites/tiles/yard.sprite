@@ -1,0 +1,159 @@
+sprite flowers_warm_a
+size 16 16
+frame base
+..jjIIjjjIIjj...
+.jIILIjIIOOIIj..
+jIILYLIIOLoRIIj.
+IIjIyIIjooRRIIIj
+jIIIiiIIIRrIIoRI
+IIOOIIIIiiiiIIij
+jOLoRjIILIjIIiII
+IooRRIILYLIIOOIj
+IjRrIjIIyIIOLoRI
+jIiiiIIIiiIooRRI
+IIIIIiOOIIiIRrIj
+iILIIOLoRIIIiiii
+ILYLjooRRjIIIIII
+.iyIIIRrIIIoRIi.
+.iiiIiiiiIIiiIi.
+..iiiiIiiiiiii..
+
+sprite flowers_warm_b
+size 16 16
+frame base
+.jjIIIjjjjIIj...
+.IIjOOIIIIIIIjj.
+jIIOLoRIjIILjIIj
+IIiooRRIIILYLIII
+jIIIRrIiIIIyIjII
+IIIIiiiIOOIiiIIj
+joRIjIIOLoRIIjII
+IIiIIIjooRRiIILj
+IiIjLIIIRrIIILYL
+jIILYLiIiiijIIyI
+IIjIyIIIIjIOOIii
+IIOOiiIIIIOLoRIi
+iOLoRIIIiIooRRIi
+.ooRRIjoRIIRrIi.
+.iRriIIIiiIiiii.
+...iiiiiIiiii...
+
+sprite flowers_cool_a
+size 16 16
+frame base
+..jjIIjjjIIjj...
+.jIIWIjIIvvIIj..
+jIIWLWIIvLPPIIj.
+IIjIxIIjvPPpIIIj
+jIIIiiIIIPpIIvPI
+IIvvIIIIiiiiIIij
+jvLPPjIIWIjIIiII
+IvPPpIIWLWIIvvIj
+IjPpIjIIxIIvLPPI
+jIiiiIIIiiIvPPpI
+IIIIIivvIIiIPpIj
+iIWIIvLPPIIIiiii
+IWLWjvPPpjIIIIII
+.ixIIIPpIIIvPIi.
+.iiiIiiiiIIiiIi.
+..iiiiIiiiiiii..
+
+sprite flowers_cool_b
+size 16 16
+frame base
+.jjIIIjjjjIIj...
+.IIjvvIIIIIIIjj.
+jIIvLPPIjIIWjIIj
+IIivPPpIIIWLWIII
+jIIIPpIiIIIxIjII
+IIIIiiiIvvIiiIIj
+jvPIjIIvLPPIIjII
+IIiIIIjvPPpiIIWj
+IiIjWIIIPpIIIWLW
+jIIWLWiIiiijIIxI
+IIjIxIIIIjIvvIii
+IIvviiIIIIvLPPIi
+ivLPPIIIiIvPPpIi
+.vPPpIjvPIIPpIi.
+.iPpiIIIiiIiiii.
+...iiiiiIiiii...
+
+sprite stepping_stones_a
+size 16 16
+frame base
+................
+....445555544...
+...45555455554..
+..4455554455544.
+...34444444443..
+..I.233333332..I
+.I..............
+................
+................
+....44555554....
+...455555545554.
+..4455455555543.
+..3444444444432.
+...2333333332.I.
+.............I..
+................
+
+sprite stepping_stones_b
+size 16 16
+frame base
+................
+....44555544....
+..455455555544..
+.4555555455543..
+..344444444432..
+..I2333333322..I
+.I..............
+................
+................
+....455555544...
+..4455545555554.
+...455555545543.
+...34444444432..
+.....23333332.I.
+.............I..
+................
+
+sprite stones_small_a
+size 16 16
+frame base
+................
+................
+................
+.........mmm....
+.......mm554m...
+......m455543m..
+......m4454332m.
+..mmm.m3443332m.
+.m554mm2332222m.
+m45443mmm22mmm..
+m44333m.immmi...
+m3332mm554m.....
+.mmmmm45433m....
+..ii.m43332m....
+......mmmmm.....
+.......iii......
+
+sprite stones_small_b
+size 16 16
+frame base
+................
+................
+................
+................
+................
+....mmm.........
+..mm5554m.......
+.m4555443m......
+.m4544433m......
+m44433332m.mmm..
+m34333322mm554m.
+.m2332222m45433m
+..mmmmmmmm43332m
+....iiiii.mmmmm.
+...........iii..
+................

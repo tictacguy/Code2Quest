@@ -1139,11 +1139,14 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     assert_eq!(top(&app), "explore", "the road is the player's");
 }
 
-/// Examine a tile without stepping on any of `avoid`, and return what is read. The Keeper
-/// stays asleep.
+/// Examine a tile of the Keeper's room without stepping on any of `avoid`, and return what is
+/// read. It does not wake the Keeper.
 fn read_from_outside(app: &mut App, t: (i32, i32), avoid: &[(i32, i32)]) -> String {
     // What can be walked onto is read by arriving with it straight ahead: one step from the
     // cell behind the one beside it. Anything else is faced by pressing towards it.
+    let met = flag(app, "keeper_met");
+    // While the name of the place is on screen, Confirm only takes it away.
+    app.session.as_mut().unwrap().banner = None;
     let open = |app: &App, at: (i32, i32)| {
         let s = app.session.as_ref().unwrap();
         !avoid.contains(&at) && s.field.walkable(at.0, at.1, &app.ctx.content, &s.g)
@@ -1169,18 +1172,15 @@ fn read_from_outside(app: &mut App, t: (i32, i32), avoid: &[(i32, i32)]) -> Stri
     ticks(app, 2);
     let text = read_through(app, 400);
     settle(app);
-    assert!(!flag(app, "keeper_met"), "{t:?} wakes the Keeper");
+    assert_eq!(flag(app, "keeper_met"), met, "{t:?} wakes the Keeper");
     assert_eq!(map_id(app), "grotto_lair");
     text
 }
 
-/// Before the fight the Keeper's room can be read: both niches of books, and the circle from
-/// outside it, with nothing waking up. The way out stays open, and the table comes last, since
-/// its text leads into the fight.
-#[test]
-fn the_keepers_room_can_be_read_before_the_fight() {
-    let dir = TempDir::new("lair");
-    let mut app = landed(&dir);
+/// In the Keeper's room for the first time, with Mira and all it takes to win, just in from the
+/// cave.
+fn in_the_keepers_room(dir: &TempDir) -> App {
+    let mut app = landed(dir);
     {
         let content = &app.ctx.content;
         let g = &mut app.session.as_mut().unwrap().g;
@@ -1191,7 +1191,7 @@ fn the_keepers_room_can_be_read_before_the_fight() {
         g.recruit("mira", content);
     }
     toughen(&mut app);
-    // In from the cave, whose warp says where the party stands.
+    // The warp of the cave says where the party stands.
     let (x, y) = {
         let warps = &app.ctx.content.map("grotto").def.warps;
         let w = warps.iter().find(|w| w.to == "grotto_lair");
@@ -1199,34 +1199,29 @@ fn the_keepers_room_can_be_read_before_the_fight() {
     };
     app.warp("grotto_lair", x, y);
     settle(&mut app);
+    app
+}
 
-    // Nothing here steps into the circle: that is what starts the fight.
-    let circle = triggers_for(&app, "keeper");
-    assert!(!circle.is_empty(), "the circle starts the fight");
-    let books = signs_for(&app, "lair_books");
-    let mid = app.session.as_ref().unwrap().field.width / 2;
-    let west = *books.iter().find(|b| b.0 < mid).expect("the west niche");
-    let east = *books.iter().find(|b| b.0 > mid).expect("the east niche");
-    let first = read_from_outside(&mut app, west, &circle);
-    let second = read_from_outside(&mut app, east, &circle);
-    // One sequence for both niches: whoever looks at one and then the other reads both texts.
+/// Before the fight the Keeper's room can be read from the near side of the table: both new
+/// books, the damp one and the circle, with nothing waking up. The way out stays open, and the
+/// table comes last, since its text leads into the fight.
+#[test]
+fn the_keepers_room_can_be_read_before_the_fight() {
+    let dir = TempDir::new("lair");
+    let mut app = in_the_keepers_room(&dir);
+
+    // Nothing here walks past the table: that is what starts the fight.
+    let line = triggers_for(&app, "keeper");
+    assert!(!line.is_empty(), "walking past the table starts the fight");
+    // Both texts, one at each pile: they share one sequence.
+    let first = read_from_outside(&mut app, (2, 8), &line);
+    let second = read_from_outside(&mut app, (12, 8), &line);
     assert!(first.contains("Snores"), "{first}");
     assert!(second.contains("whistles"), "{second}");
-
-    let rim: Vec<(i32, i32)> = {
-        let signs = &app.ctx.content.map("grotto_lair").def.signs;
-        signs
-            .iter()
-            .filter(|s| circle.contains(&s.at))
-            .map(|s| s.at)
-            .collect()
-    };
-    for side in [
-        rim.iter().find(|c| c.0 < mid),
-        rim.iter().find(|c| c.0 > mid),
-    ] {
-        let at = *side.expect("the circle can be examined from both sides");
-        let text = read_from_outside(&mut app, at, &circle);
+    let damp = read_from_outside(&mut app, (3, 10), &line);
+    assert!(damp.contains("still damp"), "{damp}");
+    for at in [(5, 7), (9, 7)] {
+        let text = read_from_outside(&mut app, at, &line);
         assert!(text.contains("circle"), "{at:?}: {text}");
     }
 
@@ -1237,14 +1232,73 @@ fn the_keepers_room_can_be_read_before_the_fight() {
         w.flat_map(|(x, y)| [(x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1)])
             .collect()
     };
-    assert!(walk_around(&mut app, &door, &circle), "the way out is open");
+    assert!(walk_around(&mut app, &door, &line), "the way out is open");
     enter(&mut app, "grotto");
     enter(&mut app, "grotto_lair");
     assert!(!flag(&app, "keeper_met"));
 
+    // The table: what is on it, and then the Keeper.
     let table = signs_for(&app, "lair_table");
-    use_at(&mut app, *table.first().expect("the table can be examined"));
+    face_and_use(&mut app, *table.first().expect("the table can be examined"));
+    let said = settle_reading(&mut app, true);
+    let laid = said.find("laid for one").expect("the table's own text");
+    let wakes = said.find("the stones move").expect("the Keeper wakes");
+    assert!(laid < wakes, "{said}");
     assert!(flag(&app, "keeper_met"), "the table leads into the fight");
+}
+
+/// Once the Keeper is beaten nothing starts any more, and the whole room can be read, the niches
+/// at the back too.
+#[test]
+fn the_keepers_room_can_be_read_after_the_fight() {
+    let dir = TempDir::new("lair-after");
+    let mut app = in_the_keepers_room(&dir);
+    for f in ["keeper_met", "keeper_beaten", "keeper_down"] {
+        app.session.as_mut().unwrap().g.flags.insert(f.into());
+    }
+    app.warp("grotto_lair", 7, 11);
+    settle(&mut app);
+    for (at, words) in [
+        ((3, 2), "Snores"),
+        ((11, 2), "whistles"),
+        ((2, 8), "whistles"),
+        ((12, 8), "whistles"),
+        ((3, 10), "still damp"),
+        ((5, 5), "circle"),
+        ((9, 7), "circle"),
+        ((7, 8), "laid for one"),
+    ] {
+        let text = read_from_outside(&mut app, at, &[]);
+        assert!(text.contains(words), "{at:?}: {text}");
+        assert!(!text.contains("the stones move"), "{at:?}: {text}");
+    }
+}
+
+/// In 0.1.3 the fight started on the circle, so a game could be saved past the table before it.
+/// From there the way back out goes through the fight, and the story goes on.
+#[test]
+fn a_save_from_past_the_table_still_meets_the_keeper() {
+    for at in [(3, 3), (11, 6), (3, 7)] {
+        let dir = TempDir::new("lair-past");
+        let mut app = in_the_keepers_room(&dir);
+        app.warp("grotto_lair", at.0, at.1);
+        settle(&mut app);
+        app.autosave(true);
+        let mut app = reopen(app, &dir, 0);
+        assert_eq!((map_id(&app), pos(&app)), ("grotto_lair", at));
+        assert!(!flag(&app, "keeper_met"), "{at:?}: not yet");
+
+        assert!(
+            walk_to(&mut app, &[(7, 11)]),
+            "{at:?}: the way back is shut"
+        );
+        // Saved on the row itself, one step leaves it: the fight waits for the next time past.
+        if at.1 == 7 && !flag(&app, "keeper_met") {
+            set_off(&mut app, "keeper");
+        }
+        assert!(flag(&app, "keeper_down"), "{at:?}: the Keeper is beaten");
+        assert_eq!(map_id(&app), "coast", "{at:?}: the story goes on");
+    }
 }
 
 #[test]

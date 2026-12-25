@@ -1,7 +1,5 @@
-# Haybetta's farmhouse: a kitchen with a big table set for the family on a rug, a hearth between a
-# tall sideboard and a tall dresser, the sacks of grain and the rack of scythes by the east bed,
-# and the two beds. Along the east side, behind a whole fence, the empty stable
-# with the last of its hay.
+# Haybetta's farm: a small kitchen at the back with a chair for one, and under it the stable with
+# the ten scythes in a row, six empty stalls with the last of the hay, and the sacks by the door.
 
 id = "farm"
 name = "Haybetta's Farm"
@@ -12,55 +10,70 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [75, 44] }
 
 grid = '''
-#################
-###o#&#o#########
-#H..B.M.stH.VqQe#
-#b..1223..b.VZee#
-#...jEFk....Veee#
-#...jGJk....VeeZ#
-#P..7889..P.VeqQ#
-#####_###########
+~~#########~~
+~~##&###o##~~
+~~#w.B.d.H#~~
+~~#......b#~~
+~~#..gT...#~~
+###..########
+###..#zzzzf##
+#qQeeeeeeeeZ#
+#aaaeeeeeaaa#
+#ZeeeeeeeeeZ#
+#aaaeeeeeaaa#
+#qQeeeeeeeqQ#
+#eeeeeeeeecK#
+######_######
 '''
 
 [legend]
-"q" = "hay_l"
-"Q" = "hay_r"
-"Z" = "hay_low"
-"V" = "fence_v"
-"e" = "floor_earth"
+"~" = "room_dark"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
-"1" = "carpet_nw"
-"3" = "carpet_ne"
-"7" = "carpet_sw"
-"8" = "carpet_s"
-"9" = "carpet_se"
-"P" = "plant"
-"_" = "rug"
-"b" = "bed"
-"H" = "bed_head"
-"o" = "window"
-"j" = "chair_side_r_rug"
 "B" = "sideboard_tall"
-"k" = "chair_side_l_rug"
-"M" = "dresser_tall"
-"2" = "carpet_n"
-"G" = "table_sq_sw"
-"E" = "table_sq_nw"
-"F" = "table_sq_ne"
-"J" = "table_sq_se"
-"s" = "sacks"
-"t" = "shelf_tools"
+"H" = "bed_head"
+"K" = "sacks_web_r"
+"Q" = "hay_r"
+"T" = "table_set"
+"Z" = "hay_low"
+"_" = "rug"
+"a" = "fence_h"
+"b" = "bed"
+"c" = "sacks_web_l"
+"d" = "dresser_low"
+"e" = "floor_earth"
+"f" = "scythes_kept"
+"g" = "chair_side_r"
+"o" = "window"
+"q" = "hay_l"
+"w" = "woodpile"
+"z" = "scythes"
 
 [[signs]]
-at = [9, 2]
+at = [6, 6]
 text = ["Ten scythes hung in a row. Nine of them are rusty."]
 
 [[signs]]
-at = [8, 2]
+at = [7, 6]
+text = ["Ten scythes hung in a row. Nine of them are rusty."]
+
+[[signs]]
+at = [8, 6]
+text = ["Ten scythes hung in a row. Nine of them are rusty."]
+
+[[signs]]
+at = [9, 6]
+text = ["Ten scythes hung in a row. Nine of them are rusty."]
+
+[[signs]]
+at = [10, 6]
+text = ["Ten scythes hung in a row. Nine of them are rusty."]
+
+[[signs]]
+at = [10, 12]
 text = ["Grain ready for the mill. The sacks are full of cobwebs."]
 
 [[signs]]
-at = [12, 4]
+at = [11, 9]
 text = ["There would be room for six cows. Only the hay is left."]

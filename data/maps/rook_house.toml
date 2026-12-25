@@ -1,6 +1,5 @@
-# Grumbolt's house: a hearth between a tall sideboard and a tall dresser, a table on a rug with a
-# chair at each side, one bed with a chest of drawers across from it, the oars on their rack by
-# the east wall, and a plant in the west corner.
+# Grumbolt's house, bent like an L: the bedroom behind a partition, the hearth and the table with
+# two cups in the middle, and by the door a stone floor for the nets, the fish and the four oars.
 
 id = "rook_house"
 name = "Grumbolt's House"
@@ -11,40 +10,49 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [34, 47] }
 
 grid = '''
-#########
-##o#&#o##
-#H.B.M.d#
-#b.1A3..#
-#..jVk.n#
-#P.789..#
-####_####
+#########~~~~~
+##o#o#&##~~~~~
+#Y.#.w.B#~~~~~
+#G.#....#~~~~~
+#.......######
+#s..euvl######
+#......,nOUnf#
+#g.....,,,,,a#
+#c.....,,,,,c#
+##########_###
 '''
 
 [legend]
+"~" = "room_dark"
 "#" = "wall_wood"
 "&" = "hearth"
+"," = "floor_stone"
 "." = "floor_wood"
-"1" = "carpet_nw"
-"3" = "carpet_ne"
-"7" = "carpet_sw"
-"8" = "carpet_s"
-"9" = "carpet_se"
-"_" = "rug"
-"b" = "bed"
-"H" = "bed_head"
-"o" = "window"
-"j" = "chair_side_r_rug"
-"P" = "plant"
-"A" = "table_long_n_rug"
-"V" = "table_long_s_rug"
-"k" = "chair_side_l_rug"
-"d" = "dresser_low"
 "B" = "sideboard_tall"
-"M" = "dresser_tall"
+"G" = "bed_patched"
+"O" = "oars_l"
+"U" = "oars_r"
+"Y" = "bed_patched_head"
+"_" = "rug"
+"a" = "barrel"
+"c" = "crate"
+"e" = "chair_side_r"
+"f" = "fish_basket"
+"g" = "basket"
+"l" = "chair_side_l"
 "n" = "net_rack"
+"o" = "window"
+"s" = "sea_chest"
+"u" = "table_cups_l"
+"v" = "table_cups_r"
+"w" = "woodpile"
 
 [[signs]]
-at = [7, 4]
+at = [9, 6]
+text = ["Four oars, worn down in just the same way."]
+
+[[signs]]
+at = [10, 6]
 text = ["Four oars, worn down in just the same way."]
 
 [[signs]]
@@ -55,14 +63,14 @@ text = ["A blanket patched with fishing line."]
 at = [1, 2]
 text = ["A blanket patched with fishing line."]
 
+[[signs]]
+at = [5, 5]
+scene = "grumbolt_table"
+
+[[signs]]
+at = [6, 5]
+scene = "grumbolt_table"
+
 [[npcs]]
 npc = "grumbolt"
-at = [6, 3]
-
-[[signs]]
-at = [4, 3]
-scene = "grumbolt_table"
-
-[[signs]]
-at = [4, 4]
-scene = "grumbolt_table"
+at = [6, 4]

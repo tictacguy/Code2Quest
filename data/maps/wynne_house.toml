@@ -1,6 +1,6 @@
-# The empty house, the tall narrow one north of the square: a bed slept in on one side only, a
-# hearth between two windows, a tall dresser with a dusty mirror, and a table on a rug laid for
-# one, with a single chair.
+# The empty house, the narrow one north of the square: a long room, mostly bare floor. By the cold
+# hearth at the far end, across from a dusty mirror, a table is laid for one, with a single chair; half-way down, against a
+# short wall, stands a double bed slept in on one side only.
 
 id = "wynne_house"
 name = "The Empty House"
@@ -12,40 +12,40 @@ exit = { at = [0, 0], to = "thornwick", pos = [25, 14] }
 
 grid = '''
 #######
-##o&o##
-#H...M#
-#b1A3.#
-#.4Vk.#
-#P789P#
+##&#o##
+#....m#
+#.....#
+#..tk.#
+#.....#
+#...###
+#...Hh#
+#...bB#
+#.....#
+#.....#
+#.....#
 ###_###
 '''
 
 [legend]
 "#" = "wall_wood"
-"&" = "hearth"
 "." = "floor_wood"
 "_" = "rug"
-"b" = "bed"
-"H" = "bed_head"
+"&" = "hearth_cold"
 "o" = "window"
-"1" = "carpet_nw"
-"9" = "carpet_se"
-"8" = "carpet_s"
-"P" = "plant"
-"4" = "carpet_w"
-"V" = "table_long_s_rug"
-"A" = "table_long_n_rug"
-"k" = "chair_side_l_rug"
-"3" = "carpet_ne"
-"7" = "carpet_sw"
-"M" = "dresser_tall"
+"t" = "table_set"
+"k" = "chair_side_l"
+"m" = "mirror_dusty"
+"H" = "bed_double_worn_nw"
+"h" = "bed_double_ne"
+"b" = "bed_double_worn_sw"
+"B" = "bed_double_se"
 
 [[signs]]
-at = [3, 3]
+at = [3, 4]
 scene = "empty_house_table"
 
 [[signs]]
-at = [1, 3]
+at = [4, 8]
 text = ["Unmade on one side only."]
 
 [[signs]]
@@ -53,15 +53,15 @@ at = [5, 2]
 text = ["The mirror is covered in dust, except at the height of a face."]
 
 [[signs]]
-at = [1, 2]
+at = [4, 7]
 text = ["Unmade on one side only."]
 
 # The first time in. A trigger never fires on the cell of arrival, so it lies around it.
 [[triggers]]
 id = "door"
-at = [[2, 5], [4, 5]]
+at = [[2, 11], [4, 11], [3, 10]]
 scene = "empty_house_door"
 
 [[signs]]
-at = [3, 4]
-scene = "empty_house_table"
+at = [5, 8]
+text = ["Unmade on one side only."]
