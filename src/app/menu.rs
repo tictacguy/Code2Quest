@@ -800,7 +800,7 @@ impl Menu {
         let pages: u32 = content
             .items
             .values()
-            .filter(|i| i.kind == ItemKind::Collectible)
+            .filter(|i| i.id.starts_with("tidewright_page_"))
             .map(|i| g.count(&i.id))
             .sum();
         let facts = [
