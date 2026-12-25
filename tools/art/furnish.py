@@ -8,11 +8,12 @@ the back wall and rise a cell over its face.
                              grows to the east under a railing. The north cells are 16x32 and
                              rise over the wall's face; the foot is the west column.
   stair_down_{w,m,e}_{n,s}   the same opening going down: the steps sink east into the dark of
-                             the cellar, the foot open to the room, a railing along the rest of
-                             the south rim.
+                             the cellar, a railing along the south rim.
   stair_down_round_{w,e}_{n,s}  the same opening two cells long, for the lighthouse.
-  stair_rug                  the rug at the mouth of any stairs, half a cell deep; stair_rug_l,
-                             _c and _r for a way in of more cells.
+  stair_rug                  the rug under a door that gives on the stairs, half a cell deep, in
+                             the upper half of its cell; stair_rug_l, _c and _r for a wider door.
+  stair_rug_side             the same rug turned, at the mouth of a flight entered from the west:
+                             in the right half of its cell, touching the first step.
   table_sq_{nw,ne,sw,se}     a square table of four cells laid for four: plates, mugs, a jug.
   table_wares_{nw,ne,sw,se}  Pell's table of wares, four cells: herbs, bottles, lozenges, pouches.
   table_long_{n,s}           a table one cell wide and two long, two plates on it.
@@ -76,9 +77,8 @@ def flight(steps=STEPS, elev=ELEV, north=NORTH, south=SOUTH, h=48):
 def well(w=48, steps=STEPS):
     """The stairs down, by default 48x48 as flight(): an opening in the floor, its north side a
     stone face lit at the top and darker as it goes down, the steps going down east, each a step
-    darker and with its lit nosing, the floor's edge in front. The foot, the west cells, is open
-    towards the room; the railing runs along the south rim from the second cell on. With other
-    numbers, a shorter opening of the same make."""
+    darker and with its lit nosing, the floor's edge in front and a railing along the south rim. The
+    way in is from the west. With other numbers, a shorter opening of the same make."""
     e = w - 2
     g = grid(w, 48)
     rect(g, 2, NORTH, e, SOUTH - 1, 'K')                            # the dark below
@@ -97,18 +97,17 @@ def well(w=48, steps=STEPS):
         rect(g, xb, top + 1, xb, SOUTH - 1, dark)                   # the drop to the next step
     rect(g, 1, SOUTH, e, SOUTH, 'S'); rect(g, 1, SOUTH + 1, e, SOUTH + 1, 'U')  # the floor's edge
     rect(g, 1, NORTH - 1, 1, SOUTH + 1, 'U')                        # the west rim
-    for x in range(17, w - 1):                                      # the railing on the south rim
+    for x in range(2, w - 1):                                      # the railing on the south rim
         put(g, x, SOUTH - 10, 'S'); put(g, x, SOUTH - 9, 'U')
         if x % 6 == 4:
             rect(g, x, SOUTH - 8, x, SOUTH - 1, 'u')
-    rect(g, 16, SOUTH - 13, 16, SOUTH + 1, 'n'); rect(g, 17, SOUTH - 13, 17, SOUTH + 1, 'U')  # the newel
+    rect(g, 0, SOUTH - 14, 0, SOUTH + 1, 'n'); rect(g, 1, SOUTH - 14, 1, SOUTH - 10, 'U')  # the newel
     return ink(g)
 
 
 def stair_rug(cells_=1):
-    """The rug at the mouth of the stairs, as wide as the way in and half a cell deep: it fills the
-    upper half of the cell the stairs are entered from, touching the first step, and the room's
-    floor shows under it. Red with a gold line and a gold lozenge in every cell."""
+    """The rug under a door that gives on the stairs, as wide as the way in and half a cell deep: it
+    fills the upper half of the cell the door is entered from, and the room's floor shows under it. Red with a gold line and a gold lozenge in every cell."""
     w = 16 * cells_
     g = grid(w, 16)
     rect(g, 0, 0, w - 1, 7, 'R')
@@ -122,6 +121,12 @@ def stair_rug(cells_=1):
     for c in range(cells_):
         rows_at(g, 16 * c + 5, 2, ['..YY..', '.YooY.', '.YooY.', '..YY..'])
     return g
+
+
+def stair_rug_side():
+    """The same rug turned, 16x16: it fills the right half of its cell, a cell long and half a cell
+    wide, touching the first step of a flight that is entered from the west."""
+    return [list(reversed(c)) for c in zip(*stair_rug())]
 
 
 def cells(g, names):
@@ -322,6 +327,7 @@ def pieces():
     for name, rows in cells(down, [['stair_down_round_w_n', 'stair_down_round_e_n'], ['stair_down_round_w_s', 'stair_down_round_e_s']]):
         out.append((name, 16, len(rows), rows))
     out.append(('stair_rug', 16, 16, stair_rug()))
+    out.append(('stair_rug_side', 16, 16, stair_rug_side()))
     for name, rows in cells(stair_rug(3), [['stair_rug_l', 'stair_rug_c', 'stair_rug_r']]):
         out.append((name, 16, len(rows), rows))
     out.append(('sea_chart', 16, 24, sea_chart()))

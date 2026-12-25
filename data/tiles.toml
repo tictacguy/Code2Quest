@@ -7480,6 +7480,15 @@ color = "red"
 layer = "floor"
 
 [[tile]]
+id = "stair_rug_side"
+sprite = "stair_rug_side"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
 id = "stair_rug_l"
 sprite = "stair_rug_l"
 walk = true
