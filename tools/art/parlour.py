@@ -5,6 +5,7 @@ furnish.on_wall() lays its shadow on the wall.
 
 console_l, console_r   a hall table with a low shelf, two cells wide: a vase with no flowers
 mirror_tall            a standing mirror, clean, a thread of gold inside its frame
+mirror_dusty           the same under dust, wiped only at the height of a face
 toy_shelf              a child's shelf: a boat, a ball and two blocks, in order, never played with
 
 Standard library only."""
@@ -55,6 +56,17 @@ def mirror():
     return on_wall(g)
 
 
+def mirror_dusty():
+    """The same mirror under dust, wiped clean only at the height of a face."""
+    g = mirror()
+    for y in range(3, 19):
+        for x in range(4, 11):
+            d = ((x - 7) / 3.2) ** 2 + ((y - 8) / 3.4) ** 2
+            if d > 1:
+                g[y][x] = '4' if (x + 2 * y) % 5 else '3'
+    return g
+
+
 def toy_shelf():
     """The shelf of toys, 16x40."""
     g = grid(16, 40)
@@ -77,4 +89,5 @@ def sprites():
     return [one('console_l', [r[:16] for r in c], 'A hall table, its left half: a vase with no flowers.'),
             one('console_r', [r[16:] for r in c], 'A hall table, its right half: a bare top.'),
             one('mirror_tall', mirror(), 'A standing mirror with a thread of gold in its frame.'),
+            one('mirror_dusty', mirror_dusty(), 'The standing mirror under dust, wiped at the height of a face.'),
             one('toy_shelf', toy_shelf(), 'A shelf of toys, all in order.')]

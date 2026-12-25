@@ -153,3 +153,40 @@ mUUUUUUUUUUUUum.
 ................
 ................
 ................
+
+# The standing mirror under dust, wiped at the height of a face.
+sprite mirror_dusty
+size 16 32
+frame base
+..mmmmmmmmmmm...
+.mnnnnnnnnnnnm..
+.mnLYYYYYYYYum..
+.mnY3444434yum..
+.mnY4443444yum..
+.mnY435WW43yum..
+.mnY45WW5C4yum..
+.mnY5WW5CC5yum..
+.mnYWW5CC5Cyum..
+.mnYW5CC5CCyum..
+.mnY4CC5CC3yum..
+.mnY445CC44yum..
+.mnY4434444yum..
+.mnY3444434yum..
+.mnY4443444yum..
+.mnY4344443yum..
+.mnY4444344yum..
+.mnY4434444yum..
+.mnY3444434yum..
+.mnyyyyyyyyyum..
+.muuuuuuuuuuum..
+.mUUmmmmmmmmuum.
+mUum.......muum.
+.mm.........mm..
+................
+................
+................
+................
+................
+................
+................
+................

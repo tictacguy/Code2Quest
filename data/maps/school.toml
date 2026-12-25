@@ -1,5 +1,7 @@
-# The school, south of the square: six small desks in two rows, the blackboard on the back
-# wall between the windows and the teacher's desk beside it.
+# The school, south of the square: one wide room. The blackboard hangs over the teacher's platform,
+# with the desk and the class register on it; six small desks stand in two rows before it, each with
+# its stool, five in the dust and one with a letter cut in it. The books are on the back wall, across
+# from the stove and its firewood.
 
 id = "school"
 name = "The School"
@@ -10,32 +12,40 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [54, 47] }
 
 grid = '''
-###########
-##o##Q##o##
-#......L..#
-#.........#
-#..d.d.d..#
-#..d.d.d..#
-#P.......P#
-#####_#####
+###############
+####o##Q##o####
+#&w.(==LE=).BC#
+#.............#
+#..d...d...d..#
+#..s...s...s..#
+#..d...d...N.r#
+#..s...s...s..#
+#.............#
+###_###########
 '''
 
 [legend]
-"Q" = "blackboard"
 "#" = "wall_wood"
 "." = "floor_wood"
 "_" = "rug"
 "o" = "window"
-"L" = "lectern"
-"d" = "desk"
-"P" = "plant"
+"Q" = "blackboard_fish"
+"&" = "stove"
+"(" = "keep_dais_l"
+"=" = "keep_dais_c"
+")" = "keep_dais_r"
+"L" = "desk_teacher_l"
+"E" = "desk_teacher_r"
+"w" = "woodpile"
+"r" = "side_shelf_r"
+"B" = "bookshelf"
+"C" = "cupboard"
+"d" = "desk_dusty"
+"N" = "desk_carved"
+"s" = "stool_low"
 
 [[signs]]
 at = [3, 4]
-scene = "school_desks"
-
-[[signs]]
-at = [5, 4]
 scene = "school_desks"
 
 [[signs]]
@@ -43,21 +53,40 @@ at = [7, 4]
 scene = "school_desks"
 
 [[signs]]
-at = [3, 5]
+at = [11, 4]
 scene = "school_desks"
 
 [[signs]]
-at = [5, 5]
+at = [3, 6]
 scene = "school_desks"
 
 [[signs]]
-at = [7, 5]
+at = [7, 6]
 scene = "school_desks"
 
 [[signs]]
-at = [5, 1]
+at = [11, 6]
+scene = "school_desks"
+
+[[signs]]
+at = [7, 1]
 scene = "school_board"
 
 [[signs]]
-at = [7, 2]
+at = [8, 2]
 scene = "school_register"
+
+[[signs]]
+at = [9, 2]
+scene = "school_register"
+
+# Day 2: no crooked N on the sixth desk, and no answer on the blackboard.
+[[patches]]
+at = [11, 6]
+tile = "desk_dusty"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [7, 1]
+tile = "blackboard"
+when = ["flag:night_passed", "!flag:keeper_down"]

@@ -11010,3 +11010,66 @@ tall = true
 layer = "object"
 shadow = false
 ground = "garden_soil"
+
+[[tile]]
+id = "mirror_dusty"
+sprite = "mirror_dusty"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "ice"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "desk_dusty"
+sprite = "desk_dusty"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "desk_carved"
+sprite = "desk_carved"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "desk_teacher_l"
+sprite = "desk_teacher_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+ground = "keep_dais_c"
+tall = true
+
+[[tile]]
+id = "desk_teacher_r"
+sprite = "desk_teacher_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+ground = "keep_dais_c"
+tall = true
+
+[[tile]]
+id = "blackboard_fish"
+sprite = "blackboard_fish"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "foliage-1"
+layer = "structure"
+tall = true
+autotile = "overlay"

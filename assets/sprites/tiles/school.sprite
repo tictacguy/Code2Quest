@@ -1,0 +1,128 @@
+# A pupil's small desk, grey with dust.
+sprite desk_dusty
+size 16 16
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+m44444S4444S44Um
+m4n44444n4444nUm
+m444n44444n444Um
+mn4344n44344n4Um
+m43n4344n44344Um
+m3443n4344n443Um
+mnn3nn3nn3nnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........mUum
+.mm..........mm.
+
+# A pupil's small desk, clean, a crooked N cut in it.
+sprite desk_carved
+size 16 16
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSnUm
+mnnnunnnnunnnnUm
+mnnnuunnnunnnnUm
+mnnnunununnnnnUm
+mnnnunnuunnnnnUm
+mnnnnunnunnnnnUm
+mnnnnnnnnnnnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........mUum
+.mm..........mm.
+
+# The teacher's desk, its west half: the class register open.
+sprite desk_teacher_l
+size 16 24
+frame base
+................
+................
+................
+................
+.mmmmmmmmmmmmmmm
+mSSSWWWWmWWWWSSS
+mnnWWWWWmWWWWWnn
+mnnW444WmW444Wnn
+mnnWWWWWmWWWWWnn
+mnnW444WmW444Wnn
+mnn54444m44445nn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mSSSSSSSSSSSSSSS
+.muuuuuuuuuuuuuu
+.mUUUUUUUUUUUUUU
+.mUUuuuuuuuUUuuu
+.mUUunnnnnuUUunn
+.mUUunnnnnuUUunn
+.mUUunnnnnuUUunn
+.mUUUUUUUUUUUUUU
+.mUUUUUUUUUUUUUU
+.muuuuuuuuuuuuuu
+..mmmmmmmmmmmmmm
+
+# The teacher's desk, its east half: an inkwell and a stick of chalk.
+sprite desk_teacher_r
+size 16 24
+frame base
+................
+................
+................
+................
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSnUm
+nnnnmmmnnWnnnnUm
+nnnmBBBmnnWnnnUm
+nnnmbbbmnnnWnnUm
+nnnnmmmnnnnnnnUm
+nnnnnnnnnnnnnnUm
+nnnnnnnnnnnnnnUm
+nnnnnnnnnnnnnnUm
+SSSSSSSSSSSSSSSm
+uuuuuuuuuuuuuum.
+UUUUUUUUUUUUUum.
+uuuuUUuuuuuuuum.
+nnnuUUunnnnnuum.
+nnnuUUunnnnnuum.
+nnnuUUunnnnnuum.
+UUUUUUUUUUUUUum.
+UUUUUUUUUUUUUum.
+uuuuuuuuuuuuuum.
+mmmmmmmmmmmmmm..
+
+# The blackboard, two and two answered with a fish.
+sprite blackboard_fish
+size 16 24
+frame base
+................
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnggggggggggggUm
+mnWWWgggggWWWgUm
+mnggWgg4ggggWgUm
+mnWWWg444gWWWgUm
+mnWgggg4ggWgggUm
+mnWWWgggggWWWgUm
+mnggggggggggggUm
+mng444gggWWgWgUm
+mnggggggW4WWWgUm
+mng444gggWWgWgUm
+mnggggggggggggUm
+mnUUUUUUUUWWUUUm
+mnnnnnnnnnnnnnnm
+muuuuuuuuuuuuuum
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................

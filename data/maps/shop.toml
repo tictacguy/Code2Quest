@@ -1,7 +1,8 @@
-# Too Much for Everything, the village shop: jars and crockery on the shelves along the back wall,
-# the counter in front of them with the shopkeeper behind it, a table of wares on a rug in the
-# middle and two barrels by the east wall. The stairs down to the cellar stand in the north east
-# corner, their foot the warp. The forge is out on the square.
+# Too Much for Everything, the village shop: a wide, low room packed with stock. The shopkeeper
+# stands behind the counter in the north west corner. One clear way runs from the door up to the
+# counter; on both sides of it the shelves make aisles, with crates, barrels and sacks along the
+# walls. The stairs down to the cellar lean on a short wall, their foot the warp, and behind it
+# is a store for the kegs. The forge is out on the square.
 
 id = "shop"
 name = "Too Much for Everything"
@@ -12,50 +13,40 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [72, 31] }
 
 grid = '''
-##############
-###o###o######
-#[].[]....abc#
-#{===}....def#
-#....1223._..#
-#....4TU6..00#
-#....4VW6....#
-#P...7889...P#
-#######_######
+##################
+###o#####o#####o##
+#[].[][kk.aBc#]..#
+#{===}s0x.def#..k#
+#x..............s#
+#0ttbxu..0bbtbx0x#
+#...............u#
+#s0uxs...xk0xusx0#
+#######_##########
 '''
 
 [legend]
 "[" = "shelf_pantry_floor"
 "]" = "shelf_crockery_floor"
 "a" = "stair_down_w_n"
-"b" = "stair_down_m_n"
+"b" = "shelf_bottles"
 "c" = "stair_down_e_n"
 "d" = "stair_down_w_s"
 "e" = "stair_down_m_s"
 "f" = "stair_down_e_s"
-"T" = "table_wares_nw"
-"U" = "table_wares_ne"
-"V" = "table_wares_sw"
-"W" = "table_wares_se"
-"4" = "carpet_w"
-"6" = "carpet_e"
+"B" = "stair_down_m_n"
+"t" = "shelf_tools"
+"k" = "keg_rack"
 "#" = "wall_wood"
-"&" = "hearth"
-"," = "floor_stone"
 "." = "floor_wood"
 "0" = "barrel"
-"1" = "carpet_nw"
-"2" = "carpet_n"
-"3" = "carpet_ne"
-"7" = "carpet_sw"
-"8" = "carpet_s"
-"9" = "carpet_se"
-"=" = "counter"
-"P" = "plant"
-"_" = "rug"
-"o" = "window"
+"x" = "crate"
+"u" = "basket"
 "s" = "sacks"
+"=" = "counter"
 "{" = "counter_l"
 "}" = "counter_r"
+"_" = "rug"
+"o" = "window"
 
 [[warps]]
 at = [10, 3]
