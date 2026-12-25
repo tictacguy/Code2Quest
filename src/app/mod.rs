@@ -1660,6 +1660,9 @@ impl App {
         let (x, y) = s.field.resolve_pos((x, y));
         s.g.x = x;
         s.g.y = y;
+        if let Some(d) = s.field.off_a_stair(content, (x, y)) {
+            s.g.facing = d;
+        }
         s.walk = None;
         s.queued = None;
         follow::regroup(s);

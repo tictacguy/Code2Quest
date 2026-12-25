@@ -436,6 +436,23 @@ impl Content {
         self.tile(t).walk && !(roof(t) && tile_at(x, y - 1).is_some_and(roof))
     }
 
+    /// Whether nothing stands between two cells next to each other: a tile with a side to
+    /// enter by (`enter_from`) is joined to the cell on that side alone. Whether either can be
+    /// stood on is `walk_at`'s to say.
+    pub fn joined(
+        &self,
+        tile_at: impl Fn(i32, i32) -> Option<usize>,
+        a: (i32, i32),
+        b: (i32, i32),
+    ) -> bool {
+        let lets = |at: (i32, i32), other| {
+            tile_at(at.0, at.1)
+                .and_then(|t| self.tile(t).enter_from)
+                .is_none_or(|side| side.of(at) == other)
+        };
+        lets(a, b) && lets(b, a)
+    }
+
     /// The hero's recolour for a look: for each appearance part, in file order, the option
     /// `pick(part)` chooses among that part's options (0 is the default).
     pub fn look(&self, pick: impl Fn(&str) -> usize) -> Vec<(char, char)> {
@@ -1124,6 +1141,9 @@ impl Content {
                 && !sprite(c)
             {
                 err(format!("tile {}: no chimney sprite {c}", t.id));
+            }
+            if t.enter_from.is_some() && !t.walk {
+                err(format!("tile {}: enter_from without walk", t.id));
             }
             if art.palette.by_name(&t.color).is_none() {
                 err(format!("tile {}: color: no colour {}", t.id, t.color));
@@ -2457,7 +2477,8 @@ impl Content {
                 return true;
             }
             for next in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
-                if (next == to || open(next)) && seen.insert(next) {
+                let joined = self.joined(|x, y| m.tile_at(x, y), (x, y), next);
+                if joined && (next == to || open(next)) && seen.insert(next) {
                     queue.push_back(next);
                 }
             }
