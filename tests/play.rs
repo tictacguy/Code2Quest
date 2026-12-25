@@ -65,7 +65,7 @@ fn the_island_day(app: &mut App) {
         assert!(s.g.lore.contains(l), "codex {l} after Gran");
     }
     assert!(!flag(app, "bedtime"), "not before the day's visits");
-    leave_by(app, (4, 6), Act::Down);
+    leave_by(app, (6, 9), Act::Down);
     talk_to(app, "father");
     use_at(app, (15, 24));
     enter(app, "lighthouse");
@@ -94,7 +94,7 @@ fn the_island_day(app: &mut App) {
 /// his clothes. Ends in Gran's room, in front of Grandpa's door, with the boat in mind.
 fn the_night_and_the_morning_after(app: &mut App) {
     enter(app, "lighthouse_upstairs");
-    use_at(app, (3, 5));
+    use_at(app, (4, 3));
     assert!(flag(app, "massacre"));
     // Nothing from the day's news reaches the island overnight.
     let s = app.session.as_ref().unwrap();
@@ -116,26 +116,26 @@ fn the_night_and_the_morning_after(app: &mut App) {
     settle(app);
     assert!(flag(app, "saw_family"), "the kitchen");
     let s = app.session.as_ref().unwrap();
-    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse", 5, 3));
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse", 6, 2));
 
     // Then up to Grandpa's door.
     enter(app, "lighthouse_upstairs");
     enter(app, "lighthouse_parents");
     enter(app, "lighthouse_gran");
-    assert!(walk_to(app, &[(5, 3)]));
+    assert!(walk_to(app, &[(7, 3)]));
     settle(app);
     assert!(flag(app, "door_seen"), "the broken door");
     enter(app, "lighthouse_attic");
-    walk_to(app, &[(7, 3)]);
+    walk_to(app, &[(9, 4)]);
     settle(app);
-    assert_eq!(pos(app), (5, 3), "not out before the wardrobe");
+    assert_eq!(pos(app), (7, 4), "not out before the wardrobe");
     assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_attic");
-    use_at(app, (3, 2));
-    walk_to(app, &[(7, 3)]);
+    use_at(app, (5, 2));
+    walk_to(app, &[(9, 4)]);
     settle(app);
     assert!(flag(app, "take_boat"));
     let s = app.session.as_ref().unwrap();
-    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse_gran", 5, 3));
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse_gran", 7, 3));
     assert!(!plain(app), "Grandpa's clothes");
 }
 
@@ -154,7 +154,7 @@ fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
         let dir = TempDir::new("striped");
         let mut app = new_game(&dir);
         enter(&mut app, "lighthouse");
-        leave_by(&mut app, (4, 6), Act::Down);
+        leave_by(&mut app, (6, 9), Act::Down);
         assert_eq!(app.session.as_ref().unwrap().g.map, "saltmere", "{case}");
         for &at in steps {
             use_at(&mut app, at);
@@ -193,7 +193,7 @@ fn to_the_landing(app: &mut App) {
     enter(app, "lighthouse_parents");
     enter(app, "lighthouse_upstairs");
     enter(app, "lighthouse");
-    leave_by(app, (4, 6), Act::Down);
+    leave_by(app, (6, 9), Act::Down);
     assert!(flag(app, "farewell"), "the three covered on the way out");
     enter(app, "boathouse");
     face_and_use(app, (5, 3));
@@ -223,19 +223,19 @@ fn the_island_is_played_in_either_order_to_the_landing() {
                 "mother" => {
                     enter(&mut app, "lighthouse");
                     talk_to(&mut app, "mother");
-                    leave_by(&mut app, (4, 6), Act::Down);
+                    leave_by(&mut app, (6, 9), Act::Down);
                 }
                 "father" => {
                     if app.session.as_ref().unwrap().g.map != "saltmere" {
                         enter(&mut app, "lighthouse");
-                        leave_by(&mut app, (4, 6), Act::Down);
+                        leave_by(&mut app, (6, 9), Act::Down);
                     }
                     talk_to(&mut app, "father");
                 }
                 _ => {
                     if app.session.as_ref().unwrap().g.map != "saltmere" {
                         enter(&mut app, "lighthouse");
-                        leave_by(&mut app, (4, 6), Act::Down);
+                        leave_by(&mut app, (6, 9), Act::Down);
                     }
                     use_at(&mut app, (15, 24));
                 }
@@ -321,13 +321,13 @@ fn the_morning_after_keeps_its_order() {
         s.g.flags.insert(f.into());
     }
     // The new game starts in the hero's room, beside the bed.
-    use_at(&mut app, (3, 5));
+    use_at(&mut app, (4, 3));
     assert!(flag(&app, "massacre"));
 
     // Up first: the smashed door, and no way through it yet.
     enter(&mut app, "lighthouse_parents");
     enter(&mut app, "lighthouse_gran");
-    assert!(walk_to(&mut app, &[(6, 2)]));
+    assert!(walk_to(&mut app, &[(7, 4)]));
     settle(&mut app);
     assert!(flag(&app, "door_seen"), "the door is seen on the way in");
     app.press(Act::Left);
@@ -344,17 +344,17 @@ fn the_morning_after_keeps_its_order() {
     enter(&mut app, "lighthouse_parents");
     enter(&mut app, "lighthouse_upstairs");
     enter(&mut app, "lighthouse");
-    assert!(walk_to(&mut app, &[(5, 4)]));
+    assert!(walk_to(&mut app, &[(6, 3)]));
     settle(&mut app);
     assert!(flag(&app, "saw_family"));
-    assert!(walk_to(&mut app, &[(4, 5)]));
+    assert!(walk_to(&mut app, &[(6, 8)]));
     app.press(Act::Down);
     ticks(&mut app, 8);
     settle(&mut app);
     let s = app.session.as_ref().unwrap();
     assert_eq!(
         (s.g.map.as_str(), s.g.x, s.g.y),
-        ("lighthouse", 4, 5),
+        ("lighthouse", 6, 8),
         "not out of the lighthouse without Grandpa's clothes"
     );
 }
@@ -379,7 +379,7 @@ fn go(app: &mut App, to: &str) {
             return;
         }
         if here == "lighthouse" && want == 0 {
-            leave_by(app, (4, 6), Act::Down);
+            leave_by(app, (6, 9), Act::Down);
         } else if want > at {
             enter(app, ISLAND[at + 1]);
         } else {
@@ -394,7 +394,7 @@ fn go(app: &mut App, to: &str) {
 fn finish_the_island(app: &mut App) {
     // Grandpa's room holds the hero until the wardrobe is opened.
     if app.session.as_ref().unwrap().g.map == "lighthouse_attic" && !flag(app, "grandpa_clothes") {
-        use_at(app, (3, 2));
+        use_at(app, (5, 2));
     }
     if !flag(app, "bedtime") {
         if !flag(app, "talked_mother") {
@@ -414,26 +414,26 @@ fn finish_the_island(app: &mut App) {
     }
     if !flag(app, "massacre") {
         go(app, "lighthouse_upstairs");
-        use_at(app, (3, 5));
+        use_at(app, (4, 3));
     }
     if !flag(app, "saw_family") && !flag(app, "take_boat") {
         go(app, "lighthouse");
-        assert!(walk_to(app, &[(5, 4)]));
+        assert!(walk_to(app, &[(6, 3)]));
         settle(app);
     }
     if !flag(app, "grandpa_clothes") {
         go(app, "lighthouse_attic");
-        use_at(app, (3, 2));
+        use_at(app, (5, 2));
     }
     if !flag(app, "take_boat") {
         go(app, "lighthouse_attic");
-        walk_to(app, &[(7, 3)]);
+        walk_to(app, &[(9, 4)]);
         settle(app);
     }
     assert!(flag(app, "take_boat"), "the boat in mind");
     if app.session.as_ref().unwrap().g.map != "boathouse" {
         go(app, "lighthouse");
-        leave_by(app, (4, 6), Act::Down);
+        leave_by(app, (6, 9), Act::Down);
         enter(app, "boathouse");
     }
     use_at(app, (5, 3));
@@ -475,35 +475,35 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         (
             "the day's visits done",
             "lighthouse",
-            (4, 5),
+            (6, 8),
             [&DAY[..], &VISITS[..]].concat(),
             None,
         ),
         (
             "bedtime",
             "lighthouse_upstairs",
-            (2, 4),
+            (5, 3),
             [&["plain_clothes", "bedtime"][..], &VISITS[..]].concat(),
             None,
         ),
         (
             "bedtime, with the night long gone",
             "lighthouse_upstairs",
-            (2, 4),
+            (5, 3),
             [&["plain_clothes", "bedtime"][..], &VISITS[..]].concat(),
             Some(NIGHT_GONE),
         ),
         (
             "the morning after",
             "lighthouse_upstairs",
-            (2, 4),
+            (5, 3),
             [&["plain_clothes", "bedtime", "massacre"][..], &VISITS[..]].concat(),
             None,
         ),
         (
             "in Grandpa's room",
             "lighthouse_attic",
-            (5, 3),
+            (7, 4),
             [
                 &["plain_clothes", "bedtime", "massacre", "in_grandpa_room"][..],
                 &VISITS[..],
@@ -514,7 +514,7 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         (
             "in Grandpa's clothes",
             "lighthouse_attic",
-            (5, 3),
+            (7, 4),
             [
                 &["bedtime", "massacre", "in_grandpa_room", "grandpa_clothes"][..],
                 &VISITS[..],
@@ -525,7 +525,7 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         (
             "with the boat in mind",
             "lighthouse_gran",
-            (5, 3),
+            (7, 3),
             [
                 &[
                     "bedtime",
@@ -612,7 +612,8 @@ fn a_save_from_the_island_of_the_version_after_it_reaches_the_boat() {
         app.ctx.store.as_mut().unwrap().save(1, &was, "").unwrap();
         let mut app = reopen(app, &dir, 1);
         let g = &app.session.as_ref().unwrap().g;
-        assert_eq!((&g.map, g.x, g.y), (&was.map, was.x, was.y), "{name}");
+        let to = island_today(&was.map, (was.x, was.y));
+        assert_eq!((&g.map, (g.x, g.y)), (&was.map, to), "{name}");
         finish_the_island(&mut app);
         app.autosave(true);
         let app = reopen(app, &dir, 0);
@@ -658,18 +659,18 @@ fn a_scene_closed_in_the_middle_plays_again_and_the_story_goes_on() {
     // The scene's map, the cell before its trigger, the step onto it, what the story has done
     // by then, and the flag the scene leaves.
     let scenes = [
-        ("lighthouse", (5, 3), Act::Down, vec![], "saw_family"),
-        ("lighthouse_gran", (6, 3), Act::Up, vec![], "door_seen"),
+        ("lighthouse", (6, 2), Act::Down, vec![], "saw_family"),
+        ("lighthouse_gran", (8, 4), Act::Left, vec![], "door_seen"),
         (
             "lighthouse_attic",
-            (5, 3),
+            (7, 4),
             Act::Right,
             vec!["saw_family", "door_seen", "grandpa_clothes"],
             "take_boat",
         ),
         (
             "lighthouse",
-            (5, 5),
+            (7, 8),
             Act::Left,
             vec!["saw_family", "door_seen", "grandpa_clothes", "take_boat"],
             "farewell",
@@ -736,7 +737,7 @@ fn the_three_are_covered_when_the_hero_speaks() {
     let mut app = new_game(&dir);
     let mut g = app.session.as_ref().unwrap().g.clone();
     g.map = "lighthouse".into();
-    (g.x, g.y) = (5, 5);
+    (g.x, g.y) = (7, 8);
     g.flags = [
         "clock_still",
         "bedtime",
@@ -755,7 +756,7 @@ fn the_three_are_covered_when_the_hero_speaks() {
     let floor = |app: &App| {
         let f = &app.session.as_ref().unwrap().field;
         let blanket = app.ctx.content.tile_index["covered_body"];
-        let places = [(3, 3), (6, 3), (6, 5)];
+        let places = [(3, 3), (7, 3), (4, 6)];
         let covered = places.iter().filter(|p| f.tile(p.0, p.1) == Some(blanket));
         (f.npcs.len(), covered.count())
     };
@@ -841,7 +842,7 @@ fn dads_lines_through_the_day_go_in_order_and_the_last_repeats() {
     let dir = TempDir::new("father");
     let mut app = new_game(&dir);
     enter(&mut app, "lighthouse");
-    leave_by(&mut app, (4, 6), Act::Down);
+    leave_by(&mut app, (6, 9), Act::Down);
     let steps = [
         ("prima_1", "crab"),
         ("prima_2", "twenty"),
@@ -877,8 +878,8 @@ fn every_chest_and_cupboard_on_the_island_opens() {
     app.press(Act::Confirm);
     settle(&mut app);
     for (map, start) in [
-        ("lighthouse_upstairs", (2, 4)),
-        ("lighthouse", (4, 5)),
+        ("lighthouse_upstairs", (5, 3)),
+        ("lighthouse", (6, 8)),
         ("saltmere", (62, 18)),
         ("boathouse", (5, 4)),
     ] {
@@ -973,7 +974,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     );
     assert!(plain(&app), "plain clothes at first");
     // Bed is refused until Gran sends the hero there.
-    use_at(&mut app, (3, 5));
+    use_at(&mut app, (4, 3));
     assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
     the_island_day(&mut app);
 

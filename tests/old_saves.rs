@@ -268,8 +268,16 @@ fn a_save_from_the_island_and_a_new_game_do_not_move() {
     for (name, text) in [("island", ISLAND)].iter().chain(&LATER_ON_THE_ISLAND) {
         let was = read(text, &c);
         let mut g = was.clone();
-        assert_eq!(settle(&mut g, &c), [""; 0], "{name}");
-        assert_eq!((at(&g), inn(&g)), (at(&was), inn(&was)), "{name}");
+        settle(&mut g, &c);
+        let today = |(map, x, y)| {
+            let (x, y) = player::island_today(map, (x, y));
+            (map, x, y)
+        };
+        assert_eq!(
+            (at(&g), inn(&g)),
+            (today(at(&was)), today(inn(&was))),
+            "{name}"
+        );
         assert_eq!((&g.flags, g.time), (&was.flags, was.time), "{name}");
         assert_eq!(g.layout, c.layout.layout, "{name}: nor later, once ashore");
         (g.map, g.x, g.y) = ("thornwick".into(), 45, 57);
