@@ -16,7 +16,7 @@ grid = '''
 ##################
 ###o#####o#####o##
 #[].[][kk.aBc#].x#
-#{===}s0..def#..k#
+#{===}s0.Adef#..k#
 #x..............s#
 #0ttbxu..0bbtbx0x#
 #...............u#
@@ -25,28 +25,29 @@ grid = '''
 '''
 
 [legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+"0" = "barrel"
+"=" = "counter"
+"A" = "stair_rug_side"
+"B" = "stair_down_m_n"
 "[" = "shelf_pantry_floor"
 "]" = "shelf_crockery_floor"
+"_" = "rug"
 "a" = "stair_down_w_n"
 "b" = "shelf_bottles"
 "c" = "stair_down_e_n"
 "d" = "stair_down_w_s"
 "e" = "stair_down_m_s"
 "f" = "stair_down_e_s"
-"B" = "stair_down_m_n"
-"t" = "shelf_tools"
 "k" = "keg_rack"
-"#" = "wall_wood"
-"." = "floor_wood"
-"0" = "barrel"
-"x" = "crate"
-"u" = "basket"
+"o" = "window"
 "s" = "sacks"
-"=" = "counter"
+"t" = "shelf_tools"
+"u" = "basket"
+"x" = "crate"
 "{" = "counter_l"
 "}" = "counter_r"
-"_" = "rug"
-"o" = "window"
 
 [[warps]]
 at = [10, 3]

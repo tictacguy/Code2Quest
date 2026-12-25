@@ -14,7 +14,7 @@ grid = '''
 ####################
 ###o#####w######o###
 #nH.HnR#t.XVW#nH..y#
-#cb.b..#..def#cb...#
+#cb.b..#.Adef#cb...#
 #..................#
 ########.....#######
 ###w####.123.###w###
@@ -27,44 +27,45 @@ grid = '''
 
 [legend]
 "#" = "wall_wood"
-"o" = "window"
-"w" = "wall_painting"
-"n" = "nightstand_wall"
-"H" = "bed_head"
 "." = "floor_wood"
-"R" = "wardrobe_wall"
-"t" = "dresser_low"
-"X" = "stair_down_w_n"
-"V" = "stair_down_m_n"
-"W" = "stair_down_e_n"
-"y" = "wash_basin"
-"c" = "blanket_chest"
-"b" = "bed"
-"d" = "stair_down_w_s"
-"e" = "stair_down_m_s"
-"f" = "stair_down_e_s"
 "1" = "carpet_nw"
 "2" = "carpet_n"
 "3" = "carpet_ne"
-"J" = "bed_double_nw"
-"K" = "bed_double_ne"
-"m" = "mirror_tall"
 "4" = "carpet_w"
 "5" = "carpet_c"
 "6" = "carpet_e"
-"z" = "sacks"
-"L" = "bed_double_sw"
-"Q" = "bed_double_se"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
+"A" = "stair_rug_side"
+"H" = "bed_head"
+"J" = "bed_double_nw"
+"K" = "bed_double_ne"
+"L" = "bed_double_sw"
+"P" = "plant"
+"Q" = "bed_double_se"
+"R" = "wardrobe_wall"
+"V" = "stair_down_m_n"
+"W" = "stair_down_e_n"
+"X" = "stair_down_w_n"
+"b" = "bed"
+"c" = "blanket_chest"
+"d" = "stair_down_w_s"
+"e" = "stair_down_m_s"
+"f" = "stair_down_e_s"
 "i" = "keep_rug_teal_nw"
 "j" = "keep_rug_teal_ne"
 "k" = "keep_rug_teal_sw"
 "l" = "keep_rug_teal_se"
+"m" = "mirror_tall"
+"n" = "nightstand_wall"
+"o" = "window"
+"t" = "dresser_low"
 "u" = "long_chest_l"
 "v" = "long_chest_r"
-"P" = "plant"
+"w" = "wall_painting"
+"y" = "wash_basin"
+"z" = "sacks"
 
 [[warps]]
 at = [10, 3]
