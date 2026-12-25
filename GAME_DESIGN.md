@@ -63,7 +63,7 @@ Some bosses change form or fight differently when they are left alone. Bosses ma
 
 ## Rune magic
 
-Magic is written, not learned from a list. There are twelve First Runes (IGNIS, AQUA, VENTUS, TERRA, VITA, MORT, LUX, UMBRA, FORTIS, MUTATIO, TEMPUS and ANIMA); the party finds them in the story and in the world. A spell is one rune or a pair of them: IGNIS alone is a spark, IGNIS with FORTIS is a stronger flame, VITA with AQUA mends over time. Which spells a character can cast depends on the runes the party knows and on the class.
+Magic is written, not learned from a list. There are twelve First Runes (IGNIS, AQUA, VENTUS, TERRA, VITA, MORT, LUX, UMBRA, FORTIS, MUTATIO, TEMPUS and ANIMA); the party finds them in the story and in the world, five of them for now. A spell is one rune or a pair of them: IGNIS alone is a spark, IGNIS with FORTIS is a stronger flame, VITA with AQUA mends over time. Which spells a character can cast depends on the runes the party knows and on the class.
 
 ## The living world
 

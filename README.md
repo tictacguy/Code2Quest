@@ -18,9 +18,9 @@ It belongs to the classic console RPG family (towns, inns, a world map, menus, t
 
 | | |
 |---|---|
-| ![Saltmere, the hero's island: the lighthouse on its headland, with flower boxes, the well and the washing line on the step below](docs/images/saltmere.png) | ![Creating a hero: the class step, with the eight classes and the mage's portrait, stats and runes](docs/images/creator.png) |
-| ![Thornwick by day: Skrimpa's shop behind its fence, and Grunk the smith outside his forge](docs/images/village.png) | ![Thornwick at night: the same corner in cool night colours, with the shop windows lit and the forge fire still glowing](docs/images/night.png) |
-| ![A battle in the fields of the Vale, seen from behind the party](docs/images/battle.png) | ![A dungeon by lantern light, with the dark closing in at the edge of the light](docs/images/dungeon.png) |
+| ![Saltmere, the hero's island: the red and white lighthouse on its stepped headland by the sea, with flower boxes, the well and the washing line](docs/images/saltmere.png) | ![Creating a hero: a boy flies a kite on the beach at sunset, and below him the class step shows the eight classes with the mage's portrait, stats and runes](docs/images/creator.png) |
+| ![Thornwick by day: the village shop with its striped awnings behind a fence, and the hero beside Grunk the weaponsmith in front of the forge](docs/images/village.png) | ![Thornwick at night: the same corner in cool night colours, with the shop windows lit and the forge fire still glowing](docs/images/night.png) |
+| ![A battle in Seashell Cave: the party of four, seen from behind, faces a Nessalt made of salt and a spiked Shellvoid beside a glowing pool](docs/images/battle.png) | ![Seashell Cave by lantern light: the hero beside a glowing teal pool, with shells along the dark walls](docs/images/dungeon.png) |
 
 Every image above is the game itself, drawn by its own art tool exactly as the browser shows it.
 
@@ -28,9 +28,9 @@ Every image above is the game itself, drawn by its own art tool exactly as the b
 
 - **Pixel art in the browser.** The game stays sharp at any size, and the text keeps the same share of the screen on a laptop, a large display or a nearly square window. Maps blend grass, paths, sand and water at the pixel level, houses autotile, evenings and mornings outdoors take warm colours of their own, nights turn to cool night colours lit by lamps and windows, and your lantern lights the dark places.
 - **A classic party RPG.** Eight classes, each with its own look, companions with their own personalities, gear, levels, shops and inns, and turn-based battles seen from behind the party, with bosses in arenas of their own. One boss changes once her pups are down, and another takes away one of your commands every round.
-- **Rune magic.** Twelve First Runes, found in the world and combined into spells.
+- **Rune magic.** Runes found in the world, alone or in pairs, become spells. Five of the twelve First Runes can be found so far.
 - **A world that remembers.** People remember what you did and talk about it, gossip spreads, companions approve or disapprove, and the chronicle records your deeds.
-- **A village with a day of its own.** People take short walks, stay at their work and go home to sleep at night, and almost anything you face has something to say when you look at it.
+- **People with lives of their own.** What the villagers say changes as the story goes on, the people of Reedholm's castle work by day and sleep at night, and almost anything you face has something to say when you look at it.
 - **A world that moves.** After the first chapter, factions gain and lose stores, raids and blights come and go, and prices follow scarcity and your standing. Close the game and the valley carries on for a few days.
 - **Optional AI.** With a local [Ollama](https://ollama.com), or a cloud provider you choose, NPCs get extra lines of small talk, reactions and tales. It is never required, never blocks the game and never changes the rules.
 - **English and Italian.** The game starts in your browser's or system's language and can be switched in Settings at any time. The Italian text lives in `data/lang/it`, laid over the English data, and the tests check that nothing is left out.
