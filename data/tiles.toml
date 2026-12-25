@@ -849,80 +849,6 @@ layer = "object"
 shadow = false
 
 [[tile]]
-id = "flowers_warm_a"
-sprite = "flowers_warm_a"
-walk = true
-encounter = 0.0
-glyph = "*"
-color = "red"
-layer = "floor"
-
-[[tile]]
-id = "flowers_warm_b"
-sprite = "flowers_warm_b"
-walk = true
-encounter = 0.0
-glyph = "*"
-color = "red"
-layer = "floor"
-
-[[tile]]
-id = "flowers_cool_a"
-sprite = "flowers_cool_a"
-walk = true
-encounter = 0.0
-glyph = "*"
-color = "violet"
-layer = "floor"
-
-[[tile]]
-id = "flowers_cool_b"
-sprite = "flowers_cool_b"
-walk = true
-encounter = 0.0
-glyph = "*"
-color = "violet"
-layer = "floor"
-
-[[tile]]
-id = "stepping_stones_a"
-sprite = "stepping_stones_a"
-walk = true
-encounter = 0.0
-glyph = "="
-color = "stone-4"
-layer = "floor"
-
-[[tile]]
-id = "stepping_stones_b"
-sprite = "stepping_stones_b"
-walk = true
-encounter = 0.0
-glyph = "="
-color = "stone-4"
-layer = "floor"
-
-[[tile]]
-id = "stones_small_a"
-sprite = "stones_small_a"
-walk = false
-encounter = 0.0
-glyph = "o"
-color = "stone-3"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "stones_small_b"
-sprite = "stones_small_b"
-walk = false
-encounter = 0.0
-glyph = "o"
-color = "stone-3"
-layer = "object"
-shadow = false
-
-[[tile]]
 id = "lamp"
 sprite = "lamp"
 walk = false
@@ -2292,7 +2218,6 @@ color = "clay-2"
 tall = true
 layer = "object"
 
-
 [[tile]]
 id = "carpet_se"
 sprite = "carpet_se"
@@ -3408,6 +3333,32 @@ glyph = "#"
 color = "soil-1"
 layer = "ground"
 
+# A face one cell wide, a level's side on one hand and its own end on the other: the end, over the
+# face's own ground, so that no gap shows by the side.
+[[tile]]
+id = "scarp_earth_s_in_w_e"
+sprite = "scarp_earth_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "scarp_earth_s"
+inset = "e"
+
+[[tile]]
+id = "scarp_earth_s_in_e_w"
+sprite = "scarp_earth_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "scarp_earth_s"
+inset = "w"
+
 # The second row of a face two rows high, under a drop of two levels or more (earth).
 [[tile]]
 id = "scarp_earth_s_low"
@@ -3501,7 +3452,6 @@ color = "soil-1"
 layer = "object"
 shadow = false
 ground = "water"
-
 
 [[tile]]
 id = "scarp_earth_stairs"
@@ -3732,6 +3682,32 @@ glyph = "#"
 color = "stone-2"
 layer = "ground"
 
+# A face one cell wide, a level's side on one hand and its own end on the other: the end, over the
+# face's own ground, so that no gap shows by the side.
+[[tile]]
+id = "scarp_rock_s_in_w_e"
+sprite = "scarp_rock_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "scarp_rock_s"
+inset = "e"
+
+[[tile]]
+id = "scarp_rock_s_in_e_w"
+sprite = "scarp_rock_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "scarp_rock_s"
+inset = "w"
+
 # The second row of a face two rows high, under a drop of two levels or more (rock).
 [[tile]]
 id = "scarp_rock_s_low"
@@ -3825,7 +3801,6 @@ color = "stone-2"
 layer = "object"
 shadow = false
 ground = "water"
-
 
 [[tile]]
 id = "scarp_rock_stairs"
@@ -7547,6 +7522,91 @@ ground = "carpet_c"
 # two cells along the back wall, rising east into the curve of the wall. The foot, west, is
 # walked on and holds the warp.
 [[tile]]
+id = "stair_down_round_w_n"
+sprite = "stair_down_round_w_n"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_round_e_n"
+sprite = "stair_down_round_e_n"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_round_w_s"
+sprite = "stair_down_round_w_s"
+walk = true
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_round_e_s"
+sprite = "stair_down_round_e_s"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_rug"
+sprite = "stair_rug"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_side"
+sprite = "stair_rug_side"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_l"
+sprite = "stair_rug_l"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_c"
+sprite = "stair_rug_c"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_r"
+sprite = "stair_rug_r"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
 id = "stair_round_w"
 sprite = "stair_round_w"
 walk = true
@@ -10653,6 +10713,394 @@ ticks = [90, 10, 60, 14, 75, 8]
 night = ["n0", "n1"]
 night_ticks = [75, 75]
 
+# Tall pieces on the floor against the back wall, one cell of foot, rising over the wall's face.
+[[tile]]
+id = "console_l"
+sprite = "console_l"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "console_r"
+sprite = "console_r"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "mirror_tall"
+sprite = "mirror_tall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "ice"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "toy_shelf"
+sprite = "toy_shelf"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "scythes"
+sprite = "scythes"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "clay-2"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "scythes_kept"
+sprite = "scythes_kept"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-5"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "wall_medal"
+sprite = "wall_medal"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "gold"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "stove"
+sprite = "stove"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+layer = "object"
+tall = true
+shadow = false
+wall_shadow = true
+glow = 28
+
+[[tile]]
+id = "hat_rack_l"
+sprite = "hat_rack_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "hat_rack_r"
+sprite = "hat_rack_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "mannequin"
+sprite = "mannequin"
+walk = false
+encounter = 0.0
+glyph = "M"
+color = "stone-4"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "mannequin_small"
+sprite = "mannequin_small"
+walk = false
+encounter = 0.0
+glyph = "m"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "table_cards_l"
+sprite = "table_cards_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_cards_r"
+sprite = "table_cards_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "wall_saw_big_l"
+sprite = "wall_saw_big_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_saw_big_r"
+sprite = "wall_saw_big_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "window_stars"
+sprite = "window_stars"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "bed_patched_head"
+sprite = "bed_patched_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_patched"
+sprite = "bed_patched"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "oars_l"
+sprite = "oars_l"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "oars_r"
+sprite = "oars_r"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "table_cups_l"
+sprite = "table_cups_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_cups_r"
+sprite = "table_cups_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "woodpile_l"
+sprite = "woodpile_l"
+walk = false
+encounter = 0.0
+glyph = "w"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "woodpile_r"
+sprite = "woodpile_r"
+walk = false
+encounter = 0.0
+glyph = "w"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "stump_axe"
+sprite = "stump_axe"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "flowers_warm_a"
+sprite = "flowers_warm_a"
+walk = true
+encounter = 0.0
+glyph = "*"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "flowers_warm_b"
+sprite = "flowers_warm_b"
+walk = true
+encounter = 0.0
+glyph = "*"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "flowers_cool_a"
+sprite = "flowers_cool_a"
+walk = true
+encounter = 0.0
+glyph = "*"
+color = "violet"
+layer = "floor"
+
+[[tile]]
+id = "flowers_cool_b"
+sprite = "flowers_cool_b"
+walk = true
+encounter = 0.0
+glyph = "*"
+color = "violet"
+layer = "floor"
+
+[[tile]]
+id = "stepping_stones_a"
+sprite = "stepping_stones_a"
+walk = true
+encounter = 0.0
+glyph = "="
+color = "stone-4"
+layer = "floor"
+
+[[tile]]
+id = "stepping_stones_b"
+sprite = "stepping_stones_b"
+walk = true
+encounter = 0.0
+glyph = "="
+color = "stone-4"
+layer = "floor"
+
+[[tile]]
+id = "stones_small_a"
+sprite = "stones_small_a"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stones_small_b"
+sprite = "stones_small_b"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+# Sacks nobody has moved for a long time, a cobweb strung across the two cells (tools/art/barn.py).
+[[tile]]
+id = "sacks_web_l"
+sprite = "sacks_web_l"
+walk = false
+encounter = 0.0
+glyph = "s"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "sacks_web_r"
+sprite = "sacks_web_r"
+walk = false
+encounter = 0.0
+glyph = "s"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+# The dark outside a room that is not a rectangle. Only above a wall or beside it: below one, the
+# engine takes it for floor and shows the wall's front.
+[[tile]]
+id = "room_dark"
+sprite = "lh_void"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
 # Pieces for the villages (tools/art/village.py). The two trees are the round summer trees in
 # another green, so a map can plant a clump of mixed colours; which of the four shapes grows on a
 # cell is still the engine's pick.
@@ -10759,3 +11207,131 @@ tall = true
 layer = "object"
 shadow = false
 ground = "garden_soil"
+
+[[tile]]
+id = "mirror_dusty"
+sprite = "mirror_dusty"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "ice"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "desk_dusty"
+sprite = "desk_dusty"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "desk_carved"
+sprite = "desk_carved"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "desk_teacher_l"
+sprite = "desk_teacher_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+ground = "keep_dais_c"
+tall = true
+
+[[tile]]
+id = "desk_teacher_r"
+sprite = "desk_teacher_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+ground = "keep_dais_c"
+tall = true
+
+[[tile]]
+id = "blackboard_fish"
+sprite = "blackboard_fish"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "foliage-1"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "hearth_mugs_l"
+sprite = "hearth_mugs_l"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "hearth_mugs_c"
+sprite = "hearth_mugs_c"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 28
+
+[[tile]]
+id = "hearth_mugs_r"
+sprite = "hearth_mugs_r"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "counter_register"
+sprite = "counter_register"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "nightstand_wall"
+sprite = "nightstand_wall"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "table_great_c"
+sprite = "table_great_c"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false

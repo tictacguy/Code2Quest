@@ -1,6 +1,6 @@
-# The house of the card game, north east of the square: nobody lives here. A game left half
-# played on the table, with a chair on each side, a coat rack by the wall, and a cold hearth
-# with the evening's wood stacked beside it.
+# The house of the card game, north east of the square: nobody lives here. A room like a T upside
+# down: the hats hang by the way in, a game left half played lies in the middle with a chair on
+# each side, and to the east is a cold hearth with the evening's wood stacked beside it.
 
 id = "cards_house"
 name = "The Card Players' House"
@@ -11,46 +11,57 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [80, 12] }
 
 grid = '''
-#########
-##o#Q#o##
-#t.....w#
-#..1A3..#
-#..jVk..#
-#P.789.P#
-####_####
+XXXX#######XXXX
+XXXX##o#o##XXXX
+XXXX#S...L#XXXX
+#####.....#####
+##ab#.....##Q##
+#....jTUk....W#
+#.........123.#
+#B........789.#
+##_############
 '''
 
 [legend]
-"Q" = "hearth_cold"
 "#" = "wall_wood"
 "." = "floor_wood"
 "_" = "rug"
 "o" = "window"
-"t" = "towel_rack"
-"w" = "woodpile"
+"X" = "room_dark"
+"Q" = "hearth_cold"
+"S" = "sideboard_tall"
+"W" = "cradle_wood"
+"L" = "plant"
+"a" = "hat_rack_l"
+"b" = "hat_rack_r"
+"j" = "chair_side_r"
+"k" = "chair_side_l"
+"T" = "table_cards_l"
+"U" = "table_cards_r"
+"B" = "barrel"
 "1" = "carpet_nw"
+"2" = "carpet_n"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"A" = "table_long_n_rug"
-"V" = "table_long_s_rug"
-"j" = "chair_side_r_rug"
-"k" = "chair_side_l_rug"
-"P" = "plant"
 
 [[signs]]
-at = [1, 2]
+at = [2, 4]
 text = ["Two hats of the same kind. One is far more worn than the other."]
 
 [[signs]]
-at = [4, 1]
+at = [3, 4]
+text = ["Two hats of the same kind. One is far more worn than the other."]
+
+[[signs]]
+at = [12, 4]
 text = ["Cold. Someone had already laid the wood for the evening."]
 
 [[signs]]
-at = [4, 3]
+at = [6, 5]
 scene = "cards_table"
 
 [[signs]]
-at = [4, 4]
+at = [7, 5]
 scene = "cards_table"

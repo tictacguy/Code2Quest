@@ -1,4 +1,4 @@
-"""What changes with the story in the house of Ommelda, Mira and Nilo
+"""Things people look at in the homes of Thornwick, some of them changing with the story
 (docs/ART_GUIDE.md, homes.py draws their group):
 
   shelf_shells_{l,r}          three shelves on the wall, two cells: twenty-one shells, small to large.
@@ -7,6 +7,8 @@
   wall_notches_two            two rows of notches on the plaster, the heights of two children.
   wall_notches_gone           one row, and beside it a paler patch where the other was.
   wall_notches_one            the other row, alone.
+  window_stars                the window with curtains sewn with little stars.
+  bed_patched{_head,}         a single bed, its green blanket patched and stitched with fishing line.
   bed_nilo{_head,}            a blue bed, two shells by the pillow and a few crumbs;
                               bed_nilo_crumbs{_head,}, crumbs all over.
   bed_mira{_head,}            a violet one, perfectly made.
@@ -14,10 +16,12 @@
                               table_two_plates_{n,s}, table_three_plates_{n,s}.
   bucket_sand                 a bucket standing in wet sand; sand_trail_{1..6}, what
                               spilt from it on the way to the door, the last two over the carpet.
+  wall_saw_big_{l,r}          a saw for two, two cells long, a tall wooden handle at each end.
 
-The shelves and notches are 16x24 overlays on the wall's low row. Standard library only."""
+The shelves, notches and saw are 16x24 overlays on the wall's low row, the window 16x16. Standard library only."""
 import random
 
+import objects
 import topdown
 from common import grid, sprite_text
 from furnish import table_long
@@ -72,12 +76,40 @@ def notches(rows, pale=False):
     return g
 
 
+# ---------- the window ----------
+def window_stars():
+    rows = [list(r) for r in objects.window()[0][1]]
+    for y in range(3, 10):
+        for x in range(1, 15):
+            if x <= 5 or x >= 10:
+                rows[y][x] = 'B' if x not in (5, 10) else 'b'       # the curtains, drawn back
+    for x in range(1, 15):
+        rows[2][x] = 'n'                                            # their rod
+    for x, y in ((2, 4), (4, 6), (2, 8), (12, 4), (11, 7), (13, 8)):
+        put(rows, x, y, 'L')
+    return rows
+
+
 # ---------- the beds ----------
 def bed(cloth, dark, dots, hem):
     """32 rows: the single bed with a blanket of another colour."""
     swap = {'R': cloth, 'r': dark, 'o': dots}
     g = [[swap.get(c, c) for c in r] for r in topdown.rows('bed_long')]
     rect(g, 2, 26, 12, 26, hem)
+    return g
+
+
+def bed_patched():
+    """A green blanket, two big patches held by pale stitches."""
+    g = bed('G', 'g', 'G', 'h')
+    for x, y, w, h, c in ((3, 17, 4, 3, 'n'), (7, 22, 5, 3, 'c')):
+        rect(g, x, y, x + w - 1, y + h - 1, c)
+        for i in range(0, w, 2):
+            put(g, x + i, y - 1, 'W'); put(g, x + i, y + h, 'W')
+        for k in range(0, h, 2):
+            put(g, x - 1, y + k, 'W'); put(g, x + w, y + k, 'W')
+    for x, y in ((9, 17), (10, 18), (9, 19), (10, 20)):             # a tear sewn up with fishing line
+        put(g, x, y, 'W')
     return g
 
 
@@ -164,6 +196,18 @@ def trail():
     return [[[room.get((cx * 16 + x, cy * 16 + y), '.') for x in range(16)] for y in range(16)] for cx, cy in TRAIL]
 
 
+# ---------- the saw ----------
+def saw():
+    """32x24: a straight steel blade with four big teeth, an upright handle at each end."""
+    g = grid(32, 24)
+    rect(g, 4, 8, 27, 12, '4'); rect(g, 4, 8, 27, 8, '5'); rect(g, 4, 12, 27, 12, '3')
+    for x in range(4, 23, 6):
+        rows_at(g, x, 13, ['44444', '.444.', '..5..'])
+    for x, bar in ((1, 1), (28, 29)):
+        rect(g, x, 9, x + 2, 11, 'U'); rect(g, bar, 5, bar + 1, 15, 'n')
+    return ink(g)
+
+
 def sprites():
     out = []
 
@@ -179,7 +223,9 @@ def sprites():
     one('wall_notches_two', notches('mn'), "Two rows of notches, two children's heights.")
     one('wall_notches_gone', notches('m', True), 'One row of notches, a paler patch beside it.')
     one('wall_notches_one', notches('n'), "One row of notches, the younger child's.")
-    for name, b, what in (('bed_nilo', bed_nilo(), "the boy's, blue, two shells by the pillow"),
+    one('window_stars', window_stars(), 'The window, its curtains sewn with little stars.')
+    for name, b, what in (('bed_patched', bed_patched(), 'its green blanket patched with fishing line'),
+                          ('bed_nilo', bed_nilo(), "the boy's, blue, two shells by the pillow"),
                           ('bed_nilo_crumbs', bed_nilo(True), "the boy's, blue, full of crumbs"),
                           ('bed_mira', bed('P', 'p', 'P', 'v'), 'violet, perfectly made')):
         one(name + '_head', b[:16], f'A single bed, {what}: the head.')
@@ -192,4 +238,5 @@ def sprites():
     one('bucket_sand', bucket_sand(), 'A bucket standing in wet sand.')
     for i, g in enumerate(trail(), 1):
         one(f'sand_trail_{i}', g, f'Wet sand spilt on the floor, {i} of 6 from the bucket to the door.')
+    pair('wall_saw_big', saw(), 'A saw for two on the wall')
     return out

@@ -1,10 +1,7 @@
-# The Offended Clam, Thornwick's inn, seen in depth like the buildings outside: a back wall two
-# rows high, side walls seen from above and a low front wall with the door in the middle. The bar
-# keeps to the west, with its stools in front, its barrels at the end and its shelves on the back
-# wall, the guest register at its end; the hearth is between the windows. The stairs up stand in
-# the north east corner, against the back wall, their foot the warp. A square table laid for four
-# stands on a rug in the middle, a long table on each side, and a plant on each side of the mat
-# by the way out.
+# The Offended Clam, Thornwick's inn. The door opens on the taproom: the bar in the north west, the
+# guest book open on its end and a stove for the broth behind it, the stairs up against the back
+# wall, their foot the warp, and a square table laid for four on a carpet. An opening leads east to
+# the hearth room: a wide hearth with seven mugs on its mantel, two armchairs and a long table.
 
 id = "inn"
 name = "The Offended Clam"
@@ -16,84 +13,88 @@ inn_return = [9, 4]
 exit = { at = [0, 0], to = "thornwick", pos = [10, 32] }
 
 grid = '''
-L^^^^^^^^^^^^R
-Lpc#o##H#o###R
-L....0....ABCR
-L(=~)0....DEFR
-L.ss.1223._..R
-L....lTUr....R
-LhNg.lVWr.hNgR
-LhMg.7889.hMgR
-LP....._....PR
-[------.-----]
+####################
+##pco#w#o######HIJ##
+#e...0....ABC#a...a#
+#G=~)0...KDEF#.123.#
+#.ss...........789.#
+#1223..............#
+#lTUr..........hNg.#
+#lVWr......qv#.hMg.#
+#7889.._.P.XX#....Y#
+#######.############
 '''
 
 [legend]
-"A" = "stair_up_w_n"
-"B" = "stair_up_m_n"
-"C" = "stair_up_e_n"
-"D" = "stair_up_w_s"
-"E" = "stair_up_m_s"
-"F" = "stair_up_e_s"
-"T" = "table_sq_nw"
-"U" = "table_sq_ne"
-"V" = "table_sq_sw"
-"W" = "table_sq_se"
-"l" = "chair_side_r_rug"
-"r" = "chair_side_l_rug"
-"N" = "table_long_n"
-"M" = "table_long_s"
-"h" = "chair_side_r"
-"g" = "chair_side_l"
-"0" = "barrel"
-"L" = "wall_inn_side_l"
-"R" = "wall_inn_side_r"
-"^" = "wall_inn_top"
-"#" = "wall_inn"
-"-" = "wall_inn_bottom"
-"[" = "wall_inn_corner_l"
-"]" = "wall_inn_corner_r"
-"p" = "shelf_pantry"
-"c" = "shelf_crockery"
-"o" = "window_inn"
-"H" = "hearth_inn"
-"<" = "stairs_wood_up"
-"," = "floor_stone"
-"." = "floor_wood"
-"k" = "keg_side_l"
-"K" = "keg_rack"
-"(" = "counter_l"
-"=" = "bar_taps"
-"~" = "counter"
+"#" = "wall_wood"
 ")" = "counter_r"
-"s" = "bar_stool"
-"a" = "armchair"
-"w" = "woodpile"
+"." = "floor_wood"
+"0" = "barrel"
 "1" = "carpet_nw"
 "2" = "carpet_n"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"S" = "side_shelf_r"
-"z" = "sacks"
-"_" = "rug"
-"e" = "long_chest_l"
+"=" = "bar_taps"
+"A" = "stair_up_w_n"
+"B" = "stair_up_m_n"
+"C" = "stair_up_e_n"
+"D" = "stair_up_w_s"
+"E" = "stair_up_m_s"
+"F" = "stair_up_e_s"
+"G" = "counter_register"
+"H" = "hearth_mugs_l"
+"I" = "hearth_mugs_c"
+"J" = "hearth_mugs_r"
+"K" = "stair_rug_side"
+"M" = "table_long_s"
+"N" = "table_long_n"
 "P" = "plant"
+"T" = "table_sq_nw"
+"U" = "table_sq_ne"
+"V" = "table_sq_sw"
+"W" = "table_sq_se"
+"X" = "stool"
+"Y" = "lute_stand"
+"_" = "rug"
+"a" = "armchair"
+"c" = "shelf_crockery"
+"e" = "stove"
+"g" = "chair_side_l"
+"h" = "chair_side_r"
+"l" = "chair_side_r_rug"
+"o" = "window_inn"
+"p" = "shelf_pantry"
+"q" = "inn_table_l"
+"r" = "chair_side_l_rug"
+"s" = "bar_stool"
+"v" = "inn_table_r"
+"w" = "wall_painting"
+"~" = "counter"
 
 [[warps]]
 at = [10, 3]
 to = "inn_upstairs"
-pos = [10, 4]
+pos = [9, 3]
 
 [[npcs]]
 npc = "burpina"
 at = [4, 2]
 facing = "down"
+
 [[signs]]
 at = [1, 3]
 text = ["Many lines are empty, as if the ink had faded away."]
 
 [[signs]]
-at = [7, 1]
+at = [15, 1]
+text = ["Seven mugs, each with a name carved on it. The names can no longer be read."]
+
+[[signs]]
+at = [16, 1]
+text = ["Seven mugs, each with a name carved on it. The names can no longer be read."]
+
+[[signs]]
+at = [17, 1]
 text = ["Seven mugs, each with a name carved on it. The names can no longer be read."]

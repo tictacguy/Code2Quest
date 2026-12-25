@@ -9,12 +9,13 @@
 
 Groups: terrain, village, objects, people, monsters, bosses, items, wilds, yard, interior, rooms, thornwick, banners,
 scenes, bridges, buildings, houses, saltmere, scarps, coast, story (assets/story.toml and the story frames), vale,
-emotes, hiding, homes, keep, grotto, lair, foes, ebb. Standard library only.
+emotes, hiding, homes, keep, grotto, lair, foes, ebb, trades, parlour, school, barn, tavern. Standard library only.
 """
 import os
 import sys
 
 import banners
+import barn
 import beasts
 import bridges
 import bushes
@@ -39,6 +40,7 @@ import levels
 import monsters
 import nomads
 import objects
+import parlour
 import people
 import rare
 import reedholm
@@ -49,10 +51,13 @@ import scarps
 import vale
 import village
 import scenes
+import school
 import shortcuts
 import story
+import tavern
 import terrain
 import thornwick
+import trades
 import wilds
 import yard
 
@@ -62,7 +67,8 @@ GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': 
           'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
           'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
-          'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb}
+          'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb,
+          'trades': trades, 'parlour': parlour, 'village': village, 'yard': yard, 'school': school, 'barn': barn, 'tavern': tavern}
 
 
 def generated(groups):
