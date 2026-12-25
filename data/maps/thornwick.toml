@@ -217,7 +217,7 @@ pos = [4, 5]
 [[warps]]
 at = [11, 14]
 to = "hal_house"
-pos = [6, 6]
+pos = [5, 12]
 when = ["any:!flag:keeper_down|flag:nilo_met_after"]
 blocked = "I want to see Nilo."
 blocked_speaker = "mira"
