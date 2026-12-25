@@ -279,3 +279,47 @@ say = [[
   "There's a map of the sea, drawn by hand. Far to the east, at the very edge, there's a coast.",
 ]]
 do = ["set:map_seen"]
+
+# The lighthouse's furniture the morning after. By day and in the evening the signs of the maps
+# say their own text; these play in its place once the flag is set.
+[[scene]]
+id = "plates"
+start = "a"
+
+[scene.nodes.a]
+say = [["The plates are still in their place."]]
+
+[[scene]]
+id = "reading_chair"
+start = "a"
+
+[scene.nodes.a]
+say = [["The armchair by the books. Nobody's in it."]]
+
+[[scene]]
+id = "fish_basket"
+start = "a"
+
+[scene.nodes.a]
+say = [["Yesterday's fish."]]
+
+[[scene]]
+id = "my_fish"
+start = "a"
+
+[scene.nodes.a]
+say = [["The fish I caught. I never took it down to the kitchen."]]
+
+[[scene]]
+id = "mending_chair"
+start = "a"
+
+[scene.nodes.a]
+say = [["Mum's armchair. The needle is still in the cloth."]]
+
+[[scene]]
+id = "socks"
+start = "a"
+
+[scene.nodes.a]
+say = [["The socks are still waiting to be darned."]]

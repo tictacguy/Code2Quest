@@ -112,10 +112,14 @@ text = ["Dad's net, hung up to dry. One corner still needs mending."]
 [[signs]]
 at = [9, 7]
 text = ["The armchair Mum does her mending in."]
+scene = "mending_chair"
+when = ["flag:massacre"]
 
 [[signs]]
 at = [10, 7]
 text = ["Socks to darn. Most of them are mine."]
+scene = "socks"
+when = ["flag:massacre"]
 
 [[signs]]
 at = [4, 8]

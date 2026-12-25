@@ -184,3 +184,39 @@ say = [
     "C'è una mappa del mare, disegnata a mano. A est, in fondo, c'è una costa.",
   ],
 ]
+
+[[scene]]
+id = "plates"
+
+[scene.nodes.a]
+say = [["I piatti sono ancora al loro posto."]]
+
+[[scene]]
+id = "reading_chair"
+
+[scene.nodes.a]
+say = [["La poltrona vicino ai libri. Non c'è seduto nessuno."]]
+
+[[scene]]
+id = "fish_basket"
+
+[scene.nodes.a]
+say = [["Il pesce di ieri."]]
+
+[[scene]]
+id = "my_fish"
+
+[scene.nodes.a]
+say = [["Il pesce che avevo preso. Non l'ho più portato in cucina."]]
+
+[[scene]]
+id = "mending_chair"
+
+[scene.nodes.a]
+say = [["La poltrona della mamma. L'ago è ancora infilato nella stoffa."]]
+
+[[scene]]
+id = "socks"
+
+[scene.nodes.a]
+say = [["I calzini sono ancora da rammendare."]]
