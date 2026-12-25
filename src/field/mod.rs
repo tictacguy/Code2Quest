@@ -1911,26 +1911,9 @@ impl Field {
 pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
     let mut notes = Vec::new();
     if g.layout < content.layout.layout {
-        let steps = content.layout.steps();
         let restart = content.restart_for(g.layout, &g.map, &g.flags);
-        let mut layouts: Vec<u32> = steps.iter().map(|(l, _)| *l).collect();
-        layouts.extend(restart.map(|r| r.layout));
-        layouts.sort_unstable();
-        layouts.dedup();
-        for layout in layouts.into_iter().filter(|l| *l > g.layout) {
-            // Where a place on the layout before moves to, if anywhere: at most one move per
-            // step, so a party is never moved twice on the way to one layout.
-            let moved = |map: &str, x: i32, y: i32| {
-                steps.iter().find_map(|(l, m)| {
-                    let [x0, y0, x1, y1] = m.from;
-                    (*l == layout
-                        && m.map == map
-                        && (x0..=x1).contains(&x)
-                        && (y0..=y1).contains(&y))
-                    .then_some(m.to)
-                })
-            };
-            if let Some(to) = moved(&g.map, g.x, g.y) {
+        for layout in g.layout + 1..=content.layout.layout {
+            if let Some(to) = content.layout.moved(layout, &g.map, (g.x, g.y)) {
                 notes.push(format!(
                     "{} {:?} -> {to:?} (layout {layout})",
                     g.map,
@@ -1938,7 +1921,8 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
                 ));
                 (g.x, g.y) = to;
             }
-            if let Some(to) = moved(&g.last_inn.0, g.last_inn.1, g.last_inn.2) {
+            let (map, x, y) = &g.last_inn;
+            if let Some(to) = content.layout.moved(layout, map, (*x, *y)) {
                 (g.last_inn.1, g.last_inn.2) = to;
             }
             if let Some(r) = restart.filter(|r| r.layout == layout) {

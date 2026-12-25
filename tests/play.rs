@@ -621,6 +621,26 @@ fn a_save_from_the_island_of_the_version_after_it_reaches_the_boat() {
     }
 }
 
+/// The games of 0.1.3 on the island, one on each floor of the lighthouse and one outside, each
+/// with the story at another point: all go on to the boat, once, on the maps of today.
+#[test]
+fn a_save_from_the_island_of_0_1_3_reaches_the_boat() {
+    let text = include_str!("fixtures/saves_0.1.3/island.json");
+    for slot in 0..=5 {
+        let dir = TempDir::new(&format!("island-013-{slot}"));
+        let mut app = boot(&dir);
+        let shelf = Shelf::read(text, &app.ctx.content)
+            .expect("a cassette")
+            .shelf;
+        let was = shelf.load(slot).expect("six games");
+        app.ctx.store.as_mut().unwrap().save(1, &was, "").unwrap();
+        let mut app = reopen(app, &dir, 1);
+        assert_eq!(map_id(&app), was.map, "slot {slot}");
+        finish_the_island(&mut app);
+        assert_eq!(map_id(&app), "coast", "slot {slot}, from {}", was.map);
+    }
+}
+
 /// The game closed in the middle of one of the scenes that hold the story together, at any
 /// frame from its first to its last: the autosave always has the step before it, so the scene
 /// plays again from the start and the story still reaches the Coast.
@@ -1359,7 +1379,7 @@ fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
         let s = app.session.as_ref().unwrap();
         assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 62, 18));
         assert_eq!(s.g.last_inn, ("saltmere".to_string(), 62, 18));
-        assert_eq!(s.g.layout, 7);
+        assert_eq!(s.g.layout, 8);
         assert!(
             !s.g.world.npcs.contains_key("gran"),
             "the family is not met yet"
