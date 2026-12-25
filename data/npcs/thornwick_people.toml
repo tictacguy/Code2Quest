@@ -244,7 +244,7 @@ do = ["set:nilo_sera_promessa"]
 [npc.nodes.sera_2]
 say = [["See you tomorrow, then!"]]
 
-# Day 3, back in the square: the hero brings Mira, and Nilo does not know her (8.16).
+# Day 3, back in the square: the hero brings Mira, and Nilo does not know her.
 [npc.nodes.nilo_after]
 speaker = "mira"
 say = [["Nilo!"]]
@@ -593,7 +593,7 @@ choices = [
   { text = "Goodbye.", when = ["item:shell_6"] },
 ]
 
-# The shell of the brother he no longer remembers (8.12).
+# The shell of the brother he no longer remembers.
 [npc.nodes.shell_home]
 say = [["Tsk. A shell."]]
 go = "shell_home_cup"
@@ -928,6 +928,7 @@ choices = [
   { text = "Sell", when = ["item:shell_6", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5"], go = "sell_6" },
   { text = "Sell", when = ["item:shell_7", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5", "!item:shell_6"], go = "sell_7" },
   { text = "I'll keep it.", go = "keep" },
+  { text = "Show me your goods.", go = "open" },
 ]
 go = "vendita_many"
 
@@ -943,6 +944,7 @@ choices = [
   { text = "Sell", when = ["item:shell_6", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5"], go = "sell_6" },
   { text = "Sell", when = ["item:shell_7", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5", "!item:shell_6"], go = "sell_7" },
   { text = "I'll keep them.", go = "keep" },
+  { text = "Show me your goods.", go = "open" },
 ]
 
 [npc.nodes.keep]
@@ -1259,7 +1261,7 @@ when = ["!flag:drownway_seen", "!flag:keeper_down"]
 say = [["The road is flooded. For now, there's nowhere to go from here."]]
 go = "prima_1_ask"
 
-# On day 3 the road and the question are left out (8.16).
+# On day 3 the road and the question are left out.
 [npc.nodes.prima_1_ask]
 when = ["!flag:keeper_down"]
 say = [["What are you looking for, out there?"]]
@@ -1398,7 +1400,7 @@ choices = [
   { text = "Goodbye.", when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4"] },
 ]
 
-# The shells of his family (8.12): he takes every one the hero has at that moment.
+# The shells of his family: he takes every one the hero has at that moment.
 [npc.nodes.shells_home]
 say = [["I can hear the sea."]]
 go = "shells_home_tear"
@@ -1706,7 +1708,7 @@ do = ["set:waddlo_waddlo_secca"]
 [npc.nodes.waddlo_2]
 say = [["I'd swim it myself. It's the Countess who won't get her backside wet."]]
 
-# Day 3, before Nilo: only Mira speaks (8.16).
+# Day 3, before Nilo: only Mira speaks.
 [npc.nodes.see_nilo]
 speaker = "mira"
 say = [["Where are you going? I want to see Nilo."]]

@@ -1,4 +1,5 @@
-# Scenes at and under the Sunken Archive, and the end of Chapter 1.
+# Scenes at and under the Sunken Archive, and the card that ends the chapter there. The Archive
+# is shut for now (data/maps/vale.toml), so none of this plays.
 
 [[scene]]
 id = "archive_door"

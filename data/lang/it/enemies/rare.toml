@@ -19,9 +19,9 @@ description = "Un rosicchione dal pelo dorato e con un dente di rubino. Nessuno 
 id = "copperbeak_rare"
 name = "Crestatempesta"
 species = "Uccello"
-habitat = "Prati aperti, pali dei recinti, la vecchia torre di guardia"
+habitat = "Erba alta, la vecchia torre di guardia"
 diet = "Scarabei, cose luccicanti"
-description = "Un beccorame con la cresta grigio tempesta e il becco di ferro. Il vento lo segue di campo in campo."
+description = "Un reedjab con la cresta grigio tempesta e il becco di ferro. Il vento lo segue di campo in campo."
 
 [[enemy]]
 id = "gloomcap_rare"

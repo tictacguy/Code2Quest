@@ -22,6 +22,6 @@ pub mod ui;
 pub mod web;
 pub mod world;
 
-/// The version the game shows: on the title and for `--version`. It has a fourth number
-/// that Cargo's own version cannot carry, so it is kept here; it starts with that version.
-pub const GAME_VERSION: &str = "0.1.2.1";
+/// The version the game shows: on the title and for `--version`. It starts with Cargo's own
+/// version, and is kept here because it may have a fourth number, which that one cannot carry.
+pub const GAME_VERSION: &str = "0.1.3";

@@ -12,6 +12,12 @@ say = [
 ]
 
 [[scene]]
+id = "warren_board"
+
+[scene.nodes.a]
+say = [["L'ingresso è franato. Di qui non si passa."]]
+
+[[scene]]
 id = "wayshrine"
 
 [scene.nodes.a]

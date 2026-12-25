@@ -1,4 +1,4 @@
-//! The version the game shows: on the title and for `--version`, with its fourth number.
+//! The version the game shows: on the title and for `--version`.
 
 use code2quest::GAME_VERSION;
 use code2quest::app::{App, Ctx, demo};
@@ -9,21 +9,19 @@ fn the_title_shows_the_version() {
     let buf = demo::render(&app, 160, 45);
     let bottom: String = (0..160).map(|x| buf[(x, 44)].symbol()).collect();
     assert!(
-        bottom.trim_end().ends_with("v0.1.2.1"),
+        bottom.trim_end().ends_with("v0.1.3"),
         "bottom row: {bottom:?}"
     );
 }
 
 #[test]
-fn the_version_has_cargos_three_numbers_and_one_more() {
-    assert_eq!(GAME_VERSION, "0.1.2.1");
-    let (cargo, last) = GAME_VERSION.rsplit_once('.').unwrap();
+fn the_version_is_cargos() {
+    assert_eq!(GAME_VERSION, "0.1.3");
     assert_eq!(
-        cargo,
+        GAME_VERSION,
         env!("CARGO_PKG_VERSION"),
         "kept in step with Cargo.toml"
     );
-    assert!(last.parse::<u32>().is_ok());
 }
 
 #[test]
@@ -34,5 +32,5 @@ fn version_on_the_command_line() {
         .output()
         .expect("the game runs");
     assert!(out.status.success());
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "code2quest 0.1.2.1\n");
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "code2quest 0.1.3\n");
 }

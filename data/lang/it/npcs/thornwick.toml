@@ -456,7 +456,7 @@ say = [
   [
     "Sei la persona del mare? Hai remato davvero fin qui? Mi fai vedere le vesciche?",
     "Io so tutti i segreti di Thornwick. TUTTI. Ma i segreti si pagano.",
-    "Una piuma di beccorame. Sono luccicanti, e la mamma non mi lascia salire sulla torre a prenderne una.",
+    "Una piuma di reedjab. Sono luccicanti, e la mamma non mi lascia salire sulla torre a prenderne una.",
   ],
 ]
 
@@ -467,11 +467,11 @@ choices = [
 [npc.nodes.deal]
 say = [
   [
-    "Mi hai portato una piuma di beccorame? I segreti non sono gratis, sai.",
+    "Mi hai portato una piuma di reedjab? I segreti non sono gratis, sai.",
   ],
 ]
 choices = [
-  { text = "Ecco una piuma di rame." },
+  { text = "Ecco una piuma bruna." },
   { text = "Non ancora." },
 ]
 
@@ -487,7 +487,7 @@ say = [
 [npc.nodes.later]
 say = [
   [
-    "I beccorame stanno sui pali delle staccionate e sulla vecchia torre. Beccano. Tanto.",
+    "I reedjab si nascondono nell'erba alta e fanno il nido sulla vecchia torre. Beccano. Tanto.",
   ],
 ]
 
