@@ -114,7 +114,7 @@ body {
 }
 
 /* Online only: the note on where the saves are kept, one line at the top, over the sky
-   above the title, where it hides no menu. */
+   above the title, where it hides no menu. It goes when the player starts. */
 #banner {
   position: fixed;
   left: 50%;

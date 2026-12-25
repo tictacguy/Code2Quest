@@ -128,6 +128,7 @@ pub fn first_step_around(app: &App, goals: &[(i32, i32)], avoid: &[(i32, i32)]) 
             if !came.contains_key(&n)
                 && !avoid.contains(&n)
                 && s.field.walkable(n.0, n.1, content, &s.g)
+                && s.field.joined(content, p, n)
             {
                 came.insert(n, p);
                 q.push_back(n);
@@ -255,8 +256,12 @@ pub fn enter(app: &mut App, to: &str) {
             return;
         }
         let mut goals = warps.clone();
+        let s = app.session.as_ref().unwrap();
         for &(x, y) in &warps {
-            goals.extend([(x, y + 1), (x, y - 1), (x - 1, y), (x + 1, y)]);
+            // A stair is entered by one side only.
+            let around = [(x, y + 1), (x, y - 1), (x - 1, y), (x + 1, y)];
+            let joined = |n: &(i32, i32)| s.field.joined(&app.ctx.content, *n, (x, y));
+            goals.extend(around.into_iter().filter(joined));
         }
         if !walk_to(app, &goals) {
             let s = app.session.as_ref().unwrap();

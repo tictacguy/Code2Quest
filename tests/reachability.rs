@@ -316,7 +316,7 @@ fn reach(c: &Content, field: &Field, from: (i32, i32)) -> BTreeSet<(i32, i32)> {
     while let Some((x, y)) = queue.pop_front() {
         for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
             let n = (x + dx, y + dy);
-            if open(n.0, n.1) && seen.insert(n) {
+            if open(n.0, n.1) && field.joined(c, (x, y), n) && seen.insert(n) {
                 queue.push_back(n);
             }
         }

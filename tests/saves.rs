@@ -22,7 +22,7 @@ fn content(extra: &[(&str, &str)]) -> Result<Content, Vec<String>> {
 }
 
 /// The layout the maps are in now.
-const LAYOUT: u32 = 7;
+const LAYOUT: u32 = 8;
 
 /// The game's own moves by themselves, without the restart that follows them.
 fn moves() -> Content {

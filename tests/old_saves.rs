@@ -348,10 +348,8 @@ fn whoever_begins_again_is_told_once_in_their_language() {
 
 #[test]
 fn a_later_layout_starts_nobody_again_but_who_never_did() {
-    let restart = real().layout.restart.expect("the chapter's").layout;
-    let c = with_moves(|t| t.replacen(&format!("\nlayout = {restart}\n"), "\nlayout = 8\n", 1));
-    // The boathouse's move went by the file's own number: here it is the later layout's.
-    let c = c.unwrap_or_else(|e| panic!("{}", e.join("\n")));
+    let c = real();
+    let restart = c.layout.restart.as_ref().expect("the chapter's").layout;
     assert_eq!((restart, c.layout.layout), (7, 8));
     let mut g = read(THORNWICK, &c);
     g.layout = 7;

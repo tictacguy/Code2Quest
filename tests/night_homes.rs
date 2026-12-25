@@ -238,7 +238,7 @@ fn a_sleeper_keeps_still_and_does_not_talk() {
 #[test]
 fn stairs_lead_between_two_interiors() {
     let c = content(&[]);
-    let mut app = play(c, "inn", 10, 4, 10);
+    let mut app = play(c, "inn", 9, 3, 10);
     // A step, then the fade to black before the other floor.
     let walk = |app: &mut App, act| {
         app.press(act);
@@ -246,15 +246,18 @@ fn stairs_lead_between_two_interiors() {
             app.tick();
         }
     };
-    walk(&mut app, Act::Up);
+    // Onto the first step, which is taken from its side.
+    walk(&mut app, Act::Right);
     let at = |app: &App| {
         let g = &app.session.as_ref().unwrap().g;
         (g.map.clone(), g.x, g.y)
     };
     assert_eq!(at(&app), ("inn_upstairs".into(), 10, 4), "up the stairs");
     assert!(app.darkness().is_some(), "coming out of black");
-    // Upstairs the stairs stand in the same corner, so the way down is north again.
-    walk(&mut app, Act::Up);
+    // Upstairs the stairs stand in the same corner: round to the side of the first step.
+    for act in [Act::Left, Act::Up, Act::Right] {
+        walk(&mut app, act);
+    }
     assert_eq!(at(&app), ("inn".into(), 10, 4), "and back down");
 }
 
