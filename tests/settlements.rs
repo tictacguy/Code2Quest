@@ -86,6 +86,20 @@ const EXCUSED: &Excused = &[
         "the old jetty has fallen in halfway across the bay",
     ),
     (
+        "saltmere",
+        "garden_canes",
+        (54, 14),
+        Rule::StandsOnAWay,
+        "the beans stand in the beds of the kitchen garden, whose earth is no way through",
+    ),
+    (
+        "saltmere",
+        "garden_canes",
+        (55, 14),
+        Rule::StandsOnAWay,
+        "the beans stand in the beds of the kitchen garden, whose earth is no way through",
+    ),
+    (
         "thornwick",
         "statue_l",
         (43, 28),

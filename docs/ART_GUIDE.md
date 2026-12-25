@@ -209,6 +209,8 @@ Three pieces for Thornwick: `dock_h_rings` (`town.sprite`, tile `dock_h_pond_rin
 
 `ebb.sprite` (the Drownway and its bank, from `tools/art/ebb.py`): `causeway_lamp_a` and `_b` (16x30, dark, hung with weed even on the dry road) and `causeway_lamp_drowned_a` and `_b` (16x24, the sea halfway up them, on `river`); the long bridge under water, `bridge_drowned_n`, `_v`, `_pier_v` and `_s` (16x16, on `river`), which take the place of `bridge_long_n`, `_v`, `_pier_v` and `_s` one for one; the cart, `ow_cart_l` and `ow_cart_r` (16x24 each, side by side), its shafts to the east; and `mule` (22x22, `f0` still, `f1` an ear, `f2` the tail, `n0 n1` asleep on her feet), to stand in the cell east of the shafts.
 
+`yard.sprite` (from `tools/art/yard.py`), small things around the houses of a village: `flowers_warm_a`, `flowers_warm_b` (red and gold) and `flowers_cool_a`, `flowers_cool_b` (violet and white), beds straight in the grass with no box and no outline, floors like the slabs, so that whoever walks through is drawn over them; put a few side by side, the two variants mixed, for a patch of any shape. `stepping_stones_a` and `stepping_stones_b`: two flat slabs each, floors, to lay down a column between a door and the road. `stones_small_a` (three stones) and `stones_small_b` (two), objects with no shadow of their own, not walked on.
+
 `wilds.sprite` (the open world, from `tools/art/wilds.py`): `rune_stone_a`, `rune_stone_b` and `glowstones` (night frames `n0 n1`), `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue`; the landmark `ow_mill` (28x28, the marsh mill, its wheel on the east side in the race, so set it with the water to the east); `ow_village_big` (48x48, Thornwick from the Vale: five cottage roofs and the forge with its chimney, trees between them and the road in; it covers 3x3 cells, anchored on the middle of the front row, which is the way in and walkable, with `block` on the other eight); the wall piece `drystone` (see "Structures"); ground `reed_bed` (v0 v1); and `sheep` (`f0` head up, `f1` grazing, played by its `[anim]` table so each sheep keeps its own pace).
 
 `hiding.sprite` (hiding places for Thornwick's secrets, from `tools/art/hiding.py`), each full, something waiting inside with a glint on it, and `_empty` once the player has taken it: `pot_old` (16x16, an old clay pot, chipped at the rim, moss on its shoulder, a cloth stuffed in its mouth), `tree_hollow` (56x64, 63 px tall: an old oak with `tree_c`'s lobes set high and round over a straight trunk about half as wide, short roots of different lengths, a hollow in the trunk and a pouch in it), `log_hollow` (16x16, a log lying on its side, its open end turned to the viewer, a pouch inside).
@@ -529,6 +531,12 @@ The broadleaf trees and the firs come from `tree()` and `pine()` in `tools/art/o
 | interior: `stool`, `bath_bench`, `quench_tub` | 16x16 | |
 | interior: `forge_hearth` | 16x48 | frames `f0 f1 f2` (`[anim.forge_hearth]`), glows; the hood rises through the two rows of the back wall above it to the ceiling, so put it against the back wall |
 | interior: `bellows` | 24x16 | wider than a tile: leave a free tile on either side |
+
+**Village pieces** (`village.sprite`, from `tools/art/village.py`):
+
+- `tree_dark` and `tree_gold` are the round summer trees in a deep and in a yellowing green, the same four shapes. Plant them among `tree` so a clump is of mixed colours. They keep off the canopy keys, which turn rose at night, so the three stay apart at every hour.
+- `garden_soil` is dug earth in low ridges, ground like `field`. `garden_cabbages`, `garden_turnips` and `garden_onions` grow on it and are walkable; `garden_canes`, beans on crossed canes, is not, and cells side by side join into one row. The plants bring the soil with them.
+- `bush_low` plants by hand the low bushes of the edge of a wood; `stump` is a cut tree stump.
 
 ### Structures
 
