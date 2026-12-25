@@ -13,8 +13,8 @@ grid = '''
 #############
 ###AHCD..Y###
 ##d.b....)(##
-#........><o#
-#x......._..#
+#.......p><o#
+#x..........#
 #..........x#
 ##B.....D=B##
 ###.D.....###
@@ -29,7 +29,7 @@ grid = '''
 ")" = "stair_down_round_w_n"
 "(" = "stair_down_round_e_n"
 "=" = "sea_chest"
-"_" = "stair_rug"
+"p" = "stair_rug_side"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_attic_top"
@@ -108,8 +108,8 @@ text = ["A barrel, empty for years."]
 at = [10, 7]
 text = ["A barrel, empty for years."]
 
-# Not on the stairs: a trigger never fires on a warp cell, so they sit on 8,4 and 9,5, the two
-# cells the stairs (9,4) are entered from. Coming up, the hero lands past them, on 9,6.
+# Not on the stairs: a trigger never fires on a warp cell, so they sit on the cells beside the
+# foot (9,4): 8,4, where it is entered from, and 9,5. Coming up, the hero lands past them, on 7,4.
 [[triggers]]
 id = "look_again"
 at = [[8, 4], [9, 5]]

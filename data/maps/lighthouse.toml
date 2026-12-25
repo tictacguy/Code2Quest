@@ -2,8 +2,9 @@
 # sea chart on boards to the east. Every floor is the same round room, 13x10, its wall drawn by
 # three big pieces: `lh_living_top` and `lh_living_top_e` stand on 3,2 and 9,2, `lh_living_low` on
 # 6,9; the `lh_void` tiles under the wall and outside it are what blocks. The stairs are in the same
-# places on every floor, each with its rug: up from 7,2 (arrive from above on 7,3), down by the
-# opening with its foot on 9,4 (arrive from below on 9,5). The way out is 6,9, with the mat on 6,8.
+# places on every floor, entered from the first step, on the west, with a rug beside it: up from
+# 7,2 (the rug and the way in from above on 6,2), down from 9,4 (the rug and the way in from below
+# on 8,4). The way out is 6,9, with the mat on 6,8.
 
 id = "lighthouse"
 name = "The Lighthouse"
@@ -16,13 +17,13 @@ exit = { at = [0, 0], to = "saltmere", pos = [62, 18] }
 grid = '''
 kkkkkj#######
 kkkkkj#######
-kkkA&CcSEY###
-kkP,,;._..R##
-k,,,,;......#
+kkkA&;_SEY###
+kkC,,;....R##
+kc,,,;......#
 kqnl,;..[].M#
 kqsl,;...N.B#
 kk,,,;....F##
-kkk,w;m.x.###
+kkkPw;m.x.###
 kkkkkjZ######
 '''
 
@@ -35,7 +36,7 @@ kkkkkjZ######
 ";" = "lh_floor_flag_e"
 "S" = "stair_round_w"
 "E" = "stair_round_e"
-"_" = "stair_rug"
+"_" = "stair_rug_side"
 "m" = "rug"
 "A" = "lh_living_top"
 "Y" = "lh_living_top_e"
@@ -62,7 +63,7 @@ kkkkkjZ######
 [[warps]]
 at = [7, 2]
 to = "lighthouse_upstairs"
-pos = [9, 5]
+pos = [8, 4]
 
 [[npcs]]
 npc = "mother"
@@ -72,12 +73,12 @@ when = ["!flag:bedtime"]
 
 [[npcs]]
 npc = "gran"
-at = [1, 4]
-facing = "right"
+at = [2, 7]
+facing = "up"
 when = ["!flag:bedtime"]
 
 # The morning after: the table broken in the middle, a chair knocked over, the crockery on the
-# floor. The hero comes down onto 7,3, which stays clear. The three lie on the floor, never
+# floor. The hero comes down onto 6,2, which stays clear. The three lie on the floor, never
 # standing, and only once the hero has seen them (scene "discovery"): Mum by the hearth, Dad at
 # the foot of the stairs, Gran by the table. Once they are covered (scene "farewell") a
 # blanket takes the place of each.
@@ -89,7 +90,7 @@ pose = "fallen"
 
 [[npcs]]
 npc = "father"
-at = [8, 3]
+at = [7, 3]
 when = ["flag:saw_family", "!flag:farewell"]
 pose = "fallen"
 
@@ -121,7 +122,7 @@ tile = "chair_broken"
 when = ["flag:massacre"]
 
 [[patches]]
-at = [1, 4]
+at = [4, 5]
 tile = "crockery_broken"
 when = ["flag:massacre"]
 
@@ -131,7 +132,7 @@ tile = "covered_body"
 when = ["flag:farewell"]
 
 [[patches]]
-at = [8, 3]
+at = [7, 3]
 tile = "covered_body"
 when = ["flag:farewell"]
 
@@ -149,7 +150,7 @@ at = [2, 6]
 scene = "table"
 
 [[signs]]
-at = [1, 4]
+at = [4, 5]
 scene = "crockery"
 when = ["flag:massacre"]
 
@@ -158,7 +159,7 @@ at = [4, 2]
 scene = "hearth"
 
 [[signs]]
-at = [2, 3]
+at = [3, 8]
 scene = "plant"
 
 [[signs]]
@@ -172,7 +173,7 @@ scene = "covered_body"
 when = ["flag:farewell"]
 
 [[signs]]
-at = [8, 3]
+at = [7, 3]
 scene = "covered_body"
 when = ["flag:farewell"]
 
@@ -196,7 +197,7 @@ at = [3, 6]
 scene = "table"
 
 [[signs]]
-at = [6, 2]
+at = [1, 4]
 text = ["Plates, bowls and jugs, each in its place."]
 
 [[signs]]
@@ -222,17 +223,17 @@ text = ["Oil for the lamp."]
 # Gran's cupboard: a few of her herbs at the back. Nothing the morning after touches it.
 [[chests]]
 id = "lighthouse_cupboard"
-at = [5, 2]
+at = [2, 3]
 item = "herb"
 hidden = true
 
-# Coming down the stairs the morning after: from 7,3 the only ways on are 6,3, 7,4 and
-# 8,3. The scene brings the hero back to 7,3, since Dad lies on 8,3 once it is over. It repeats until
+# Coming down the stairs the morning after: from 6,2 the only ways on are 5,2 and 6,3. The
+# scene brings the hero back to 6,2. It repeats until
 # it has ended, and the game saves the step before it, so closing the game during it loses
 # nothing.
 [[triggers]]
 id = "discovery"
-at = [[7, 4], [6, 3], [8, 3]]
+at = [[5, 2], [6, 3]]
 when = ["flag:massacre", "!flag:saw_family"]
 scene = "discovery"
 repeat = true

@@ -13,8 +13,8 @@ grid = '''
 #############
 ###ARNRGsY###
 ##D...._.)(##
-#||!.....><P#
-#H.=.123._..#
+#||!....p><P#
+#H.=.123....#
 #b..L456....#
 ##...789..B##
 ###.......###
@@ -30,6 +30,7 @@ grid = '''
 "(" = "stair_down_round_e_n"
 "=" = "sea_chest"
 "_" = "stair_rug"
+"p" = "stair_rug_side"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_sleep_top"
@@ -58,14 +59,14 @@ grid = '''
 [[warps]]
 at = [9, 4]
 to = "lighthouse_parents"
-pos = [7, 3]
+pos = [6, 2]
 
 # Through Grandpa's door, once it is broken open, and up the stairs behind it: only once the
 # hero has been down and seen the family.
 [[warps]]
 at = [7, 2]
 to = "lighthouse_attic"
-pos = [9, 6]
+pos = [7, 4]
 when = ["flag:saw_family"]
 blocked = "I have to find the others first."
 
@@ -145,10 +146,10 @@ when = ["flag:massacre", "flag:saw_family", "!flag:grandpa_clothes"]
 scene = "grandpa_room"
 
 # Into Gran's room the morning after, before or after the kitchen. From the stairs the hero
-# lands on 9,5, and the only ways on are these three cells.
+# lands on 8,4, and the only ways on are these three cells.
 [[triggers]]
 id = "door_seen"
-at = [[8, 5], [10, 5], [9, 6]]
+at = [[8, 3], [7, 4], [8, 5]]
 when = ["flag:massacre", "!flag:door_seen"]
 scene = "door_seen"
 repeat = true

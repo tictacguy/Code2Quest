@@ -10,13 +10,13 @@ music = "saltmere"
 grid = '''
 #############
 #############
-###A.HnSEY###
-##dl.b._.)(##
-#....=...><R#
-#B......._..#
+###AH.pSEY###
+##dlb....)(##
+#...=...p><R#
+#n..........#
 #....12....x#
 ##N..34....##
-###.....F.###
+###B....F.###
 ######Z######
 '''
 
@@ -30,7 +30,7 @@ grid = '''
 ")" = "stair_down_round_w_n"
 "(" = "stair_down_round_e_n"
 "=" = "sea_chest"
-"_" = "stair_rug"
+"p" = "stair_rug_side"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_stairs_top"
@@ -52,20 +52,20 @@ grid = '''
 [[warps]]
 at = [9, 4]
 to = "lighthouse"
-pos = [7, 3]
+pos = [6, 2]
 
 [[warps]]
 at = [7, 2]
 to = "lighthouse_parents"
-pos = [9, 5]
+pos = [8, 4]
 
 # Your bed, both cells: what it says by day, the night by its scene, the morning after.
 [[signs]]
-at = [5, 3]
+at = [4, 3]
 scene = "sleep"
 
 [[signs]]
-at = [5, 2]
+at = [4, 2]
 scene = "sleep"
 
 # The rest of the furniture. Always at the end of the signs: their texts are translated by place.
@@ -78,7 +78,7 @@ at = [3, 3]
 text = ["My chair. One leg is shorter than the others."]
 
 [[signs]]
-at = [6, 2]
+at = [1, 5]
 text = ["My clothes. The good shirt is at the bottom."]
 
 [[signs]]
@@ -86,7 +86,7 @@ at = [11, 4]
 text = ["Books about places I've never seen."]
 
 [[signs]]
-at = [1, 5]
+at = [3, 8]
 text = ["Things the sea brought in: rope, corks, a bottle with no message."]
 
 [[signs]]
@@ -104,6 +104,6 @@ text = ["An old pot. I keep my best pebbles in it."]
 # Your own sea chest, by your bed: a herb put by.
 [[chests]]
 id = "lighthouse_sea_chest"
-at = [5, 4]
+at = [4, 4]
 item = "herb"
 hidden = true

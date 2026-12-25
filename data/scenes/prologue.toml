@@ -387,7 +387,7 @@ go = "c"
 frame = "st9_morning"
 say = [["Nobody moves."]]
 # `clock_still` is for a save from 0.1.2.1, whose clock is running.
-do = ["set:saw_family", "set:clock_still", "warp:lighthouse:7:3"]
+do = ["set:saw_family", "set:clock_still", "warp:lighthouse:6:2"]
 
 # The way out of the lighthouse, the morning after, until the hero has a reason to go.
 [[scene]]
@@ -439,12 +439,12 @@ talk = [
 [scene.nodes.first]
 speaker = "hero"
 say = [["Wait. I need to look more carefully."]]
-do = ["set:seen_look_again_1", "warp:lighthouse_attic:9:6"]
+do = ["set:seen_look_again_1", "warp:lighthouse_attic:7:4"]
 
 [scene.nodes.again]
 speaker = "hero"
 say = [["They smashed the door to get in here. There must be a reason."]]
-do = ["warp:lighthouse_attic:9:6"]
+do = ["warp:lighthouse_attic:7:4"]
 
 [[scene]]
 id = "wardrobe"

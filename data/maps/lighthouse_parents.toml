@@ -11,10 +11,10 @@ music = "saltmere"
 grid = '''
 #############
 #############
-###AHHvSEY###
-##D.bbv_.)(##
-#...[]V..><T#
-#W......._..#
+###AD.pSEY###
+##HHv....)(##
+#WbbV...p><T#
+#.[]........#
 #..........=#
 ##K......aN##
 ###.P.....###
@@ -31,7 +31,7 @@ grid = '''
 ")" = "stair_down_round_w_n"
 "(" = "stair_down_round_e_n"
 "=" = "sea_chest"
-"_" = "stair_rug"
+"p" = "stair_rug_side"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_parents_top"
@@ -52,48 +52,48 @@ grid = '''
 [[warps]]
 at = [9, 4]
 to = "lighthouse_upstairs"
-pos = [7, 3]
+pos = [6, 2]
 
 [[warps]]
 at = [7, 2]
 to = "lighthouse_gran"
-pos = [9, 5]
+pos = [8, 4]
 
 # Bedtime: Mum and Dad are asleep.
 [[patches]]
-at = [4, 2]
+at = [2, 3]
 tile = "bed_asleep_head"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]
-at = [4, 3]
+at = [2, 4]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]
-at = [5, 2]
+at = [3, 3]
 tile = "bed_asleep_head"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]
-at = [5, 3]
+at = [3, 4]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[signs]]
-at = [4, 2]
+at = [2, 3]
 scene = "parents_bed"
 
 [[signs]]
-at = [4, 3]
+at = [2, 4]
 scene = "parents_bed"
 
 [[signs]]
-at = [5, 2]
+at = [3, 3]
 scene = "parents_bed"
 
 [[signs]]
-at = [5, 3]
+at = [3, 4]
 scene = "parents_bed"
 
 [[signs]]
@@ -102,7 +102,7 @@ scene = "parents_chest"
 
 # The rest of the furniture. Always at the end of the signs: their texts are translated by place.
 [[signs]]
-at = [2, 3]
+at = [4, 2]
 text = ["Mum's chest of drawers. It smells of soap."]
 
 [[signs]]
@@ -110,7 +110,7 @@ at = [11, 4]
 text = ["Odds and ends of Dad's."]
 
 [[signs]]
-at = [1, 5]
+at = [1, 4]
 text = ["The water in the basin is freezing."]
 
 [[signs]]
