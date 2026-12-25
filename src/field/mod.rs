@@ -914,7 +914,9 @@ impl Field {
         let open: Vec<Dir> = ways
             .iter()
             .copied()
-            .filter(|&d| self.good_for(i, to(d), player, content))
+            .filter(|&d| {
+                self.good_for(i, to(d), player, content) && self.joined(content, at, to(d))
+            })
             .collect();
         let pick = match way {
             Some(d) if open.contains(&d) => Some(d),
@@ -992,6 +994,12 @@ impl Field {
 
     pub fn walkable(&self, x: i32, y: i32, content: &Content, g: &GameState) -> bool {
         content.walk_at(|x, y| self.tile(x, y), x, y) && self.free(x, y, g)
+    }
+
+    /// Whether one can step between two cells next to each other, by the sides of their tiles
+    /// (`Content::joined`).
+    pub fn joined(&self, content: &Content, a: (i32, i32), b: (i32, i32)) -> bool {
+        content.joined(|x, y| self.tile(x, y), a, b)
     }
 
     /// Whether a patch set stays on the map only because the party stands on it, its condition
@@ -1094,6 +1102,17 @@ impl Field {
         self.floor.as_ref().map(|f| f.down)
     }
 
+    /// The way to face on arriving at `at` in front of a stair entered by one side: away from
+    /// it, as whoever has just come off it. None anywhere else.
+    pub fn off_a_stair(&self, content: &Content, at: (i32, i32)) -> Option<Dir> {
+        [Dir::Left, Dir::Right].into_iter().find(|d| {
+            let stair = (at.0 - d.delta().0, at.1);
+            self.tile(stair.0, stair.1)
+                .and_then(|t| content.tile(t).enter_from)
+                .is_some_and(|side| side.of(stair) == at)
+        })
+    }
+
     /// Resolve a warp target that may point at generated stairs, given the target field.
     pub fn resolve_pos(&self, pos: (i32, i32)) -> (i32, i32) {
         let near = |p: (i32, i32)| {
@@ -1139,7 +1158,7 @@ impl Field {
         } else {
             self.walkable(nx, ny, content, g)
         };
-        if !open {
+        if !open || !self.joined(content, (g.x, g.y), (nx, ny)) {
             return Step::Blocked;
         }
         if let Some(w) = self.warp_at(nx, ny, content) {
@@ -1618,7 +1637,10 @@ impl Field {
             for dir in [Dir::Down, Dir::Up, Dir::Left, Dir::Right] {
                 let (dx, dy) = dir.delta();
                 let next = (at.0 + dx, at.1 + dy);
-                if self.tile(next.0, next.1).is_some() && came[index(next)].is_none() && open(next)
+                if self.tile(next.0, next.1).is_some()
+                    && came[index(next)].is_none()
+                    && open(next)
+                    && self.joined(content, at, next)
                 {
                     came[index(next)] = Some(at);
                     queue.push_back(next);
@@ -1883,7 +1905,8 @@ impl Field {
         self.tile(nx, ny).is_some_and(|t| {
             let d = content.tile(t);
             d.walk && d.autotile != Some(crate::content::Autotile::Roof)
-        }) && (nx - n.home.0).abs() <= n.wander
+        }) && self.joined(content, (n.x, n.y), to)
+            && (nx - n.home.0).abs() <= n.wander
             && (ny - n.home.1).abs() <= n.wander
             && self.npc_at(nx, ny).is_none()
             && !self.npcs.iter().any(|o| o.route.last() == Some(&to))
@@ -1911,26 +1934,9 @@ impl Field {
 pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
     let mut notes = Vec::new();
     if g.layout < content.layout.layout {
-        let steps = content.layout.steps();
         let restart = content.restart_for(g.layout, &g.map, &g.flags);
-        let mut layouts: Vec<u32> = steps.iter().map(|(l, _)| *l).collect();
-        layouts.extend(restart.map(|r| r.layout));
-        layouts.sort_unstable();
-        layouts.dedup();
-        for layout in layouts.into_iter().filter(|l| *l > g.layout) {
-            // Where a place on the layout before moves to, if anywhere: at most one move per
-            // step, so a party is never moved twice on the way to one layout.
-            let moved = |map: &str, x: i32, y: i32| {
-                steps.iter().find_map(|(l, m)| {
-                    let [x0, y0, x1, y1] = m.from;
-                    (*l == layout
-                        && m.map == map
-                        && (x0..=x1).contains(&x)
-                        && (y0..=y1).contains(&y))
-                    .then_some(m.to)
-                })
-            };
-            if let Some(to) = moved(&g.map, g.x, g.y) {
+        for layout in g.layout + 1..=content.layout.layout {
+            if let Some(to) = content.layout.moved(layout, &g.map, (g.x, g.y)) {
                 notes.push(format!(
                     "{} {:?} -> {to:?} (layout {layout})",
                     g.map,
@@ -1938,7 +1944,8 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
                 ));
                 (g.x, g.y) = to;
             }
-            if let Some(to) = moved(&g.last_inn.0, g.last_inn.1, g.last_inn.2) {
+            let (map, x, y) = &g.last_inn;
+            if let Some(to) = content.layout.moved(layout, map, (*x, *y)) {
                 (g.last_inn.1, g.last_inn.2) = to;
             }
             if let Some(r) = restart.filter(|r| r.layout == layout) {

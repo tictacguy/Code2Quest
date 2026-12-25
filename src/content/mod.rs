@@ -234,15 +234,24 @@ pub struct Restart {
 }
 
 impl Layout {
-    /// The moves in the order they apply, each with the layout it leads to.
-    pub fn steps(&self) -> Vec<(u32, &Move)> {
-        let mut steps: Vec<(u32, &Move)> = self
-            .moves
-            .iter()
-            .map(|m| (m.layout.unwrap_or(self.layout), m))
-            .collect();
-        steps.sort_by_key(|(l, _)| *l);
-        steps
+    /// The layout a move leads to.
+    pub fn of(&self, m: &Move) -> u32 {
+        m.layout.unwrap_or(self.layout)
+    }
+
+    /// Where a place on `map` goes when the maps pass from the layout before `to` to `to`, if
+    /// it moves. The first move that holds it is the only one: nobody moves twice in a step.
+    pub fn moved(&self, to: u32, map: &str, (x, y): (i32, i32)) -> Option<(i32, i32)> {
+        self.moves.iter().find_map(|m| {
+            let [x0, y0, x1, y1] = m.from;
+            (self.of(m) == to && m.map == map && (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
+                .then_some(m.to)
+        })
+    }
+
+    /// Where a place on `map`, right on layout `since`, is on the maps of today.
+    pub fn today(&self, since: u32, map: &str, at: (i32, i32)) -> (i32, i32) {
+        (since + 1..=self.layout).fold(at, |at, l| self.moved(l, map, at).unwrap_or(at))
     }
 }
 
@@ -425,6 +434,23 @@ impl Content {
         };
         let roof = |t: usize| self.tile(t).autotile == Some(Autotile::Roof);
         self.tile(t).walk && !(roof(t) && tile_at(x, y - 1).is_some_and(roof))
+    }
+
+    /// Whether nothing stands between two cells next to each other: a tile with a side to
+    /// enter by (`enter_from`) is joined to the cell on that side alone. Whether either can be
+    /// stood on is `walk_at`'s to say.
+    pub fn joined(
+        &self,
+        tile_at: impl Fn(i32, i32) -> Option<usize>,
+        a: (i32, i32),
+        b: (i32, i32),
+    ) -> bool {
+        let lets = |at: (i32, i32), other| {
+            tile_at(at.0, at.1)
+                .and_then(|t| self.tile(t).enter_from)
+                .is_none_or(|side| side.of(at) == other)
+        };
+        lets(a, b) && lets(b, a)
     }
 
     /// The hero's recolour for a look: for each appearance part, in file order, the option
@@ -1115,6 +1141,9 @@ impl Content {
                 && !sprite(c)
             {
                 err(format!("tile {}: no chimney sprite {c}", t.id));
+            }
+            if t.enter_from.is_some() && !t.walk {
+                err(format!("tile {}: enter_from without walk", t.id));
             }
             if art.palette.by_name(&t.color).is_none() {
                 err(format!("tile {}: color: no colour {}", t.id, t.color));
@@ -1861,7 +1890,8 @@ impl Content {
         if self.layout.layout < 1 {
             err("save_moves: layout starts at 1".into());
         }
-        for (to, m) in self.layout.steps() {
+        for m in &self.layout.moves {
+            let to = self.layout.of(m);
             let at = format!("save_moves: move on {} from {:?}", m.map, m.from);
             if !(2..=self.layout.layout).contains(&to) {
                 err(format!(
@@ -1876,8 +1906,10 @@ impl Content {
             match self.maps.get(&m.map) {
                 None => err(format!("{at}: unknown map")),
                 Some(map) => {
-                    if !self.walk_at(|x, y| map.tile_at(x, y), m.to.0, m.to.1) {
-                        err(format!("{at}: lands on {:?}, not a walkable tile", m.to));
+                    // An older move lands on the map of its time: the later ones go on from there.
+                    let (x, y) = self.layout.today(to, &m.map, m.to);
+                    if !self.walk_at(|x, y| map.tile_at(x, y), x, y) {
+                        err(format!("{at}: lands on {:?}, not a walkable tile", (x, y)));
                     }
                 }
             }
@@ -1903,9 +1935,10 @@ impl Content {
                 }
             }
             for (field, (map, x, y)) in [("to", &r.to), ("inn", &r.inn)] {
+                let (x, y) = self.layout.today(r.layout, map, (*x, *y));
                 match self.maps.get(map) {
                     None => err(format!("save_moves: restart: {field}: unknown map {map}")),
-                    Some(m) if !self.walk_at(|x, y| m.tile_at(x, y), *x, *y) => err(format!(
+                    Some(m) if !self.walk_at(|x, y| m.tile_at(x, y), x, y) => err(format!(
                         "save_moves: restart: {field}: {map} ({x}, {y}) is not a walkable tile"
                     )),
                     Some(_) => {}
@@ -2444,7 +2477,8 @@ impl Content {
                 return true;
             }
             for next in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
-                if (next == to || open(next)) && seen.insert(next) {
+                let joined = self.joined(|x, y| m.tile_at(x, y), (x, y), next);
+                if joined && (next == to || open(next)) && seen.insert(next) {
                     queue.push_back(next);
                 }
             }
