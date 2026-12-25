@@ -11,10 +11,12 @@
 
 The three wall pieces are 16x24 overlays on the low row, like wall_painting in rooms.py.
 Standard library only."""
+import cottage
 import topdown
 from common import grid, sprite_text
-from furnish import cells
+from furnish import cells, on_wall
 from rooms import box, ink, put, rect, rows_at
+from saltmere import wardrobe
 
 OUT = 'assets/sprites/tiles/homes.sprite'
 LOG = ['.nn.', 'nSSU', 'uUUu']
@@ -109,6 +111,14 @@ def blackboard():
     return ink(g)
 
 
+def wardrobe_wall():
+    """The oak wardrobe of saltmere.py standing against the back wall, 16x40."""
+    g = grid(16, 40)
+    for y, r in enumerate(wardrobe()):
+        g[y] = list(r)
+    return on_wall(g)
+
+
 def wall_portrait():
     g = grid(16, 24)
     rect(g, 1, 2, 14, 16, 'y'); rect(g, 1, 2, 14, 2, 'Y'); rect(g, 1, 2, 1, 16, 'Y')
@@ -137,7 +147,8 @@ def sprites():
     w = bed_double(True)
     one('bed_double_worn_nw', [r[:16] for r in w[:16]], 'The west half of the double bed, sunk by one sleeper: nw.')
     one('bed_double_worn_sw', [r[:16] for r in w[16:]], 'The west half of the double bed, sunk by one sleeper: sw.')
+    one('wardrobe_wall', wardrobe_wall(), 'The oak wardrobe, against the back wall.')
     one('wall_saw', wall_saw(), 'A saw for two, a handle at each end, on two pegs.')
     one('blackboard', blackboard(), 'A blackboard in an oak frame, chalk on its ledge.')
     one('wall_portrait', wall_portrait(), 'A portrait: a man far over on the left, the rest of the canvas empty.')
-    return out
+    return out + cottage.sprites()
