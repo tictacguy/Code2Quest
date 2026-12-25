@@ -789,6 +789,364 @@ map = "saltmere"
 from = [19, 46, 19, 46]
 to = [18, 46]
 
+# Layout 8: Reedholm, in the town.
+[[move]]
+map = "reedholm"
+from = [18, 9, 18, 9]
+to = [18, 8]
+
+[[move]]
+map = "reedholm"
+from = [19, 9, 19, 9]
+to = [19, 8]
+
+[[move]]
+map = "reedholm"
+from = [1, 10, 1, 10]
+to = [0, 10]
+
+[[move]]
+map = "reedholm"
+from = [20, 12, 20, 12]
+to = [20, 11]
+
+[[move]]
+map = "reedholm"
+from = [22, 12, 22, 12]
+to = [22, 11]
+
+[[move]]
+map = "reedholm"
+from = [13, 13, 13, 13]
+to = [12, 13]
+
+[[move]]
+map = "reedholm"
+from = [15, 13, 15, 13]
+to = [14, 13]
+
+[[move]]
+map = "reedholm"
+from = [16, 13, 16, 13]
+to = [17, 13]
+
+[[move]]
+map = "reedholm"
+from = [1, 17, 1, 17]
+to = [0, 17]
+
+[[move]]
+map = "reedholm"
+from = [2, 17, 2, 17]
+to = [3, 17]
+
+[[move]]
+map = "reedholm"
+from = [7, 23, 7, 23]
+to = [7, 22]
+
+[[move]]
+map = "reedholm"
+from = [4, 24, 4, 24]
+to = [4, 23]
+
+[[move]]
+map = "reedholm"
+from = [15, 24, 15, 24]
+to = [15, 23]
+
+[[move]]
+map = "reedholm"
+from = [5, 26, 5, 26]
+to = [5, 25]
+
+[[move]]
+map = "reedholm"
+from = [6, 28, 6, 28]
+to = [6, 27]
+
+[[move]]
+map = "reedholm"
+from = [4, 30, 4, 30]
+to = [4, 29]
+
+[[move]]
+map = "reedholm"
+from = [5, 31, 5, 31]
+to = [5, 30]
+
+[[move]]
+map = "reedholm"
+from = [18, 31, 18, 31]
+to = [18, 30]
+
+[[move]]
+map = "reedholm"
+from = [3, 32, 3, 32]
+to = [3, 31]
+
+[[move]]
+map = "reedholm"
+from = [10, 33, 10, 33]
+to = [10, 32]
+
+[[move]]
+map = "reedholm"
+from = [28, 33, 28, 33]
+to = [28, 32]
+
+[[move]]
+map = "reedholm"
+from = [33, 34, 33, 34]
+to = [32, 34]
+
+[[move]]
+map = "reedholm"
+from = [34, 34, 34, 34]
+to = [34, 33]
+
+[[move]]
+map = "reedholm"
+from = [15, 36, 15, 36]
+to = [15, 35]
+
+[[move]]
+map = "reedholm"
+from = [16, 38, 16, 38]
+to = [16, 37]
+
+[[move]]
+map = "reedholm"
+from = [26, 38, 26, 38]
+to = [26, 37]
+
+[[move]]
+map = "reedholm"
+from = [27, 38, 27, 38]
+to = [27, 37]
+
+[[move]]
+map = "reedholm"
+from = [18, 39, 18, 39]
+to = [18, 38]
+
+[[move]]
+map = "reedholm"
+from = [2, 40, 2, 40]
+to = [2, 39]
+
+[[move]]
+map = "reedholm"
+from = [3, 40, 3, 40]
+to = [3, 39]
+
+[[move]]
+map = "reedholm"
+from = [3, 41, 3, 41]
+to = [2, 41]
+
+[[move]]
+map = "reedholm"
+from = [4, 41, 4, 41]
+to = [4, 40]
+
+[[move]]
+map = "reedholm"
+from = [5, 41, 5, 41]
+to = [5, 40]
+
+[[move]]
+map = "reedholm"
+from = [13, 41, 13, 41]
+to = [13, 40]
+
+[[move]]
+map = "reedholm"
+from = [13, 42, 13, 42]
+to = [14, 42]
+
+[[move]]
+map = "reedholm"
+from = [25, 42, 25, 42]
+to = [25, 41]
+
+[[move]]
+map = "reedholm"
+from = [44, 48, 44, 48]
+to = [44, 47]
+
+[[move]]
+map = "reedholm"
+from = [49, 48, 49, 48]
+to = [49, 47]
+
+[[move]]
+map = "reedholm"
+from = [51, 48, 51, 48]
+to = [51, 47]
+
+[[move]]
+map = "reedholm"
+from = [55, 48, 55, 48]
+to = [55, 47]
+
+[[move]]
+map = "reedholm"
+from = [59, 48, 59, 48]
+to = [59, 47]
+
+[[move]]
+map = "reedholm"
+from = [27, 49, 27, 49]
+to = [27, 48]
+
+[[move]]
+map = "reedholm"
+from = [33, 49, 33, 49]
+to = [33, 48]
+
+[[move]]
+map = "reedholm"
+from = [36, 49, 36, 49]
+to = [36, 48]
+
+[[move]]
+map = "reedholm"
+from = [53, 49, 53, 49]
+to = [53, 48]
+
+[[move]]
+map = "reedholm"
+from = [56, 49, 56, 49]
+to = [56, 48]
+
+[[move]]
+map = "reedholm"
+from = [58, 49, 58, 49]
+to = [58, 48]
+
+[[move]]
+map = "reedholm"
+from = [60, 49, 60, 49]
+to = [60, 48]
+
+[[move]]
+map = "reedholm"
+from = [22, 50, 22, 50]
+to = [22, 49]
+
+[[move]]
+map = "reedholm"
+from = [24, 50, 24, 50]
+to = [24, 49]
+
+[[move]]
+map = "reedholm"
+from = [29, 50, 29, 50]
+to = [29, 49]
+
+[[move]]
+map = "reedholm"
+from = [30, 50, 30, 50]
+to = [30, 49]
+
+[[move]]
+map = "reedholm"
+from = [34, 50, 34, 50]
+to = [34, 49]
+
+[[move]]
+map = "reedholm"
+from = [37, 50, 37, 50]
+to = [37, 49]
+
+[[move]]
+map = "reedholm"
+from = [39, 50, 39, 50]
+to = [39, 49]
+
+[[move]]
+map = "reedholm"
+from = [48, 50, 48, 50]
+to = [48, 49]
+
+[[move]]
+map = "reedholm"
+from = [62, 50, 62, 50]
+to = [62, 49]
+
+[[move]]
+map = "reedholm"
+from = [16, 51, 16, 51]
+to = [16, 50]
+
+[[move]]
+map = "reedholm"
+from = [18, 51, 18, 51]
+to = [18, 50]
+
+[[move]]
+map = "reedholm"
+from = [33, 51, 33, 51]
+to = [33, 50]
+
+[[move]]
+map = "reedholm"
+from = [38, 51, 38, 51]
+to = [38, 50]
+
+[[move]]
+map = "reedholm"
+from = [42, 51, 42, 51]
+to = [42, 50]
+
+[[move]]
+map = "reedholm"
+from = [49, 51, 49, 51]
+to = [49, 50]
+
+[[move]]
+map = "reedholm"
+from = [57, 51, 57, 51]
+to = [57, 50]
+
+[[move]]
+map = "reedholm"
+from = [60, 51, 60, 51]
+to = [60, 50]
+
+[[move]]
+map = "reedholm"
+from = [63, 51, 63, 51]
+to = [63, 50]
+
+# Layout 8: the lighthouse is redrawn, its five floors 13x10 (9x7 before). Whoever was on one of
+# them wakes on the same floor by the stairs, with every scene of the story still ahead.
+[[move]]
+map = "lighthouse"
+from = [0, 0, 8, 6]
+to = [6, 2]
+
+[[move]]
+map = "lighthouse_upstairs"
+from = [0, 0, 8, 6]
+to = [8, 4]
+
+[[move]]
+map = "lighthouse_parents"
+from = [0, 0, 8, 6]
+to = [8, 4]
+
+[[move]]
+map = "lighthouse_gran"
+from = [0, 0, 8, 6]
+to = [8, 4]
+
+[[move]]
+map = "lighthouse_attic"
+from = [0, 0, 8, 6]
+to = [7, 4]
+
 # Layout 7: the first chapter has the sea over the roads east and north, so whoever had already
 # left the island begins it from its beginning, once, on the beach where the boat lands. Their
 # last inn goes there with them, or a defeat or a homing thread would leave them beyond the
