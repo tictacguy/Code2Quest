@@ -652,7 +652,8 @@
     connect();
   }
 
-  // Online, a note on where the saves are kept, on every visit until closed.
+  // Online, a note on where the saves are kept, on every visit: until it is closed, or until
+  // the player starts on the title's menu, before the game's own notes show in its place.
   const banner = document.getElementById("banner");
   if (banner) {
     for (const p of banner.querySelectorAll("p[lang]")) {
@@ -705,6 +706,9 @@
     e.preventDefault();
     if (!ready()) {
       return;
+    }
+    if (banner && type === "down" && !e.key.startsWith("Arrow")) {
+      banner.hidden = true;
     }
     seq = (seq + 1) >>> 0;
     sentAt.set(seq, performance.now());
@@ -783,6 +787,9 @@
   canvas.addEventListener("click", (e) => {
     const c = hitAt(e);
     if (c) {
+      if (banner) {
+        banner.hidden = true;
+      }
       send({ t: "click", x: c.x, y: c.y });
     }
   });
