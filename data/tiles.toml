@@ -7187,11 +7187,11 @@ wind = true
 
 # ---- interiors at the scale of the people (tools/art/furnish.py) ----
 # The stairs up: three cells along the back wall and two deep, rising east into the corner. The
-# south-west cell is the foot, walked on, where the warp goes; the rest is the flight itself.
+# west column is the foot, walked on, where the warp goes; the rest is the flight itself.
 [[tile]]
 id = "stair_up_w_n"
 sprite = "stair_up_w_n"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "<"
 color = "tan"
@@ -7253,7 +7253,7 @@ shadow = false
 [[tile]]
 id = "stair_down_w_n"
 sprite = "stair_down_w_n"
-walk = false
+walk = true
 encounter = 0.0
 glyph = ">"
 color = "tan"
