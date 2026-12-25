@@ -1,6 +1,8 @@
-# Scribbolo's archive, with the tower: bookshelves along the back wall, the history of Thornwick
-# on the westmost, the register of the inhabitants on a lectern in the south east corner, a
-# table on a rug and a bed by the hearth.
+# Scribbolo's archive, inside the tower: tall and narrow, one room behind the other. By the door,
+# far from the books, he lives: a stove with its wood and an armchair, his desk and the cupboard
+# with the tea. Through the gap in the wall are the shelves, in rows on both sides of the way up
+# to the register of the inhabitants on its lectern, under the window. The history of Thornwick
+# is on the westmost shelf of the back wall, and his bed is in the nook behind the shelves.
 
 id = "hal_house"
 name = "Scribbolo's Archive"
@@ -12,36 +14,50 @@ exit = { at = [0, 0], to = "thornwick", pos = [11, 15] }
 
 grid = '''
 ###########
-#RRRo#RR&C#
-#........H#
-#....1A3.b#
-#....jVk..#
-#....789..#
-#P...._..L#
-######_####
+#RRRRoRRRp#
+#....L...H#
+#l.......b#
+#l........#
+#RRR...RRR#
+#...123...#
+#l..456..r#
+####456####
+####456####
+#wya456.dC#
+#...789.c.#
+#.........#
+#...._...x#
+#####_#####
 '''
 
 [legend]
 "#" = "wall_wood"
-"&" = "hearth"
 "." = "floor_wood"
 "1" = "carpet_nw"
+"2" = "carpet_n"
 "3" = "carpet_ne"
+"4" = "carpet_w"
+"5" = "carpet_c"
+"6" = "carpet_e"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
 "C" = "cupboard"
-"P" = "plant"
+"H" = "bed_head"
+"L" = "lectern"
 "R" = "bookshelf"
 "_" = "rug"
+"a" = "armchair"
 "b" = "bed"
-"H" = "bed_head"
+"c" = "stool_low"
+"d" = "desk"
+"l" = "side_shelf_l"
 "o" = "window"
-"j" = "chair_side_r_rug"
-"A" = "table_long_n_rug"
-"V" = "table_long_s_rug"
-"k" = "chair_side_l_rug"
-"L" = "lectern"
+"p" = "wall_painting"
+"r" = "side_shelf_r"
+"w" = "woodpile"
+"x" = "crate"
+"y" = "stove"
 
 # The page behind the books waits for the end of chapter 1.
 [[chests]]
@@ -56,7 +72,7 @@ at = [1, 1]
 text = ["History of Thornwick, volume one. From the second volume on, the pages are nearly all blank."]
 
 [[signs]]
-at = [9, 6]
+at = [5, 2]
 text = ["There are more empty lines than names."]
 
 [[npcs]]
