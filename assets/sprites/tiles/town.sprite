@@ -932,26 +932,29 @@ mmmmmmmmm55m....
 333333333333332m
 333333333333332m
 
-# split logs stacked end on
+# logs seen end on, stacked in rows between two stakes
 sprite woodpile
-size 16 16
+size 20 19
 frame base
-................
-......mmmm......
-.....mUUUUm.....
-.....mZZZXm.....
-....mUZzzXUm....
-....mmZXXXmm....
-...mUUUUUUUUm...
-..mUZZXUUZZXUm..
-..mUZzXUUZzXUm..
-.mmUXXXUUXXXUmm.
-mUUUUUUUUUUUUUUm
-mZZZXmZZZXmZZZXm
-UZzzXUZzzXUZzzXU
-mZXXXmZXXXmZXXXm
-mUUUUmUUUUmUUUUm
-.mmmm.mmmm.mmmm.
+.m................m.
+mSm..............mnm
+mnmmmmmmmmmmmmmmmmUm
+mnUnnnUuUnnUuUnnnUUm
+mnUUUUUuUUUUuUUUUUUm
+mnuuuuuuuuuuuuuuuuUm
+mnuEEEuuuEEuuuEEEuUm
+mnEXXXEuEXXEuEXXXEUm
+mnEXEEZuEXEZuEXEEZUm
+mnEXXXZuEXXZuEXXXZUm
+mnuZZZuuuZZuuuZZZuUm
+mnuuuuuuuuuuuuuuuuUm
+mnuEEEuuuEEEuuuEEuUm
+mnEXXXEuEXXXEuEXXEUm
+mnEXEEZuEXEEZuEXEZUm
+mnEXXXZuEXXXZuEXXZUm
+mnuZZZuuuZZZuuuZZuUm
+mnuuuuuuuuuuuuuuuuUm
+.mmmmmmmmmmmmmmmmmm.
 
 # Nell's jetty, east-west: boards across, a beam face, piles and shadow on the water below.
 sprite dock_h
@@ -3260,3 +3263,98 @@ UUUuUUUUUUUuUUUU
 uuUuuuuuuuUuuuuu
 aaUuaaaaaaUuaaaa
 .DUuDa.a.DUuDa.a
+
+# a woodpile under a board roof, its left half
+sprite woodpile_l
+size 16 30
+frame base
+.mmmmmmmmmmmmmmm
+mSSSnuSSSnuSSSnu
+mnnnnunnnnunnnnu
+mnnnnunnnnunnnnu
+mnnnnunnnnunnnnu
+mUUUUuUUUUuUUUUu
+mUUUUuUUUUuUUUUu
+mSSSSSSSSSSSSSSS
+muuuuuuuuuuuuuuu
+mnKKKKKKKKKKKKKK
+mnKKKKKKKKKKKKKK
+mnuEEEuuuEEEuuuE
+mnEXXXEuEXXXEuEX
+mnEXEEZuEXEEZuEX
+mnEXXXZuEXXXZuEX
+mnuZZZuuuZZZuuuZ
+mnuuuuuuuuuuuuuu
+mnuEEEuuuEEuuuEE
+mnEXXXEuEXXEuEXX
+mnEXEEZuEXEZuEXE
+mnEXXXZuEXXZuEXX
+mnuZZZuuuZZuuuZZ
+mnuuuuuuuuuuuuuu
+mnuEEEuuuEEEuuuE
+mnEXXXEuEXXXEuEX
+mnEXEEZuEXEEZuEX
+mnEXXXZuEXXXZuEX
+mnuZZZuuuZZZuuuZ
+mnuuuuuuuuuuuuuu
+.mmmmmmmmmmmmmmm
+
+# a woodpile under a board roof, its right half
+sprite woodpile_r
+size 16 30
+frame base
+mmmmmmmmmmmmmmm.
+SSSnuSSSnuSSSnum
+nnnnunnnnunnnnum
+nnnnunnnnunnnnum
+nnnnunnnnunnnnum
+UUUUuUUUUuUUUUum
+UUUUuUUUUuUUUUum
+SSSSSSSSSSSSSSSm
+uuuuuuuuuuuuuuum
+KKKKKKKKKKKKKKUm
+KKKKKKKKKKKKKKUm
+EuuuEEEuuuEEEuUm
+XEuEXXXEuEXXXEUm
+EZuEXEEZuEXEEZUm
+XZuEXXXZuEXXXZUm
+ZuuuZZZuuuZZZuUm
+uuuuuuuuuuuuuuUm
+EuuuEEEuuuEEEuUm
+XEuEXXXEuEXXXEUm
+EZuEXEEZuEXEEZUm
+XZuEXXXZuEXXXZUm
+ZuuuZZZuuuZZZuUm
+uuuuuuuuuuuuuuUm
+EEuuuEEuuuEEEuUm
+XXEuEXXEuEXXXEUm
+EEZuEXEZuEXEEZUm
+XXZuEXXZuEXXXZUm
+ZZuuuZZuuuZZZuUm
+uuuuuuuuuuuuuuUm
+mmmmmmmmmmmmmmm.
+
+# a chopping stump with an axe left in it
+sprite stump_axe
+size 16 20
+frame base
+................
+..............mm
+.............mnU
+............mnUm
+...........mnUm.
+.....mmm..mnUm..
+....m455mmnUm...
+...m4553mnUm....
+...m4532nUm.....
+....m432mmKK....
+...KUm3mnnnUK...
+..KUSSnnnnnnUK..
+..KUSnUUUUnnuK..
+..KUnnnnnnnnuK..
+..KuUUUUUUUuuKH.
+..KnUUuUUUuUuhK.
+..KnUuUUUuUuuK..
+.KnnUuUUUuUuuuK.
+KnUuKKnUUuKKuuuK
+.KKK..KKKK..KKK.

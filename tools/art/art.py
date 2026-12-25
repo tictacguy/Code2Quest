@@ -7,9 +7,9 @@
     python3 tools/art/art.py preview people OUT.png [--scale N]   every person: front, back, side, step
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
-Groups: terrain, objects, people, monsters, bosses, items, wilds, interior, rooms, thornwick, banners,
+Groups: terrain, village, objects, people, monsters, bosses, items, wilds, yard, interior, rooms, thornwick, banners,
 scenes, bridges, buildings, houses, saltmere, scarps, coast, story (assets/story.toml and the story frames), vale,
-emotes, hiding, homes, keep, grotto, lair, foes, ebb. Standard library only.
+emotes, hiding, homes, keep, grotto, lair, foes, ebb, trades, parlour. Standard library only.
 """
 import os
 import sys
@@ -39,6 +39,7 @@ import levels
 import monsters
 import nomads
 import objects
+import parlour
 import people
 import rare
 import reedholm
@@ -47,12 +48,15 @@ import saltmere
 import shed
 import scarps
 import vale
+import village
 import scenes
 import shortcuts
 import story
 import terrain
 import thornwick
+import trades
 import wilds
+import yard
 
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
           'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick, 'shortcuts': shortcuts,
@@ -60,7 +64,8 @@ GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': 
           'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
           'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
-          'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb}
+          'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb,
+          'trades': trades, 'parlour': parlour, 'village': village, 'yard': yard}
 
 
 def generated(groups):
