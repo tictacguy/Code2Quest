@@ -228,12 +228,12 @@ item = "herb"
 hidden = true
 
 # Coming down the stairs the morning after: from 6,2 the only ways on are 5,2 and 6,3. The
-# scene brings the hero back to 6,2. It repeats until
+# scene brings the hero back to 6,2, since Dad lies on 7,3 once it is over. It repeats until
 # it has ended, and the game saves the step before it, so closing the game during it loses
 # nothing.
 [[triggers]]
 id = "discovery"
-at = [[5, 2], [6, 3]]
+at = [[5, 2], [6, 3], [7, 3]]
 when = ["flag:massacre", "!flag:saw_family"]
 scene = "discovery"
 repeat = true
