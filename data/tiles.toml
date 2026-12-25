@@ -11010,3 +11010,68 @@ tall = true
 layer = "object"
 shadow = false
 ground = "garden_soil"
+
+[[tile]]
+id = "hearth_mugs_l"
+sprite = "hearth_mugs_l"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "hearth_mugs_c"
+sprite = "hearth_mugs_c"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 28
+
+[[tile]]
+id = "hearth_mugs_r"
+sprite = "hearth_mugs_r"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "counter_register"
+sprite = "counter_register"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "nightstand_wall"
+sprite = "nightstand_wall"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "table_great_c"
+sprite = "table_great_c"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
