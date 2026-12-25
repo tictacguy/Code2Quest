@@ -60,18 +60,8 @@ fn the_first_step_is_taken_from_its_side_alone() {
 
 #[test]
 fn coming_off_a_stair_the_party_looks_away_from_it() {
-    // The way down lands beside the first step, as on the maps drawn for it.
-    let c = load(|p, t| match p {
-        "data/maps/inn_upstairs.toml" => {
-            let to = t.replacen("pos = [10, 4]", "pos = [9, 3]", 1);
-            assert!(to.contains("pos = [9, 3]"), "the way down");
-            to
-        }
-        _ => t.to_string(),
-    })
-    .unwrap();
-    let mut app = in_the_inn(c, MOUTH);
-    for act in [Act::Right, Act::Left, Act::Up, Act::Right] {
+    let mut app = in_the_inn(real(), MOUTH);
+    for act in [Act::Right, Act::Right] {
         app.press(act);
         for _ in 0..8 + 2 * FADE_OUT_FRAMES {
             app.tick();
