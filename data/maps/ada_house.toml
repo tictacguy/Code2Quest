@@ -1,6 +1,6 @@
-# Bucklara's armour shop: the hearth between the two windows, a tall sideboard and a tall dresser
-# on either side of it, a bed against each side wall, the counter across the room with an armour
-# stand at its west end, and another stand by the door.
+# Bucklara's armour shop: one long house cut in two. The door opens on the shop, with the counter
+# across it and her armour on stands along the walls; behind her a gap leads to the workshop, with
+# her bed, a stove and the workbench.
 
 id = "ada_house"
 name = "Bucklara's Armour"
@@ -11,32 +11,46 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [71, 12] }
 
 grid = '''
-#########
-##o#&#o##
-#b.S.D.b#
-#B.....B#
-#w(~~)..#
-#......w#
-####_####
+###########
+##o#####o##
+#H.DT.bYWV#
+#B........#
+#C........#
+####..#####
+##i#..##a##
+#g......sM#
+#.........#
+#..(~~~)..#
+#m.......M#
+#.........#
+#####_#####
 '''
 
 [legend]
-"b" = "bed_head"
-"B" = "bed"
-"S" = "sideboard_tall"
-"D" = "dresser_tall"
 "#" = "wall_wood"
-"&" = "hearth"
 "." = "floor_wood"
 "_" = "rug"
 "o" = "window"
-"u" = "basket"
-"w" = "weapon_rack"
+"H" = "bed_head"
+"B" = "bed"
+"C" = "blanket_chest"
+"D" = "dresser_low"
+"T" = "wardrobe_wall"
+"Y" = "stove"
+"b" = "basket"
+"W" = "workbench_l"
+"V" = "workbench_r"
+"i" = "wall_weapons"
+"a" = "wall_painting"
+"g" = "weapon_rack"
+"s" = "mannequin_small"
+"M" = "mannequin"
+"m" = "mannequin"
 "(" = "counter_l"
 "~" = "counter"
 ")" = "counter_r"
 
 [[npcs]]
 npc = "bucklara"
-at = [3, 3]
+at = [5, 8]
 facing = "down"
