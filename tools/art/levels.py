@@ -28,8 +28,9 @@ keeps its ground. The edges run on the sides of the cells and turn at right angl
   a face      a cell whose neighbour above is higher. In order: stairs where the map has them;
               s_in_w if the cell to the west is as high as the level above (the face meets that
               level's side), s_w if the cell above to the west is lower (the face's west end),
-              s_in_e and s_e the same to the east; else s. Where the level above drops two or
-              more (not on stone), the face is two rows high: under it s_low, s_low_w, s_low_e,
+              s_in_e and s_e the same to the east; else s. A face one cell wide that meets a side
+              to the west and ends to the east is s_in_w_e, the other way round s_in_e_w.
+              Where the level above drops two or more (not on stone), the face is two rows high: under it s_low, s_low_w, s_low_e,
               s_low_in_w or s_low_in_e, as the face's own piece, and the shade under that. An end (s_w, s_e) shows the ground
               under its rounded corners: s_w_sand, s_w_water (and _e) where the cell it ends beside
               (west of s_w, east of s_e) is sand or water, else the plain piece, on grass.
@@ -38,9 +39,9 @@ keeps its ground. The edges run on the sides of the cells and turn at right angl
               in_sw if w and the cell above to the west is not lower, else w; in_se or e the same
               to the east; then in_nw, in_ne if only the cell above to that side is lower.
   shades      under a face that is not stairs, where the cell is free: scarp_shade on grass,
-              scarp_shade_sand on sand, scarp_surf on water; east of an e, in_se or ne piece,
-              scarp_shade_e on grass and scarp_shade_e_sand on sand. A cell with an object on it
-              (a house, a hedge, flowers) or in a wood (canopy) is not free: no shade there.
+              scarp_shade_sand on sand, scarp_surf on water. The shade east of a side is drawn by
+              the engine: scarp_shade_e in an old map changes nothing and check_map() skips it.
+              A cell with an object on it (a house, a hedge, flowers) or in a wood (canopy) is not free: no shade there.
 
 A map built on levels keeps its heights beside it, in data/maps/<id>.levels:
 
@@ -105,8 +106,10 @@ def place(heights, skin, ground=None, stairs=None, check=True, water=None):
                 if (x, y) in stairs:
                     out[(x, y)] = sk + stairs[(x, y)]
                     continue
-                p = 's_in_w' if h(x - 1, y) >= lv else 's_w' if h(x - 1, y - 1) < lv else \
-                    's_in_e' if h(x + 1, y) >= lv else 's_e' if h(x + 1, y - 1) < lv else 's'
+                w_in, e_in = h(x - 1, y) >= lv, h(x + 1, y) >= lv
+                w_end, e_end = h(x - 1, y - 1) < lv, h(x + 1, y - 1) < lv
+                p = 's_in_w_e' if w_in and e_end and not e_in else 's_in_e_w' if e_in and w_end and not w_in else \
+                    's_in_w' if w_in else 's_w' if w_end else 's_in_e' if e_in else 's_e' if e_end else 's'
                 if p in ('s_w', 's_e'):                               # an end shows the ground beside it,
                     nx = x - 1 if p == 's_w' else x + 1               # on the side it ends on
                     near = base(nx, y) if 0 <= nx < W else base(x, y + 1) if y + 1 < H else 'grass'
@@ -129,7 +132,7 @@ def place(heights, skin, ground=None, stairs=None, check=True, water=None):
                 or (x, y + 1) in out:
             continue
         p = out[(x, y)].split('_', 2)[2].replace('_sand', '').replace('_water', '')
-        q = 's_low' + p[1:]
+        q = 's_low' + {'s_in_w_e': 's_e', 's_in_e_w': 's_w'}.get(p, p)[1:]
         if q in ('s_low_w', 's_low_e'):
             nx = x - 1 if q == 's_low_w' else x + 1
             q += END_GROUND.get(base(nx, y + 1) if 0 <= nx < W else 'grass', '')
@@ -140,10 +143,6 @@ def place(heights, skin, ground=None, stairs=None, check=True, water=None):
             t = {'grass': 'scarp_shade', 'sand': 'scarp_shade_sand', 'water': 'scarp_surf'}.get(base(x, y + 1))
             if t:
                 out[(x, y + 1)] = t
-    for (x, y), t in list(out.items()):                               # the shade of a side, east of it
-        if t.count('_') >= 2 and t.split('_', 2)[2] in ('e', 'in_se', 'ne') and x + 1 < W \
-                and (x + 1, y) not in out and base(x + 1, y) in ('grass', 'sand'):
-            out[(x + 1, y)] = 'scarp_shade_e' + ('_sand' if base(x + 1, y) == 'sand' else '')
     return out
 
 
@@ -657,6 +656,12 @@ def tile_entries(root):
         return {t['id']: t for t in tomllib.load(fh)['tile']}
 
 
+def one_wide_as_before(t, w):
+    """Whether t is the piece a map drawn before s_in_w_e and s_in_e_w has where w is one of them."""
+    old = {'s_in_w_e': 's_in_w', 's_in_e_w': 's_w'}.get((w or '').split('_', 2)[-1])
+    return old is not None and t.replace('_sand', '').replace('_water', '') == w.rsplit('_', 4)[0] + '_' + old
+
+
 def check_map(map_path, levels_path, tiles=None):
     """The cells where a map's scarp pieces differ from what its heights give, as
     (x, y, in the map, from the heights), and the cells that break the rules (problems())."""
@@ -673,7 +678,8 @@ def check_map(map_path, levels_path, tiles=None):
               if t.startswith('scarp_') and '_stairs' in t}
     want = place(heights, skin, ground=ground, stairs=stairs, check=False)
     diff = [(x, y, t, want.get((x, y))) for y, r in enumerate(ids) for x, t in enumerate(r)
-            if want.get((x, y)) != (t if t.startswith('scarp_') else None)]
+            if want.get((x, y)) != (t if t.startswith('scarp_') and not t.startswith('scarp_shade_e') else None)
+            and not one_wide_as_before(t, want.get((x, y)))]
     return diff, problems(heights, skin, stairs, built=lambda x, y: 'stone' in ids[y][x], ground=ground,
                           water=water)
 
@@ -724,12 +730,12 @@ if __name__ == '__main__':
     assert ids[(4, 8)] == 'scarp_earth_s' and ids[(5, 8)] == 'scarp_earth_stairs'
     assert ids[(3, 8)] == 'scarp_earth_s_w' and ids[(8, 8)] == 'scarp_earth_s_e'
     assert ids[(4, 9)] == 'scarp_shade' and (5, 9) not in ids               # no shade under stairs
-    assert ids[(11, 4)] == 'scarp_shade_e' and ids[(9, 2)] == 'scarp_shade_e'
+    assert (11, 4) not in ids and (9, 2) not in ids                 # the engine draws the shade of a side
     assert all(t.startswith('scarp_earth_') or 'shade' in t for t in ids.values())
     rock = place(isle, skin=lambda x, y: 'rock', ground=[['water'] * 12 for _ in isle])
     assert rock[(4, 8)] == 'scarp_rock_s' and rock[(4, 9)] == 'scarp_surf' and (11, 4) not in rock
     sand = place(isle, skin=earth, ground=[['sand'] * 12 for _ in isle])
-    assert sand[(4, 9)] == 'scarp_shade_sand' and sand[(11, 4)] == 'scarp_shade_e_sand'
+    assert sand[(4, 9)] == 'scarp_shade_sand' and (11, 4) not in sand
     import tempfile                                                        # the same isle in a map on sand
     cells = [[sand.get((x, y), 'sand') for x in range(len(isle[0]))] for y in range(len(isle))]
     key = {t: chr(ord('A') + i) for i, t in enumerate(sorted({t for r in cells for t in r}))}

@@ -1,0 +1,222 @@
+# A wide hearth, seven mugs with a name carved on each along its mantel: the west cell.
+sprite hearth_mugs_l
+size 16 32
+frame base
+................
+...............m
+..............m2
+..............m2
+..............m2
+..............m2
+..............m4
+..............m4
+..............m2
+..............m2
+.mmmmm.mmmmm..mm
+.m554mmmooqmm.m4
+.m544m.moqqm.mm4
+.m242mmmuqumm.m2
+.m524m.mouqm..m4
+.m544m.moqqm..m4
+.mmmmmmmmmmmmmmm
+mSSSSSSSSSSSSSSS
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+.m22222222222222
+.m42333332333335
+.m4233333233333K
+.m2222222222222K
+.m4433233333233K
+.m4433233333233K
+.m2222222222222K
+.m4233333233333K
+.m4233333233333K
+.m2222222222222K
+.m4433233333233K
+.m4433233333233K
+
+# Its middle, the fire.
+sprite hearth_mugs_c
+size 16 32
+frame f0
+................
+mmmmmmmmmmmmmmmm
+2222222222222222
+4333323333323333
+4333323333323333
+2222222222222222
+4323333323333323
+4323333323333323
+2222222222222222
+4333323333323333
+mmm3mmmmm33mmmmm
+43mmmCCBmm2m554m
+33m3mCBBm3mm544m
+32mmmbBbmm3m242m
+23m2mCbBm22m524m
+33m3mCBBm33m544m
+mmm3mmmmm33mmmmm
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+2222222222222222
+5555555555555555
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKOKKKOKKKKKK
+KKOKOLOKOLOKKOKK
+KOLOLLLOLLLOOLOK
+KoOLLLLLLLLLLOoK
+KooOOOOOOOOOOooK
+KyyooooooooooyyK
+KyyyyyyyyyyyyyyK
+KKKKKKKKKKKKKKKK
+frame f1
+................
+mmmmmmmmmmmmmmmm
+2222222222222222
+4333323333323333
+4333323333323333
+2222222222222222
+4323333323333323
+4323333323333323
+2222222222222222
+4333323333323333
+mmm3mmmmm33mmmmm
+43mmmCCBmm2m554m
+33m3mCBBm3mm544m
+32mmmbBbmm3m242m
+23m2mCbBm22m524m
+33m3mCBBm33m544m
+mmm3mmmmm33mmmmm
+SSSSSSSSSSSSSSSS
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+2222222222222222
+5555555555555555
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKOKKKOKKKKKKK
+KOKKOLOKOLOKOKKK
+KLOOLLLOLLOOLOOK
+KOLLLLLLLLLLLOoK
+KooOOOOOOOOOOooK
+KyyooooooooooyyK
+KyyyyyyyyyyyyyyK
+KKKKKKKKKKKKKKKK
+
+# Its east cell.
+sprite hearth_mugs_r
+size 16 32
+frame base
+................
+m...............
+2m..............
+3m..............
+3m..............
+2m..............
+3m..............
+3m..............
+2m..............
+3m..............
+3mmmmm..mmmmm...
+mmooqmm.m443mm..
+3moqqm.mm433m.m.
+mmuqumm.m232mm..
+2mouqm..m423m...
+3moqqm..m433m...
+3mmmmmmmmmmmmmm.
+SSSSSSSSSSSSSSSm
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
+22222222222222m.
+52333332333332m.
+K2333332333332m.
+K2222222222222m.
+K3332333332333m.
+K3332333332333m.
+K2222222222222m.
+K2333332333332m.
+K2333332333332m.
+K2222222222222m.
+K3332333332333m.
+K3332333332333m.
+
+# The bar's west end, the guest book open on it.
+sprite counter_register
+size 16 24
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmmm
+mSmWWWWmmWWWWmSS
+mSmW22WmmWWWWmnn
+mSmWWWWmmWWWWmnn
+mSmW2WWmmWWWWmnn
+mSmWWWWmmWWWWmnn
+mSmrrrrrrrrrrmnn
+mSmmmmmmmmmmmmnn
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+mUnnnnuUUnnnnuUU
+mUnUUUuUUnUUUuUU
+mUnUUUuUUnUUUuUU
+mUnUUUuUUnUUUuUU
+mUnUUUuUUnUUUuUU
+mUnUUUuUUnUUUuUU
+mUuuuuuUUuuuuuUU
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+muuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+
+# A bedside table against the back wall, its candle out.
+sprite nightstand_wall
+size 16 24
+frame base
+................
+.......m........
+......mWm.......
+......mxm.......
+..mmmmYYymmmm...
+.mnnnnnnnnnnnm..
+.mnnnnnnnnnnnm..
+.mSSSSSSSSSnnm..
+.mUUUUUUUUUuum..
+.mUUUUUUUUUuum..
+.mUUUUYYUUUuum..
+.mUUUUUUUUUuum..
+.mUuuuuuuuUuum..
+.mUUUUUUUUUuum..
+.mUUUUUUUUUuum..
+..mmmmmmmmmmm...
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A middle cell of the very long table, a candelabrum on it.
+sprite table_great_c
+size 16 16
+frame base
+mSnnmnnmmnnmnnnm
+mSnmWmmWWmmWmnnm
+mSnmWmmWWmmWmnnm
+mSnmxmmxxmmxmnnm
+mSnmYYmYYmYYmnnm
+mSnnmLYYYYymnnnm
+mSnnnmmYymmnnnnm
+mSnnnnmYymnnnnnm
+mSnnnnmYymnnnnnm
+mSnnnmLYYymnnnnm
+mSnnmYYYYyymnnnm
+mSnnnmmmmmmnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnUnUnnnnUnnnm
+mSnnUnnnnnnUnnnm

@@ -20,7 +20,7 @@ the back wall and rise a cell over its face.
   sideboard_tall             a dresser for the plates, 16x32: a rack of two shelves over a
                              cupboard with two doors.
   dresser_tall, dresser_low  a chest of three drawers against the back wall, 16x32, a candle
-                             on its top or folded linen.
+                             on its top, or nothing.
 
 Every piece covers whole cells and stands on its cell's bottom row but one, as the rest of the
 furniture. Keys as in tools/art/rooms.py. Standard library only."""
@@ -233,7 +233,7 @@ def on_wall(g):
 
 def dresser_tall(candle=True):
     """A chest of three drawers against the back wall, 16x32, a candle in a dish on its top, or
-    folded linen."""
+    nothing."""
     g = grid(16, 32)
     box(g, 1, 13, 4, 5, 14)
     for i in range(3):
@@ -244,8 +244,6 @@ def dresser_tall(candle=True):
         put(g, 6, y + 2, 'Y'); put(g, 7, y + 2, 'Y')
     if candle:
         rows_at(g, 8, 2, ['.L.', '.W.', 'WWW', 'x3x'])
-    else:
-        rows_at(g, 3, 3, ['WWWWW', 'x555x', 'WWWWW', 'xxxxx'])
     return on_wall(g)
 
 

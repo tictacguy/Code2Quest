@@ -932,26 +932,29 @@ mmmmmmmmm55m....
 333333333333332m
 333333333333332m
 
-# split logs stacked end on
+# logs seen end on, stacked in rows between two stakes
 sprite woodpile
-size 16 16
+size 20 19
 frame base
-................
-......mmmm......
-.....mUUUUm.....
-.....mZZZXm.....
-....mUZzzXUm....
-....mmZXXXmm....
-...mUUUUUUUUm...
-..mUZZXUUZZXUm..
-..mUZzXUUZzXUm..
-.mmUXXXUUXXXUmm.
-mUUUUUUUUUUUUUUm
-mZZZXmZZZXmZZZXm
-UZzzXUZzzXUZzzXU
-mZXXXmZXXXmZXXXm
-mUUUUmUUUUmUUUUm
-.mmmm.mmmm.mmmm.
+.m................m.
+mSm..............mnm
+mnmmmmmmmmmmmmmmmmUm
+mnUnnnUuUnnUuUnnnUUm
+mnUUUUUuUUUUuUUUUUUm
+mnuuuuuuuuuuuuuuuuUm
+mnuEEEuuuEEuuuEEEuUm
+mnEXXXEuEXXEuEXXXEUm
+mnEXEEZuEXEZuEXEEZUm
+mnEXXXZuEXXZuEXXXZUm
+mnuZZZuuuZZuuuZZZuUm
+mnuuuuuuuuuuuuuuuuUm
+mnuEEEuuuEEEuuuEEuUm
+mnEXXXEuEXXXEuEXXEUm
+mnEXEEZuEXEEZuEXEZUm
+mnEXXXZuEXXXZuEXXZUm
+mnuZZZuuuZZZuuuZZuUm
+mnuuuuuuuuuuuuuuuuUm
+.mmmmmmmmmmmmmmmmmm.
 
 # Nell's jetty, east-west: boards across, a beam face, piles and shadow on the water below.
 sprite dock_h
@@ -3069,11 +3072,11 @@ size 16 32
 frame base
 ................
 ................
-...mmmmm........
-.mmWWWWWmmmmmm..
-mnnx555xnnnnnnm.
-mnnWWWWWnnnnnnmx
-mnnxxxxxnnnnnnmx
+................
+.mmmmmmmmmmmmm..
+mnnnnnnnnnnnnnm.
+mnnnnnnnnnnnnnmx
+mnnnnnnnnnnnnnmx
 mnnnnnnnnnnnnnmx
 mSSSSSSSSSSSnnmx
 mUnnnnnnnnnUuumx
@@ -3261,125 +3264,100 @@ uuUuuuuuuuUuuuuu
 aaUuaaaaaaUuaaaa
 .DUuDa.a.DUuDa.a
 
-sprite stair_down_round_w
-size 16 16
+# a woodpile under a board roof, its left half
+sprite woodpile_l
+size 16 30
 frame base
-mUmmmmmmmmmmmmmm
-mU44444444444444
-mU33313333333313
-mU22222222222222
-mUKKKKKKKKKKKKKK
-mUSSSSSSSKKKKKKK
-mUnnnnnnUnnnnnnn
-mUnnnnnnUUUUUUUu
-mUnnnnnnUUUUUUUu
-mUnnnnnnUUUUUUUu
-mUnnnnnnUUUUUUUu
-mUnnnnnnUUUUUUUu
-mUnnnnnnUUUUUUUu
-mUSSSSSSSSSSSSSS
-mUUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+mSSSnuSSSnuSSSnu
+mnnnnunnnnunnnnu
+mnnnnunnnnunnnnu
+mnnnnunnnnunnnnu
+mUUUUuUUUUuUUUUu
+mUUUUuUUUUuUUUUu
+mSSSSSSSSSSSSSSS
+muuuuuuuuuuuuuuu
+mnKKKKKKKKKKKKKK
+mnKKKKKKKKKKKKKK
+mnuEEEuuuEEEuuuE
+mnEXXXEuEXXXEuEX
+mnEXEEZuEXEEZuEX
+mnEXXXZuEXXXZuEX
+mnuZZZuuuZZZuuuZ
+mnuuuuuuuuuuuuuu
+mnuEEEuuuEEuuuEE
+mnEXXXEuEXXEuEXX
+mnEXEEZuEXEZuEXE
+mnEXXXZuEXXZuEXX
+mnuZZZuuuZZuuuZZ
+mnuuuuuuuuuuuuuu
+mnuEEEuuuEEEuuuE
+mnEXXXEuEXXXEuEX
+mnEXEEZuEXEEZuEX
+mnEXXXZuEXXXZuEX
+mnuZZZuuuZZZuuuZ
+mnuuuuuuuuuuuuuu
 .mmmmmmmmmmmmmmm
 
-sprite stair_down_round_e
-size 16 16
+# a woodpile under a board roof, its right half
+sprite woodpile_r
+size 16 30
 frame base
 mmmmmmmmmmmmmmm.
-444444444444444m
-333333313333333m
-222222222222222m
-nUKKKKKKKKKKKKKm
-nUKKKKKKKKKKKKKm
-nUKKKKKKKKKKKKKm
-nUSSSSSSSSSSSSSm
-nUUUUUUUUUUUUUUm
-nUuuuuuuuuuuuuKm
-nUuuuuuKKKKKuKKm
-nUuuuuuKKKKKuKKm
-nUuuuuuKKKKKuKKm
-nUSSSSSSSSSSSSSm
-nUUUUUUUUUUUUUUm
+SSSnuSSSnuSSSnum
+nnnnunnnnunnnnum
+nnnnunnnnunnnnum
+nnnnunnnnunnnnum
+UUUUuUUUUuUUUUum
+UUUUuUUUUuUUUUum
+SSSSSSSSSSSSSSSm
+uuuuuuuuuuuuuuum
+KKKKKKKKKKKKKKUm
+KKKKKKKKKKKKKKUm
+EuuuEEEuuuEEEuUm
+XEuEXXXEuEXXXEUm
+EZuEXEEZuEXEEZUm
+XZuEXXXZuEXXXZUm
+ZuuuZZZuuuZZZuUm
+uuuuuuuuuuuuuuUm
+EuuuEEEuuuEEEuUm
+XEuEXXXEuEXXXEUm
+EZuEXEEZuEXEEZUm
+XZuEXXXZuEXXXZUm
+ZuuuZZZuuuZZZuUm
+uuuuuuuuuuuuuuUm
+EEuuuEEuuuEEEuUm
+XXEuEXXEuEXXXEUm
+EEZuEXEZuEXEEZUm
+XXZuEXXZuEXXXZUm
+ZZuuuZZuuuZZZuUm
+uuuuuuuuuuuuuuUm
 mmmmmmmmmmmmmmm.
 
-sprite stair_rug
-size 16 16
+# a chopping stump with an axe left in it
+sprite stump_axe
+size 16 20
 frame base
-yrrrrrrrrrrrrrry
-LRYYYYYYYYYYYYRL
-yRYRRRRYYRRRRYRy
-LRYRRRYooYRRRYRL
-yRYRRRYooYRRRYRy
-LRYRRRRYYRRRRYRL
-yRYYYYYYYYYYYYRy
-LrrrrrrrrrrrrrrL
 ................
-................
-................
-................
-................
-................
-................
-................
-
-sprite stair_rug_l
-size 16 16
-frame base
-yrrrrrrrrrrrrrrr
-LRYYYYYYYYYYYYYY
-yRYRRRRYYRRRRRRR
-LRYRRRYooYRRRRRR
-yRYRRRYooYRRRRRR
-LRYRRRRYYRRRRRRR
-yRYYYYYYYYYYYYYY
-Lrrrrrrrrrrrrrrr
-................
-................
-................
-................
-................
-................
-................
-................
-
-sprite stair_rug_c
-size 16 16
-frame base
-rrrrrrrrrrrrrrrr
-YYYYYYYYYYYYYYYY
-RRRRRRRYYRRRRRRR
-RRRRRRYooYRRRRRR
-RRRRRRYooYRRRRRR
-RRRRRRRYYRRRRRRR
-YYYYYYYYYYYYYYYY
-rrrrrrrrrrrrrrrr
-................
-................
-................
-................
-................
-................
-................
-................
-
-sprite stair_rug_r
-size 16 16
-frame base
-rrrrrrrrrrrrrrry
-YYYYYYYYYYYYYYRL
-RRRRRRRYYRRRRYRy
-RRRRRRYooYRRRYRL
-RRRRRRYooYRRRYRy
-RRRRRRRYYRRRRYRL
-YYYYYYYYYYYYYYRy
-rrrrrrrrrrrrrrrL
-................
-................
-................
-................
-................
-................
-................
-................
+..............mm
+.............mnU
+............mnUm
+...........mnUm.
+.....mmm..mnUm..
+....m455mmnUm...
+...m4553mnUm....
+...m4532nUm.....
+....m432mmKK....
+...KUm3mnnnUK...
+..KUSSnnnnnnUK..
+..KUSnUUUUnnuK..
+..KUnnnnnnnnuK..
+..KuUUUUUUUuuKH.
+..KnUUuUUUuUuhK.
+..KnUuUUUuUuuK..
+.KnnUuUUUuUuuuK.
+KnUuKKnUUuKKuuuK
+.KKK..KKKK..KKK.
 
 sprite stair_down_round_w_n
 size 16 32
@@ -3493,6 +3471,26 @@ SSSSSSSSSSSSSSSm
 UUUUUUUUUUUUUUUm
 mmmmmmmmmmmmmmm.
 
+sprite stair_rug
+size 16 16
+frame base
+yrrrrrrrrrrrrrry
+LRYYYYYYYYYYYYRL
+yRYRRRRYYRRRRYRy
+LRYRRRYooYRRRYRL
+yRYRRRYooYRRRYRy
+LRYRRRRYYRRRRYRL
+yRYYYYYYYYYYYYRy
+LrrrrrrrrrrrrrrL
+................
+................
+................
+................
+................
+................
+................
+................
+
 sprite stair_rug_side
 size 16 16
 frame base
@@ -3512,3 +3510,63 @@ frame base
 ........rYYYYYYr
 ........rRRRRRRr
 ........LyLyLyLy
+
+sprite stair_rug_l
+size 16 16
+frame base
+yrrrrrrrrrrrrrrr
+LRYYYYYYYYYYYYYY
+yRYRRRRYYRRRRRRR
+LRYRRRYooYRRRRRR
+yRYRRRYooYRRRRRR
+LRYRRRRYYRRRRRRR
+yRYYYYYYYYYYYYYY
+Lrrrrrrrrrrrrrrr
+................
+................
+................
+................
+................
+................
+................
+................
+
+sprite stair_rug_c
+size 16 16
+frame base
+rrrrrrrrrrrrrrrr
+YYYYYYYYYYYYYYYY
+RRRRRRRYYRRRRRRR
+RRRRRRYooYRRRRRR
+RRRRRRYooYRRRRRR
+RRRRRRRYYRRRRRRR
+YYYYYYYYYYYYYYYY
+rrrrrrrrrrrrrrrr
+................
+................
+................
+................
+................
+................
+................
+................
+
+sprite stair_rug_r
+size 16 16
+frame base
+rrrrrrrrrrrrrrry
+YYYYYYYYYYYYYYRL
+RRRRRRRYYRRRRYRy
+RRRRRRYooYRRRYRL
+RRRRRRYooYRRRYRy
+RRRRRRRYYRRRRYRL
+YYYYYYYYYYYYYYRy
+rrrrrrrrrrrrrrrL
+................
+................
+................
+................
+................
+................
+................
+................

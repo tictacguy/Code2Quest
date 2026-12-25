@@ -1,0 +1,192 @@
+# A hall table, its left half: a vase with no flowers.
+sprite console_l
+size 16 32
+frame base
+......mmmm......
+.....m5WW4m.....
+......m54m......
+.....mWW54m.....
+.....mW554m.....
+.....mBcBBm.....
+.mmmmm5544mmmmmm
+mnnnnnm43mnnnnnn
+mnnnnnmmmmnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mSSSSSSSSSSSSSSS
+.mUUUUUUUUuUUUUU
+.mUUUUUUUUuUUUUY
+.muuuuuuuuuuuuuu
+.mnuuuuuuuuuuuuu
+.mnuuuuuuuuuuuuu
+.mnuuuuuuuuuuuuu
+.mnuuuuuuuuuuuuu
+.mnuuuuuuuuuuuuu
+.mnunnnnnnnnnnnn
+.mnuUUUUUUUUUUUU
+.mnuuuuuuuuuuuuu
+..mmmmmmmmmmmmmm
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A hall table, its right half: a bare top.
+sprite console_r
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+mmmmmmmmmmmmmm..
+nnnnnnnnnnnnUUm.
+nnnnnnnnnnnnUUm.
+nnnnnnnnnnnnUUmx
+nnnnnnnnnnnnUUmx
+SSSSSSSSSSSSUUmx
+UUUUuUUUUUUUum.x
+UUUUuUUUUUUUum.2
+uuuuuuuuuuuuum.2
+uuuuuuuuuuuUum.2
+uuuuuuuuuuuUum..
+uuuuuuuuuuuUum..
+uuuuuuuuuuuUum..
+uuuuuuuuuuuUum..
+nnnnnnnnnnnUum..
+UUUUUUUUUUUUum..
+uuuuuuuuuuuUum..
+mmmmmmmmmmmmm...
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A standing mirror with a thread of gold in its frame.
+sprite mirror_tall
+size 16 32
+frame base
+..mmmmmmmmmmm...
+.mnnnnnnnnnnnm..
+.mnLYYYYYYYYum..
+.mnYCCCC5WWyum..
+.mnYCCC5WW5yum..
+.mnYCC5WW5Cyum..
+.mnYC5WW5CCyum..
+.mnY5WW5CC5yum..
+.mnYWW5CC5Cyum..
+.mnYW5CC5CCyum..
+.mnY5CC5CCCyum..
+.mnYCC5CCCCyum..
+.mnYC5CCCCCyum..
+.mnY5CCCCCCyum..
+.mnYCCCCCCCyum..
+.mnYCCCCCCCyum..
+.mnYCCCCCCCyum..
+.mnYCCCCCCcyum..
+.mnYCCCCCccyum..
+.mnyyyyyyyyyum..
+.muuuuuuuuuuum..
+.mUUmmmmmmmmuum.
+mUum.......muum.
+.mm.........mm..
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A shelf of toys, all in order.
+sprite toy_shelf
+size 16 40
+frame base
+.mmmmmmmmmmmmm..
+mnnnnnnnnnnnnum.
+mnnnnnnnnnnnnumx
+mnnnnnnnnnnnnumx
+mSSSSSSSSSSSSumx
+mUuuuuuuuuuuUumx
+mUuuuuWuuuuuUumx
+mUuuu5WuuuuuUumx
+mUuu55WWuuuuUumx
+mUuuuunuuuuuUumx
+mUuRRRRRRRuuUumx
+mUuurRRRruuuUumx
+mUuuuuuuuuuuUumx
+mnnnnnnnnnnnnumx
+mUUUUUUUUUUUUumx
+mUuuuoWWouuuUumx
+mUuuoOWWoouuUumx
+mUuuoOWWoRuuUumx
+mUuuooWWoRuuUumx
+mUuuooW4RRuuUumx
+mUuuuRW4RuuuUumx
+mnnnnnnnnnnnnum2
+mUUUUUUUUUUUUum2
+mUuuuuuuuuuuUum2
+mUuuuuuuuuuuUum.
+mULLLyuuCCCBUum.
+mULYYyuuCccBUum.
+mULYYyuuCccBUum.
+mUyyyyuuBBBBUum.
+mnnnnnnnnnnnnum.
+mUUUUUUUUUUUUum.
+.mmmmmmmmmmmmm..
+................
+................
+................
+................
+................
+................
+................
+................
+
+# The standing mirror under dust, wiped at the height of a face.
+sprite mirror_dusty
+size 16 32
+frame base
+..mmmmmmmmmmm...
+.mnnnnnnnnnnnm..
+.mnLYYYYYYYYum..
+.mnY3444434yum..
+.mnY4443444yum..
+.mnY435WW43yum..
+.mnY45WW5C4yum..
+.mnY5WW5CC5yum..
+.mnYWW5CC5Cyum..
+.mnYW5CC5CCyum..
+.mnY4CC5CC3yum..
+.mnY445CC44yum..
+.mnY4434444yum..
+.mnY3444434yum..
+.mnY4443444yum..
+.mnY4344443yum..
+.mnY4444344yum..
+.mnY4434444yum..
+.mnY3444434yum..
+.mnyyyyyyyyyum..
+.muuuuuuuuuuum..
+.mUUmmmmmmmmuum.
+mUum.......muum.
+.mm.........mm..
+................
+................
+................
+................
+................
+................
+................
+................

@@ -8,17 +8,23 @@
 # The houses out on the water stand on piles: each stair comes down onto a landing of the
 # boardwalk, as wide as the stair, and the walk reaches it from the side or from the south.
 #
-# On land, the way in from the Vale is the south street, at the west edge. It runs east past a
-# house with a porch, the forge and the boathouse to the shore; on the way the main path turns
-# north between two houses, over the canal's bridge and into the square. The inn, the Heron's
+# On land, the way in from the Vale is the south street, at the west edge. It winds east past a
+# house with a porch, the forge and the boathouse to the shore; on the way one path, as wide as
+# the canal's bridge and wider below it, turns north between two houses, over the bridge and
+# into the square, with a branch to each house's door. The inn, the Heron's
 # Rest, faces the square from the north, Wenna's shop stands by its south-west corner, and the
 # lake king's statue stands in the middle. From the square the fish pier goes out east past the
 # post with the lake's marks, a path goes north-east to the keep's pier, and a way runs west over
 # a bridge to the two houses beyond the canal. A path north from the slate cottage leads to the
 # house by the race and the walks out to the three houses on the north bay, and the south walk
-# leads out to the low house on piles. Every house faces south, its door on a path or a landing.
-# South of the street lie a small fenced field and the sheep pen, and trees close the town on
-# the land side.
+# leads out to the low house on piles. Every house faces south, its door on a path or a landing,
+# and what stands round it follows the sign on its door: fish drying, a baby's washing, geraniums,
+# a garden nobody tends, a child's flowers.
+# Two wheat fields, fenced only in part, lie west of the house with the porch and south of the
+# street; next to the second is the sheep pen, closed, with its gate on the street. Trees in
+# clumps, with clearings between them, close the town on the land side.
+# The crate and the barrel at (6, 42) and (6, 43) are part of the line of ysmay_meets: something
+# that cannot be walked over has to stand there, or the party can walk round the princess.
 # The keep's gate leads into the keep (data/maps/reedholm_keep.toml); the shrine's door stands in
 # for its room until the room comes. The canals are still drawn as pools: edit the grid by hand.
 #
@@ -45,49 +51,49 @@ Y..δδUΛΠΔzMδδζXXX...----~~1mmm2~~~~~~3i~~~~~~;s........sss~~~~~~
 .Y.θδδUΣΓMδδζ.XpX...-..-sss~~~~~~~~~~d~~~~~~~s............;~~~~~
 ....θδδπ9δδζ...------...sssss~~~~~~~~d~~~~~~~s.XXXWDWDWXXXs~~~~~
 .XXXXXδπ9δδ..............ssssssss~~¤§d~~~~~~~;.X7XXXXXXX8X.;~~~~
-.XXlXXδΞΩδδ................ssssssssssss~~~~~~s.NXXXXXXXXXN.s~~~~
-...---δUw?δ.........n..........sssss..ss~~~~~s.XXXXXXXXXXX.s~~~~
-......δδubδμXXXXX....Y.................s~~~3m;.X8XWXKXWX7X.Ys~~~
-......λδΞΩδδXXCXX......................s~3m2~~s....:::......s~~~
-......-δUw?δ..-..........XXXXXXXXX..---mm2~~~~~:::L:::::L:ss~~~~
+.XXlXXδΞΩδδ.......╔╗..,....ssssssssssss~~~~~~s.NXXXXXXXXXN.s~~~~
+.╣.---δUw?δ.........n..........sssss..ss~~~~~s.XXXXXXXXXXX.s~~~~
+,.....δδubδμXXXXX....Y.................s~~~3m;.X8XWXKXWX7X.Ys~~~
+......λδΞΩδδXXCXX...(,Y................s~3m2~~s....:::......s~~~
+......-δUw?δ.φ-ff..,,,...XXXXXXXXX..---mm2~~~~~:::L:::::L:ss~~~~
 ......-δδubδ..-..........XXXXXXXXX:--ss~~~~~~~Z:::::::::::ss~~~~
 .XXXXX-θδπ9δ..--.......L.XXXXXXXXX::-L)~¤§~~~~~~ssssssssssss~~~~
 .XXcXX--δπ9δ...---------.XXXXTXXXX:::s|~~~~~~~~~sssssssssss~~~~~
-...-----δπ9δ...---------::::::::::::::~~~~~~~~~~~ssss~~+~~~~~~~~
+.aQ-----δπ9δ...---------::::::::::::::~~~~~~~~~~~ssss~~+~~~~~~~~
 ....----δπ9δ.---........:::::::::::::::S~~~~~~~~~~~~~~~0~~~~~~~~
 ....----δ*$δ---.........:::::::::::::::mmmmE~~~~~~~~~~~^~~~~~~~~
-Y...----δ6/δ-..........L:::::::!:::sssss~~~~~~~~~~~~~~~~~~~~~~~~
-.Y......δπ9δ............:::::::::::ay#_s~~~~¤§~~~~~~~~~~~~~~~~~~
+Y...-..-δ6/δ-..........L:::::::!:::sssss~~~~~~~~~~~~~~~~~~~~~~~~
+.Y...,..δπ9δ............:::::::::::ay#_s~~~~¤§~~~~~~~~~~~~~~~~~~
 ..n.....δπ9δ....XXXXXXX.:::::::::::sss>'s~~~~~~~~~~~~~~~~~~~~~~~
-...Y....δπ9δμ...XXXXXXX..:::::::::::sQsss~~~~~~~~~~~~~~~~~~~~~~~
-........δπ9δδμ..XXXPXXX.L:::::::::::...ss)|~~~~~~~~~~~~~~~~~~~~~
+...Y..,(δπ9δμ...XXXXXXX..:::::::::::sQsss~~~~~~~~~~~~~~~~~~~~~~~
+....n...δπ9δδμ.kXXXPXXX.L:::::::::::...ss)|~~~~~~~~~~~~~~~~~~~~~
 Y.......δπx?δδμ....-------:::::::::L...s~|)~~~~~~~~~~~~~~~~~~~~~
-.n......δΞ┴┬?δδδδδδδδδδδδδδδδδμ.......::~~~~~~~~~~~~~~~~~~~~~~~~
-..Y.....δUΛ┴`βββββ├┤ββββ¥£βh?δδδδδδδ┘s:~~~~~~~~~~~~~~~~~~~~~~~~~
-...Y....δδU┐ξξξξξ┌Πσσσσσ¢¬σq`βββββ÷°βA~~~¤§~~~~~~~~~~~~~~~~~~~~~
+.n...Y,,δΞ┴┬?δδδδδδδδδδδδδδδδδμ.......::~~~~~~~~~~~~~~~~~~~~~~~~
+..Y..,,,δUΛ┴`βββββ├┤ββββ¥£βh?δδδδδδδ┘s:~~~~~~~~~~~~~~~~~~~~~~~~~
+...Y..(,δδU┐ξξξξξ┌Πσσσσσ¢¬σq`βββββ÷°βA~~~¤§~~~~~~~~~~~~~~~~~~~~~
 ........θδδδδδδδδU┐ξξξξξ»«ξξξξξξξξΦ±ξA~~~~~~~~~~~~~~~~~~%%%~~~~~
-n..............θδδδδδδδδδδδδδδδδδδδδ└ss~~~%%%~~~~~~~~~~~%R%~~~~~
-.Y......................--..........ssss)|%I%~~~~~~~~~~~&&&~~~~~
-..Y.........XXXXX.......--...XXXXX...sss|)~g~~~~~~~~~~~~~~~~~~~~
-...n....Y...XXlXX.......--...XXtXX.....ssmm5E~~~~~~~~~~~~~~~~~~~
-Y.............----......--...---.........sssss~)|)~~~~~~~~~~~~~~
-..[[[[[...Y.....--------------...............ssssss~)|~~~~~~~~~~
-Y.].vv].--..,...--....--..........Y.n....n....Y...ssss~~~~~~~~~~
-..].vv..--.,.@..--....--........n....Y....Y......XXXXXXX~~¤§~~~~
-..].vv].--..Y.Y.---n.--.n...n..Y.Y.XXXXXXX.n.....XXXXXXX~~~~~~~~
-..[[[[[.--.Y.....--..--...Y..Y....YXXXXXXX..Y....XXXXXXXs~~~~~~~
-........--XXX..n.--..--.Y...Y.Y....XXXFXXX...Y...XXXOXXXsmE~~~~~
-n.......-.XpX.(..-----....Y....n...::::::Y....n..::::::y.s~~~~~~
-......k.-.f-f....-----.............::::::......Y.::::::.asssssss
-......r.-..-..--------......--------:::::::.Y-----::::....n....Y
-------------------------------------------------------.....Y....
---------...-----------------........---------...............n...
-..---.......-....::::...,.-.............................n....Y..
-.........[[[-[[[.::::{{{{{-{{{{{.,............n.....n.Y..Y....Y.
-.n.......]vvvvv].::::}.e.....j.}..Y..n...n...Y..n.Y..Y....Y....n
-Y....n...]vvvvv].:::--......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
-..(...Y..]vvvvv].....}...e.....}......Y.n..Y.Y....Y....n....Y...
-.@..Y....[[[[[[[...(.{{{{{{{{{{{....n....Y....Y....n....Y....Y..
+n...Y..........θδδδδδδδδδδδδδδδδδδδδ└ss~~~%%%~~~~~~~~~~~%R%~~~~~
+.Y...(ψ...........(.....--........,,ssss)|%I%~~~~~~~~~~~&&&~~~~~
+..Yn......γγXXXXXγ......--...XXXXX.,.sss|)~g~~~~~~~~~~~~~~~~~~~~
+...n..ψ.Y.(γXXlXXγγψ....--..╣XXtXX.....ssmm5E~~~~~~~~~~~~~~~~~~~
+Y..........γγγ----γγ....--.,.---.f╠......sssss~)|)~~~~~~~~~~~~~~
+..[[[.....Y.γγ...-----..------...............ssssss~)|~~~~~~~~~~
+Y.]vv..---..,..(...-------,.......Y.n....n....Y...ssss~~~~~~~~~~
+..]vvvv--..,.@..,....----.......n....Y....Y......XXXXXXX~~¤§~~~~
+...vvvv--...Y.Y.n....---..(n...Y.Y.XXXXXXX.n.....XXXXXXX~~~~~~~~
+..vvvv..--.Y......(,.---.....Y....YXXXXXXX..Y....XXXXXXXs~~~~~~~
+..[[v...--XXX..n....---.....Y.Y....XXXFXXX...Y...XXXOXXXsmE~~~~~
+n..[[ω..--XpXr(...,.---...Y....n...::::::.....n..::::::y.s~~~~~~
+......k,----ff.....----..Y.........::::::......Y.::::::.asssssss
+......r.----.....-------......------:::::::.Y-----::::....n....Y
+-------------------------------------------..---------.....Y....
+--------...--------------------...----------------..........n...
+..---.......-.....-......---............--------........n....Y..
+.........[[[-.....-.,{{{{{-{{{{{......................Y..Y....Y.
+.n.......]vvvv....--.}.e.....j.}........,,..(....n.(,..Y...n.ψ..
+Y....n...]vvvvv....---.....e...}.Y..n.ψ..,,..........Y..(.Y.Y...
+..(...Y..vvvvvv....,.{{.e....{{{..Y..Y.(..,.ψY..Y.Y.ψψ........n.
+.@..Y.....vvv[[.Y.(...{{{{{{{{...Y....n...Y...n..Y...,...Y..Y..Y
 '''
 
 [legend]
@@ -158,6 +164,14 @@ Y....n...]vvvvv].:::--......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 "Q" = "fish_basket"
 "@" = "apple_tree"
 "(" = "bush"
+"╠" = "woodpile"
+"╣" = "bench"
+"γ" = "grass_tall"
+"ψ" = "fern"
+"╔" = "washing_l"
+"╗" = "washing_r"
+"φ" = "flowerpot"
+"ω" = "sacks"
 # Dressing laid over the generated grid: tall reeds in the town's pools, and the fish stall
 # and counter.
 ")" = "reeds_dense_a"

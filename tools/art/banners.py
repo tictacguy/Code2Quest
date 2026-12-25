@@ -375,12 +375,8 @@ def hollow_wood():
 
 
 def saltmere():
-    """A cube of salt above a wave, a gull over it."""
+    """A cube of salt standing in the waves, a gull over it."""
     c = Canvas(32, 32)
-    for x in range(32):                                       # the wave
-        top = 25 - 4 * math.exp(-((x - 8) / 5) ** 2) + math.sin(x / 2.5) * .8
-        for y in range(int(top), 31):
-            c.put(x, y, 'W' if y < top + 1 else 'C' if y < top + 2 else 'c' if y < top + 4 else 'B')
     c.poly([(16, 6), (24, 10), (16, 14), (8, 10)], '', flat='W')     # the crystal: top
     c.poly([(8, 10), (16, 14), (16, 23), (8, 19)], '', flat='C')     # lit side
     c.poly([(16, 14), (24, 10), (24, 19), (16, 23)], '', flat='c')   # shaded side
@@ -389,6 +385,15 @@ def saltmere():
     c.line(16, 14, 16, 23, 'B')
     for x, y in ((10, 13), (11, 16), (19, 15)):
         c.put(x, y, 'W')                                     # glints
+    for x in range(32):                                       # the sea at its foot, round at both ends
+        u = (x + .5 - 16) / 16
+        low = 25 + 6 * math.sqrt(max(0, 1 - u * u))
+        top = 24.4 - 1.6 * math.cos((x - 6) * math.tau / 10.5) - 1.8 * (1 - abs(u))
+        for y in range(round(top), round(low)):
+            d = y - round(top)
+            c.put(x, y, 'W' if d < 1 else 'C' if d < 2 else 'c' if d < 4 else 'B')
+    for x, y, n in ((9, 28, 4), (18, 29, 5)):                 # two ripples in the deep water
+        c.line(x, y, x + n, y, 'c')
     c.rows(19, 0, [".m.......m.", "mWm.....mWm", ".mWWm.mWWm.", "...mWWWm...", "....m3m...."])
     c.outline('m')
     return c.g

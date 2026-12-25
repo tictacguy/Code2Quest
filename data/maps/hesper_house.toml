@@ -1,6 +1,5 @@
-# The house of Twinda and Twondo: a hearth between a tall sideboard and a tall dresser, a table on
-# a rug with a chair at each side, one bed against the west wall with a chest of drawers across
-# from it, the cradle full of wood by the east wall, and a plant in the west corner by the door.
+# The house of Twinda and Twondo, two rooms: a tiled kitchen with the hearth and the door, and past
+# the partition the double bed on a rug, the star curtains and the cradle full of wood.
 
 id = "hesper_house"
 name = "Twinda and Twondo's House"
@@ -11,41 +10,54 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [61, 31] }
 
 grid = '''
-#########
-##o#&#o##
-#H.B.M.d#
-#b.1A3..#
-#..jVk.Q#
-#P.789..#
-####_####
+################
+##&o#########OO#
+#w;;hpK#d.ce..Q#
+#;;;;gN#..DE...#
+#;;;;gf#.1223..#
+#;;;;;;;.7889..#
+#m;;;;;;.......#
+#a;;;;;#.......#
+###_############
 '''
 
 [legend]
-"Q" = "cradle_wood"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
 "1" = "carpet_nw"
+"2" = "carpet_n"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
+";" = "floor_tile"
+"D" = "bed_double_sw"
+"E" = "bed_double_se"
+"K" = "sacks"
+"N" = "table_long_n"
+"O" = "window_stars"
+"Q" = "cradle_wood"
 "_" = "rug"
-"b" = "bed"
-"H" = "bed_head"
-"o" = "window"
-"V" = "table_long_s_rug"
-"M" = "dresser_tall"
-"A" = "table_long_n_rug"
-"j" = "chair_side_r_rug"
-"k" = "chair_side_l_rug"
+"a" = "barrel"
+"c" = "bed_double_nw"
 "d" = "dresser_low"
-"B" = "sideboard_tall"
-"P" = "plant"
+"e" = "bed_double_ne"
+"f" = "table_long_s"
+"g" = "chair_side_r"
+"h" = "shelf_crockery_floor"
+"m" = "basket"
+"o" = "window"
+"p" = "shelf_pantry_floor"
+"w" = "woodpile"
 
 [[signs]]
-at = [2, 1]
+at = [13, 1]
 text = ["Curtains sewn by hand, with little stars on them."]
+
+[[signs]]
+at = [14, 2]
+scene = "twinda_cradle"
 
 [[npcs]]
 npc = "twinda"
@@ -53,8 +65,4 @@ at = [2, 3]
 
 [[npcs]]
 npc = "twondo"
-at = [6, 3]
-
-[[signs]]
-at = [7, 4]
-scene = "twinda_cradle"
+at = [13, 3]
