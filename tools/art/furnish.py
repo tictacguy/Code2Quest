@@ -9,6 +9,11 @@ the back wall and rise a cell over its face.
                              rise over the wall's face; the foot is the west column.
   stair_down_{w,m,e}_{n,s}   the same opening going down: the steps sink east into the dark of
                              the cellar, a railing along the south rim.
+  stair_down_round_{w,e}_{n,s}  the same opening two cells long, for the lighthouse.
+  stair_rug                  the rug under a door that gives on the stairs, half a cell deep, in
+                             the upper half of its cell; stair_rug_l, _c and _r for a wider door.
+  stair_rug_side             the same rug turned, at the mouth of a flight entered from the west:
+                             in the right half of its cell, touching the first step.
   table_sq_{nw,ne,sw,se}     a square table of four cells laid for four: plates, mugs, a jug.
   table_wares_{nw,ne,sw,se}  Pell's table of wares, four cells: herbs, bottles, lozenges, pouches.
   table_long_{n,s}           a table one cell wide and two long, two plates on it.
@@ -69,32 +74,60 @@ def flight(steps=STEPS, elev=ELEV, north=NORTH, south=SOUTH, h=48):
     return ink(g)
 
 
-def well():
-    """The stairs down, 48x48 as flight(): an opening in the floor, its north side a stone face
-    lit at the top and darker as it goes down, the steps going down east, each a step darker
-    and with its lit nosing, the floor's edge in front and a railing along the south rim."""
-    g = grid(48, 48)
-    rect(g, 2, NORTH, 46, SOUTH - 1, 'K')                           # the dark of the cellar
-    for dy, c in enumerate('43221'):                                # the north side, lit at the top
-        rect(g, 2, NORTH + dy, 46, NORTH + dy, c)
-    for x in range(5, 46, 9):                                       # its joints
+def well(w=48, steps=STEPS):
+    """The stairs down, by default 48x48 as flight(): an opening in the floor, its north side a
+    stone face lit at the top and darker as it goes down, the steps going down east, each a step
+    darker and with its lit nosing, the floor's edge in front and a railing along the south rim. The
+    way in is from the west. With other numbers, a shorter opening of the same make."""
+    e = w - 2
+    g = grid(w, 48)
+    rect(g, 2, NORTH, e, SOUTH - 1, 'K')                            # the dark below
+    for dy, c in enumerate('43221'):                                   # the north side, lit at the top
+        rect(g, 2, NORTH + dy, e, NORTH + dy, c)
+    for x in range(5, e, 9):                                        # its joints
         rect(g, x, NORTH + 1, x, NORTH + 3, '1')
     shades = [('S', 'n', 'U'), ('S', 'n', 'U'), ('n', 'U', 'u'), ('n', 'U', 'u'), ('U', 'u', 'K'), ('u', 'K', 'K')]
-    for i in range(STEPS):
-        xa, xb = 2 + i * 7, min(2 + i * 7 + 6, 46)
+    shades = shades if steps == 6 else shades[1:2] + shades[2:3] + shades[4:]
+    for i in range(steps):
+        xa, xb = 2 + i * 7, min(2 + i * 7 + 6, e)
         top = NORTH + 5 + (2 + 3 * i) // 2
         lit, face, dark = shades[i]
         rect(g, xa, top, xb, SOUTH - 1, face)
         rect(g, xa, top, xb, top, lit)                              # the nosing, seen from above
         rect(g, xb, top + 1, xb, SOUTH - 1, dark)                   # the drop to the next step
-    rect(g, 1, SOUTH, 46, SOUTH, 'S'); rect(g, 1, SOUTH + 1, 46, SOUTH + 1, 'U')  # the floor's edge
+    rect(g, 1, SOUTH, e, SOUTH, 'S'); rect(g, 1, SOUTH + 1, e, SOUTH + 1, 'U')  # the floor's edge
     rect(g, 1, NORTH - 1, 1, SOUTH + 1, 'U')                        # the west rim
-    for x in range(2, 47):                                          # the railing on the south rim
+    for x in range(2, w - 1):                                      # the railing on the south rim
         put(g, x, SOUTH - 10, 'S'); put(g, x, SOUTH - 9, 'U')
         if x % 6 == 4:
             rect(g, x, SOUTH - 8, x, SOUTH - 1, 'u')
     rect(g, 0, SOUTH - 14, 0, SOUTH + 1, 'n'); rect(g, 1, SOUTH - 14, 1, SOUTH - 10, 'U')  # the newel
     return ink(g)
+
+
+def stair_rug(cells_=1):
+    """The rug under a door that gives on the stairs, as wide as the way in and half a cell deep: it
+    fills the upper half of the cell the door is entered from, and the room's floor shows under it. Red with a gold line and a gold lozenge in every cell."""
+    w = 16 * cells_
+    g = grid(w, 16)
+    rect(g, 0, 0, w - 1, 7, 'R')
+    rect(g, 0, 0, w - 1, 0, 'r'); rect(g, 0, 7, w - 1, 7, 'r')       # the long edges
+    rect(g, 2, 1, w - 3, 1, 'Y'); rect(g, 2, 6, w - 3, 6, 'Y')
+    for x in (0, w - 1):                                            # the fringe at the two ends
+        for y in range(8):
+            put(g, x, y, 'L' if y % 2 else 'y')
+    for x in (2, w - 3):
+        rect(g, x, 1, x, 6, 'Y')
+    for c in range(cells_):
+        rows_at(g, 16 * c + 5, 2, ['..YY..', '.YooY.', '.YooY.', '..YY..'])
+    return g
+
+
+def stair_rug_side():
+    """The same rug turned, 16x16: it fills the right half of its cell, a cell long and half a cell
+    wide, touching the first step of a flight that is entered from the west."""
+    return [list(reversed(c)) for c in zip(*stair_rug())]
+
 
 def cells(g, names):
     """Cut a drawing into one sprite per cell, west to east and north to south: the north row
@@ -287,6 +320,13 @@ def pieces():
         out.append((name, 16, len(rows), rows))
     round_ = flight(steps=4, elev=[4, 8, 11, 15], north=19, south=29, h=32)
     for name, rows in cells(round_, [['stair_round_w', 'stair_round_e']]):
+        out.append((name, 16, len(rows), rows))
+    down = well(w=32, steps=4)
+    for name, rows in cells(down, [['stair_down_round_w_n', 'stair_down_round_e_n'], ['stair_down_round_w_s', 'stair_down_round_e_s']]):
+        out.append((name, 16, len(rows), rows))
+    out.append(('stair_rug', 16, 16, stair_rug()))
+    out.append(('stair_rug_side', 16, 16, stair_rug_side()))
+    for name, rows in cells(stair_rug(3), [['stair_rug_l', 'stair_rug_c', 'stair_rug_r']]):
         out.append((name, 16, len(rows), rows))
     out.append(('sea_chart', 16, 24, sea_chart()))
     out.append(('sideboard_tall', 16, 40, sideboard_tall()))

@@ -7483,6 +7483,91 @@ ground = "carpet_c"
 # two cells along the back wall, rising east into the curve of the wall. The foot, west, is
 # walked on and holds the warp.
 [[tile]]
+id = "stair_down_round_w_n"
+sprite = "stair_down_round_w_n"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_round_e_n"
+sprite = "stair_down_round_e_n"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_round_w_s"
+sprite = "stair_down_round_w_s"
+walk = true
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_round_e_s"
+sprite = "stair_down_round_e_s"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_rug"
+sprite = "stair_rug"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_side"
+sprite = "stair_rug_side"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_l"
+sprite = "stair_rug_l"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_c"
+sprite = "stair_rug_c"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_r"
+sprite = "stair_rug_r"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
 id = "stair_round_w"
 sprite = "stair_round_w"
 walk = true
