@@ -1,7 +1,7 @@
 # Where a new game begins: the opening frames, then the hero's room in the lighthouse on
 # Saltmere, the morning of the twenty-fifth year since Grandpa was lost.
 map = "lighthouse_upstairs"
-pos = [2, 4]
+pos = [4, 3]
 scene = "intro"
 # No coins: the hero learns what money is from the shopkeeper in Thornwick.
 gold = 0

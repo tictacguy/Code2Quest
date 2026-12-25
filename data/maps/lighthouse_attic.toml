@@ -1,8 +1,5 @@
-# Grandpa's room, under the lamp, at the top of the stairs behind his door: his bed, his desk,
-# the wardrobe with his travelling clothes, and furniture under dust sheets. Nobody has slept
-# here for twenty-five years. The round room is `lh_attic_top` on 4,1 and `lh_attic_low` on 4,6
-# over `lh_void`. The way down is 7,3, and the only way to it is 6,3: that is where the hero
-# turns back until the wardrobe is open.
+# The lighthouse, Grandpa's room under the lamp, shut for twenty-five years: his bed, wardrobe and
+# desk to the west, the lumber stacked by the east wall.
 
 id = "lighthouse_attic"
 name = "The Lighthouse, Grandpa's room"
@@ -12,49 +9,56 @@ place = "saltmere"
 music = "saltmere"
 
 grid = '''
-K#######K
-####A####
-##dCH..##
-#D..b..>#
-#..._...#
-##D..=.##
-K###Z###K
+#############
+#############
+###AHCD..Y###
+##d.b...._>##
+#.........ro#
+#x..........#
+#..........x#
+##B.....D=B##
+###.D.....###
+######Z######
 '''
 
 [legend]
-"K" = "lh_void"
-"#" = "lh_void"
-"." = "floor_wood"
-"A" = "lh_attic_top"
-"Z" = "lh_attic_low"
+"#" = "lh_void_dust"
+"." = "lh_floor_dust"
 ">" = "stairs_wood_down"
-"_" = "rug"
 "=" = "sea_chest"
-"C" = "wardrobe"
-"D" = "dust_sheet"
+"_" = "rug"
+"r" = "lh_rail"
 "b" = "bed"
 "H" = "bed_head"
-"d" = "desk"
+"A" = "lh_attic_top"
+"Y" = "lh_attic_top_e"
+"Z" = "lh_attic_low"
+"d" = "lh_desk_dusty"
+"C" = "wardrobe"
+"D" = "dust_sheet"
+"o" = "pot_old"
+"x" = "crate"
+"B" = "barrel"
 
 [[warps]]
-at = [7, 3]
+at = [10, 3]
 to = "lighthouse_gran"
-pos = [5, 3]
+pos = [7, 3]
 
 # His clothes, once taken, leave the wardrobe open.
 [[patches]]
-at = [3, 2]
+at = [5, 2]
 tile = "wardrobe_open"
 when = ["flag:grandpa_clothes"]
 
 [[signs]]
-at = [3, 2]
+at = [5, 2]
 text = ["Grandpa's wardrobe, empty now."]
 scene = "wardrobe"
 when = ["flag:massacre", "!flag:grandpa_clothes"]
 
 [[signs]]
-at = [2, 2]
+at = [2, 3]
 scene = "grandpa_desk"
 
 [[signs]]
@@ -66,26 +70,54 @@ at = [4, 3]
 text = ["Grandpa's bed. The sheets have gone yellow."]
 
 [[signs]]
-at = [5, 5]
+at = [9, 7]
 text = ["Ropes, hooks, a lantern with no oil."]
 
 [[signs]]
-at = [2, 5]
+at = [8, 7]
 text = ["Under the sheet there are two oars."]
 
-# Not on the stairs: a trigger never fires on a warp cell, so they sit on both cells beside
-# the stairs (7,3) that can be walked on, 6,3 and 7,4. With one cell only, the other one led
-# round them.
+# The rest of the furniture. Always at the end of the signs: their texts are translated by place.
+[[signs]]
+at = [6, 2]
+text = ["A sheet over something. The dust on it is thick."]
+
+[[signs]]
+at = [4, 8]
+text = ["A sheet over something. The dust on it is thick."]
+
+[[signs]]
+at = [11, 4]
+text = ["An old pot, cracked down one side."]
+
+[[signs]]
+at = [1, 5]
+text = ["One of Grandpa's crates. The lid is nailed down."]
+
+[[signs]]
+at = [11, 6]
+text = ["One of Grandpa's crates. The lid is nailed down."]
+
+[[signs]]
+at = [2, 7]
+text = ["A barrel, empty for years."]
+
+[[signs]]
+at = [10, 7]
+text = ["A barrel, empty for years."]
+
+# Not on the stairs: a trigger never fires on a warp cell, so they sit on 9,3, the only cell
+# the stairs (10,3) are entered from: the rail shuts the one below.
 [[triggers]]
 id = "look_again"
-at = [[6, 3], [7, 4]]
+at = [[9, 3]]
 when = ["flag:massacre", "!flag:grandpa_clothes"]
 scene = "look_again"
 repeat = true
 
 [[triggers]]
 id = "alone"
-at = [[6, 3], [7, 4]]
+at = [[9, 3]]
 when = ["flag:grandpa_clothes", "!flag:take_boat"]
 scene = "alone"
 repeat = true

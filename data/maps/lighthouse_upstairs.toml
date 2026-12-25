@@ -1,13 +1,4 @@
-# The lighthouse, first floor: your room. The family sleeps one floor above another, each in the
-# same round room: yours here, Mum and Dad's above it, Gran's at the top under Grandpa's room.
-# Your bed stands against the front wall beside your sea chest, your desk and its chair against
-# the back wall, the hatch of the stairs down clear. No bookshelf: the bed and the desk leave
-# no room for one on the back wall without shutting the way from the hatch to the stairs.
-# Every floor has its stairs in the same places, one flight over the other along the east wall:
-# the hatch down on 7,3, over the top of the stairs from the floor below, where you arrive from
-# below on 6,3, and the stairs up climbing the back wall from their foot on 5,2 to 6,2, where
-# you arrive from above on 5,3. The cell under the west window (2,2) stays clear.
-# The round room is `lh_stairs_top` on 4,1 and `lh_stairs_low` on 4,6 over `lh_void`.
+# The lighthouse, first floor: your room, one open space, the bed in the middle of the back wall.
 
 id = "lighthouse_upstairs"
 name = "The Lighthouse, your room"
@@ -17,53 +8,100 @@ place = "saltmere"
 music = "saltmere"
 
 grid = '''
-K#######K
-####A####
-##.dlSE##
-#......>#
-#..H....#
-##=b_..##
-K###Z###K
+#############
+#############
+###A.HnSEY###
+##dl.b._._>##
+#....=....rR#
+#B..........#
+#....12....x#
+##N..34....##
+###.....F.###
+######Z######
 '''
 
 [legend]
-"K" = "lh_void"
 "#" = "lh_void"
 "." = "floor_wood"
-"A" = "lh_stairs_top"
-"Z" = "lh_stairs_low"
-">" = "stairs_wood_down"
 "S" = "stair_round_w"
 "E" = "stair_round_e"
+">" = "stairs_wood_down"
 "=" = "sea_chest"
 "_" = "rug"
+"r" = "lh_rail"
 "b" = "bed"
 "H" = "bed_head"
-"d" = "desk"
+"A" = "lh_stairs_top"
+"Y" = "lh_stairs_top_e"
+"Z" = "lh_stairs_low"
+"n" = "dresser_tall"
+"d" = "lh_desk"
 "l" = "chair_side_l"
+"B" = "barrel"
+"N" = "fish_basket"
+"R" = "bookshelf"
+"x" = "crate"
+"F" = "pot_old"
+"1" = "keep_rug_teal_nw"
+"2" = "keep_rug_teal_ne"
+"3" = "keep_rug_teal_sw"
+"4" = "keep_rug_teal_se"
 
 [[warps]]
-at = [7, 3]
+at = [10, 3]
 to = "lighthouse"
-pos = [5, 3]
+pos = [7, 3]
 
 [[warps]]
-at = [5, 2]
+at = [7, 2]
 to = "lighthouse_parents"
-pos = [6, 3]
+pos = [9, 3]
 
 # Your bed, both cells: what it says by day, the night by its scene, the morning after.
 [[signs]]
-at = [3, 5]
+at = [5, 3]
 scene = "sleep"
 
 [[signs]]
-at = [3, 4]
+at = [5, 2]
 scene = "sleep"
+
+# The rest of the furniture. Always at the end of the signs: their texts are translated by place.
+[[signs]]
+at = [2, 3]
+text = ["My desk. IGNIS, AQUA and VITA, copied out until my hand hurt."]
+
+[[signs]]
+at = [3, 3]
+text = ["My chair. One leg is shorter than the others."]
+
+[[signs]]
+at = [6, 2]
+text = ["My clothes. The good shirt is at the bottom."]
+
+[[signs]]
+at = [11, 4]
+text = ["Books about places I've never seen."]
+
+[[signs]]
+at = [1, 5]
+text = ["Things the sea brought in: rope, corks, a bottle with no message."]
+
+[[signs]]
+at = [11, 6]
+text = ["Shells, sorted by size."]
+
+[[signs]]
+at = [2, 7]
+text = ["Fish I caught off the rocks."]
+
+[[signs]]
+at = [8, 8]
+text = ["An old pot. I keep my best pebbles in it."]
 
 # Your own sea chest, by your bed: a herb put by.
 [[chests]]
 id = "lighthouse_sea_chest"
-at = [2, 5]
+at = [5, 4]
 item = "herb"
 hidden = true

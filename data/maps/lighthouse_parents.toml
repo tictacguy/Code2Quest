@@ -1,9 +1,5 @@
-# The lighthouse, second floor: Mum and Dad's room. Their two beds stand side by side against
-# the back wall, Mum's chest of drawers against the west wall and their sea chest against the
-# east one. The stairs are where they are on every floor: the hatch down on 7,3 (arrive from
-# below on 6,3), the stairs up from their foot on 5,2 to 6,2 (arrive from above on 5,3). The cell under the west
-# window (2,2) stays clear. The round room is `lh_stairs_top` on 4,1 and `lh_stairs_low` on 4,6
-# over `lh_void`.
+# The lighthouse, second floor: Mum and Dad's room, the two beds behind a low partition from the
+# landing, the mending corner by the sea chest to the east.
 
 id = "lighthouse_parents"
 name = "The Lighthouse, Mum and Dad's room"
@@ -13,52 +9,56 @@ place = "saltmere"
 music = "saltmere"
 
 grid = '''
-K#######K
-####A####
-##.HHSE##
-#D.bb..>#
-#......=#
-##.._..##
-K###Z###K
+#############
+#############
+###AHHvSEY###
+##D.bbv_._>##
+#...[]V...rT#
+#W..........#
+#..........=#
+##K......aN##
+###.P.....###
+######Z######
 '''
 
 [legend]
-"K" = "lh_void"
-"#" = "lh_void"
-"." = "floor_wood"
-"A" = "lh_stairs_top"
-"Z" = "lh_stairs_low"
-">" = "stairs_wood_down"
+"#" = "lh_void_oak"
+"." = "lh_floor_oak"
 "S" = "stair_round_w"
 "E" = "stair_round_e"
+">" = "stairs_wood_down"
 "=" = "sea_chest"
 "_" = "rug"
+"r" = "lh_rail"
 "b" = "bed"
 "H" = "bed_head"
-"D" = "dresser"
+"A" = "lh_parents_top"
+"Y" = "lh_parents_top_e"
+"Z" = "lh_parents_low"
+"a" = "armchair"
+"K" = "net_rack"
+"[" = "keep_rug_study_l"
+"]" = "keep_rug_study_r"
+"v" = "lh_part_v"
+"V" = "lh_part_v_s"
+"D" = "dresser_tall"
+"W" = "wash_basin"
+"T" = "side_shelf_r"
+"N" = "basket"
+"P" = "plant"
 
 [[warps]]
-at = [7, 3]
+at = [10, 3]
 to = "lighthouse_upstairs"
-pos = [5, 3]
+pos = [7, 3]
 
 [[warps]]
-at = [5, 2]
+at = [7, 2]
 to = "lighthouse_gran"
-pos = [6, 3]
+pos = [9, 3]
 
 # Bedtime: Mum and Dad are asleep.
 [[patches]]
-at = [3, 2]
-tile = "bed_asleep_head"
-when = ["flag:bedtime", "!flag:massacre"]
-
-[[patches]]
-at = [3, 3]
-tile = "bed_asleep"
-when = ["flag:bedtime", "!flag:massacre"]
-
-[[patches]]
 at = [4, 2]
 tile = "bed_asleep_head"
 when = ["flag:bedtime", "!flag:massacre"]
@@ -68,13 +68,15 @@ at = [4, 3]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
-[[signs]]
-at = [3, 2]
-scene = "parents_bed"
+[[patches]]
+at = [5, 2]
+tile = "bed_asleep_head"
+when = ["flag:bedtime", "!flag:massacre"]
 
-[[signs]]
-at = [3, 3]
-scene = "parents_bed"
+[[patches]]
+at = [5, 3]
+tile = "bed_asleep"
+when = ["flag:bedtime", "!flag:massacre"]
 
 [[signs]]
 at = [4, 2]
@@ -85,5 +87,42 @@ at = [4, 3]
 scene = "parents_bed"
 
 [[signs]]
-at = [7, 4]
+at = [5, 2]
+scene = "parents_bed"
+
+[[signs]]
+at = [5, 3]
+scene = "parents_bed"
+
+[[signs]]
+at = [11, 6]
 scene = "parents_chest"
+
+# The rest of the furniture. Always at the end of the signs: their texts are translated by place.
+[[signs]]
+at = [2, 3]
+text = ["Mum's chest of drawers. It smells of soap."]
+
+[[signs]]
+at = [11, 4]
+text = ["Odds and ends of Dad's."]
+
+[[signs]]
+at = [1, 5]
+text = ["The water in the basin is freezing."]
+
+[[signs]]
+at = [2, 7]
+text = ["Dad's net, hung up to dry. One corner still needs mending."]
+
+[[signs]]
+at = [9, 7]
+text = ["The armchair Mum does her mending in."]
+
+[[signs]]
+at = [10, 7]
+text = ["Socks to darn. Most of them are mine."]
+
+[[signs]]
+at = [4, 8]
+text = ["Another of Mum's plants."]
