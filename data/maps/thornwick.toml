@@ -197,7 +197,7 @@ blocked_speaker = "mira"
 [[warps]]
 at = [54, 15]
 to = "aldren_house"
-pos = [7, 8]
+pos = [10, 12]
 
 [[warps]]
 at = [80, 11]

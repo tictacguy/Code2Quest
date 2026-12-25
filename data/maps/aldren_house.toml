@@ -1,7 +1,7 @@
-# Aldren's house, behind the big door on the square with the green roof: large and fine, and
-# empty. One big bed and three small ones along the back wall, a hearth between the windows
-# with a portrait beside it, a very long table with a single chair, and the stairs up in the
-# north east corner.
+# Aldren's house, behind the big door on the square with the green roof: large, fine and empty.
+# The door opens on a tiled hall with a rug, his portrait, a console and a mirror, and the stairs
+# up. West of it the dining room: a very long table with a single chair. East of it two bedrooms,
+# three small beds in the north one and a double bed in the south one.
 
 id = "aldren_house"
 name = "Aldren's House"
@@ -12,112 +12,156 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [54, 16] }
 
 grid = '''
-################
-###o#p#&###o####
-#HH.H.H.H...ABC#
-#bb.b.b.b...DEF#
-#..............#
-#......hN......#
-#.......M......#
-#.......N......#
-#P......M.....P#
-#######_########
+#######################
+#qo#&####p#######o##o##
+#..V.V#yztmABC#dH.HT.H#
+#.....#ttttDEF#.b.befb#
+#..N..#ttttttt#.c.cijc#
+#.hM..#ttttttt........#
+#..M..#tt123tt#########
+#..G..#tt456tt#########
+#..M..#tt456tt#wd.nJKn#
+#..M..#tt456tt#....LQ.#
+#..S..#tt789tt....1223#
+#......ttttttt#...7889#
+#uv...#PtttttP#.......#
+##########_############
 '''
 
 [legend]
-"#" = "wall_wood"
-"&" = "hearth"
+"#" = "wall_ashlar"
 "." = "floor_wood"
 "_" = "rug"
 "o" = "window"
-"p" = "wall_painting"
-"b" = "bed"
-"H" = "bed_head"
-"N" = "table_long_n"
-"M" = "table_long_s"
-"h" = "chair_side_r"
+"&" = "hearth"
 "P" = "plant"
+"H" = "bed_head"
+"b" = "bed"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"4" = "carpet_w"
+"5" = "carpet_c"
+"6" = "carpet_e"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"t" = "floor_tile"
+"p" = "wall_portrait"
+"q" = "wall_painting"
+"n" = "nightstand_wall"
+"J" = "bed_double_nw"
+"K" = "bed_double_ne"
+"L" = "bed_double_sw"
+"Q" = "bed_double_se"
+"M" = "table_great_m"
+"G" = "table_great_c"
+"N" = "table_great_n"
+"S" = "table_great_s"
+"h" = "chair_side_r"
+"V" = "sideboard_tall"
+"C" = "stair_up_e_n"
+"e" = "keep_rug_teal_nw"
+"f" = "keep_rug_teal_ne"
+"i" = "keep_rug_teal_sw"
+"j" = "keep_rug_teal_se"
+"d" = "dresser_low"
+"w" = "wardrobe_wall"
+"c" = "blanket_chest"
+"u" = "long_chest_l"
+"v" = "long_chest_r"
+"y" = "console_l"
+"z" = "console_r"
+"m" = "mirror_tall"
+"T" = "toy_shelf"
 "A" = "stair_up_w_n"
 "B" = "stair_up_m_n"
-"C" = "stair_up_e_n"
 "D" = "stair_up_w_s"
 "E" = "stair_up_m_s"
 "F" = "stair_up_e_s"
 
 [[signs]]
-at = [2, 3]
+at = [16, 2]
 text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
 
 [[signs]]
-at = [8, 5]
+at = [18, 2]
+text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
+
+[[signs]]
+at = [21, 2]
+text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
+
+[[signs]]
+at = [16, 3]
+text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
+
+[[signs]]
+at = [18, 3]
+text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
+
+[[signs]]
+at = [21, 3]
+text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
+
+[[signs]]
+at = [19, 9]
+text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
+
+[[signs]]
+at = [20, 9]
+text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
+
+[[signs]]
+at = [3, 4]
 text = ["It is very long. There is only one chair."]
 
 [[signs]]
-at = [13, 3]
-text = ["Low down on the banister, scratches and scribbles."]
+at = [3, 5]
+text = ["It is very long. There is only one chair."]
 
 [[signs]]
-at = [5, 1]
+at = [3, 6]
+text = ["It is very long. There is only one chair."]
+
+[[signs]]
+at = [3, 7]
+text = ["It is very long. There is only one chair."]
+
+[[signs]]
+at = [3, 8]
+text = ["It is very long. There is only one chair."]
+
+[[signs]]
+at = [3, 9]
+text = ["It is very long. There is only one chair."]
+
+[[signs]]
+at = [3, 10]
+text = ["It is very long. There is only one chair."]
+
+[[signs]]
+at = [9, 1]
 text = ["Aldren standing, far over on the left. The rest of the canvas is empty."]
-
-[[signs]]
-at = [2, 2]
-text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
-
-[[signs]]
-at = [4, 2]
-text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
-
-[[signs]]
-at = [6, 2]
-text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
-
-[[signs]]
-at = [8, 2]
-text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
-
-[[signs]]
-at = [1, 3]
-text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
-
-[[signs]]
-at = [4, 3]
-text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
-
-[[signs]]
-at = [6, 3]
-text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
-
-[[signs]]
-at = [8, 3]
-text = ["One big bed and three small ones. The small ones are made up, as if nobody had ever slept in them."]
-
-[[signs]]
-at = [8, 6]
-text = ["It is very long. There is only one chair."]
-
-[[signs]]
-at = [8, 7]
-text = ["It is very long. There is only one chair."]
-
-[[signs]]
-at = [8, 8]
-text = ["It is very long. There is only one chair."]
-
-[[signs]]
-at = [12, 2]
-text = ["Low down on the banister, scratches and scribbles."]
-
-[[signs]]
-at = [13, 2]
-text = ["Low down on the banister, scratches and scribbles."]
 
 [[signs]]
 at = [12, 3]
 text = ["Low down on the banister, scratches and scribbles."]
 
 [[signs]]
-at = [14, 3]
+at = [11, 2]
+text = ["Low down on the banister, scratches and scribbles."]
+
+[[signs]]
+at = [12, 2]
+text = ["Low down on the banister, scratches and scribbles."]
+
+[[signs]]
+at = [11, 3]
+text = ["Low down on the banister, scratches and scribbles."]
+
+[[signs]]
+at = [13, 3]
 text = ["Low down on the banister, scratches and scribbles."]
 
 [[npcs]]
