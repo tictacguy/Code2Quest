@@ -2327,7 +2327,7 @@ color = "stone-3"
 layer = "object"
 shadow = false
 
-# The lighthouse floors, each with its twin that blocks under the wall; its low partitions and rail.
+# The lighthouse floors, each with its twin that blocks under the wall; its low partitions.
 
 [[tile]]
 id = "lh_floor_flag"
@@ -2436,16 +2436,6 @@ walk = false
 encounter = 0
 glyph = "#"
 color = "stone-3"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "lh_rail"
-sprite = "lh_rail"
-walk = false
-encounter = 0
-glyph = "="
-color = "oak"
 layer = "object"
 shadow = false
 

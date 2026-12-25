@@ -439,12 +439,12 @@ talk = [
 [scene.nodes.first]
 speaker = "hero"
 say = [["Wait. I need to look more carefully."]]
-do = ["set:seen_look_again_1", "warp:lighthouse_attic:8:3"]
+do = ["set:seen_look_again_1", "warp:lighthouse_attic:9:6"]
 
 [scene.nodes.again]
 speaker = "hero"
 say = [["They smashed the door to get in here. There must be a reason."]]
-do = ["warp:lighthouse_attic:8:3"]
+do = ["warp:lighthouse_attic:9:6"]
 
 [[scene]]
 id = "wardrobe"

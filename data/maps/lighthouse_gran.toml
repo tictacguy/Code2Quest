@@ -12,11 +12,11 @@ grid = '''
 #############
 #############
 ###ARNRGsY###
-##D...._._>##
-#||!......rP#
-#H.=..123...#
-#b....456L..#
-##....789.B##
+##D...._.)(##
+#||!.....><P#
+#H.=.123._..#
+#b..L456....#
+##...789..B##
 ###.......###
 ######Z######
 '''
@@ -24,10 +24,12 @@ grid = '''
 [legend]
 "#" = "lh_void_pale"
 "." = "lh_floor_pale"
-">" = "stairs_wood_down"
+">" = "stair_down_round_w_s"
+"<" = "stair_down_round_e_s"
+")" = "stair_down_round_w_n"
+"(" = "stair_down_round_e_n"
 "=" = "sea_chest"
-"_" = "rug"
-"r" = "lh_rail"
+"_" = "stair_rug"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_sleep_top"
@@ -54,7 +56,7 @@ grid = '''
 "B" = "basket"
 
 [[warps]]
-at = [10, 3]
+at = [9, 4]
 to = "lighthouse_parents"
 pos = [7, 3]
 
@@ -63,7 +65,7 @@ pos = [7, 3]
 [[warps]]
 at = [7, 2]
 to = "lighthouse_attic"
-pos = [8, 3]
+pos = [9, 6]
 when = ["flag:saw_family"]
 blocked = "I have to find the others first."
 
@@ -126,27 +128,27 @@ at = [11, 4]
 text = ["A plant grown from one of Mum's."]
 
 [[signs]]
-at = [9, 6]
+at = [4, 6]
 text = ["Gran's lectern. This is where I learned the runes."]
 
 [[signs]]
 at = [10, 7]
 text = ["Balls of wool, grey and blue."]
 
-# In front of the broken door, once the hero has seen the family: the door (7,2) is entered
-# from 7,3, and 8,3 is the step before it from the stairs. Before "door_seen", since the first trigger that holds wins; if the
-# door was not seen yet, the scene starts with those words.
+# In front of the broken door, once the hero has seen the family: the door (7,2) is entered from
+# 7,3, and 8,3 is the step beside it. Before "door_seen", since the first trigger that holds wins;
+# if the door was not seen yet, the scene starts with those words.
 [[triggers]]
 id = "grandpa_room"
 at = [[7, 3], [8, 3]]
 when = ["flag:massacre", "flag:saw_family", "!flag:grandpa_clothes"]
 scene = "grandpa_room"
 
-# Into Gran's room the morning after, before or after the kitchen. From the stairs (9,3) the
-# only ways on are these two cells.
+# Into Gran's room the morning after, before or after the kitchen. From the stairs the hero
+# lands on 9,5, and the only ways on are these three cells.
 [[triggers]]
 id = "door_seen"
-at = [[8, 3], [9, 4]]
+at = [[8, 5], [10, 5], [9, 6]]
 when = ["flag:massacre", "!flag:door_seen"]
 scene = "door_seen"
 repeat = true

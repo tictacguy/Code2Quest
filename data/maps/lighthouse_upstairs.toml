@@ -11,9 +11,9 @@ grid = '''
 #############
 #############
 ###A.HnSEY###
-##dl.b._._>##
-#....=....rR#
-#B..........#
+##dl.b._.)(##
+#....=...><R#
+#B......._..#
 #....12....x#
 ##N..34....##
 ###.....F.###
@@ -25,10 +25,12 @@ grid = '''
 "." = "floor_wood"
 "S" = "stair_round_w"
 "E" = "stair_round_e"
-">" = "stairs_wood_down"
+">" = "stair_down_round_w_s"
+"<" = "stair_down_round_e_s"
+")" = "stair_down_round_w_n"
+"(" = "stair_down_round_e_n"
 "=" = "sea_chest"
-"_" = "rug"
-"r" = "lh_rail"
+"_" = "stair_rug"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_stairs_top"
@@ -48,14 +50,14 @@ grid = '''
 "4" = "keep_rug_teal_se"
 
 [[warps]]
-at = [10, 3]
+at = [9, 4]
 to = "lighthouse"
 pos = [7, 3]
 
 [[warps]]
 at = [7, 2]
 to = "lighthouse_parents"
-pos = [9, 3]
+pos = [9, 5]
 
 # Your bed, both cells: what it says by day, the night by its scene, the morning after.
 [[signs]]

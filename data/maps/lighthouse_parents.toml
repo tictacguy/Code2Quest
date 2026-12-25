@@ -12,9 +12,9 @@ grid = '''
 #############
 #############
 ###AHHvSEY###
-##D.bbv_._>##
-#...[]V...rT#
-#W..........#
+##D.bbv_.)(##
+#...[]V..><T#
+#W......._..#
 #..........=#
 ##K......aN##
 ###.P.....###
@@ -26,10 +26,12 @@ grid = '''
 "." = "lh_floor_oak"
 "S" = "stair_round_w"
 "E" = "stair_round_e"
-">" = "stairs_wood_down"
+">" = "stair_down_round_w_s"
+"<" = "stair_down_round_e_s"
+")" = "stair_down_round_w_n"
+"(" = "stair_down_round_e_n"
 "=" = "sea_chest"
-"_" = "rug"
-"r" = "lh_rail"
+"_" = "stair_rug"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_parents_top"
@@ -48,14 +50,14 @@ grid = '''
 "P" = "plant"
 
 [[warps]]
-at = [10, 3]
+at = [9, 4]
 to = "lighthouse_upstairs"
 pos = [7, 3]
 
 [[warps]]
 at = [7, 2]
 to = "lighthouse_gran"
-pos = [9, 3]
+pos = [9, 5]
 
 # Bedtime: Mum and Dad are asleep.
 [[patches]]

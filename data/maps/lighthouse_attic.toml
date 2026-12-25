@@ -12,9 +12,9 @@ grid = '''
 #############
 #############
 ###AHCD..Y###
-##d.b...._>##
-#.........ro#
-#x..........#
+##d.b....)(##
+#........><o#
+#x......._..#
 #..........x#
 ##B.....D=B##
 ###.D.....###
@@ -24,10 +24,12 @@ grid = '''
 [legend]
 "#" = "lh_void_dust"
 "." = "lh_floor_dust"
-">" = "stairs_wood_down"
+">" = "stair_down_round_w_s"
+"<" = "stair_down_round_e_s"
+")" = "stair_down_round_w_n"
+"(" = "stair_down_round_e_n"
 "=" = "sea_chest"
-"_" = "rug"
-"r" = "lh_rail"
+"_" = "stair_rug"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_attic_top"
@@ -41,7 +43,7 @@ grid = '''
 "B" = "barrel"
 
 [[warps]]
-at = [10, 3]
+at = [9, 4]
 to = "lighthouse_gran"
 pos = [7, 3]
 
@@ -106,18 +108,18 @@ text = ["A barrel, empty for years."]
 at = [10, 7]
 text = ["A barrel, empty for years."]
 
-# Not on the stairs: a trigger never fires on a warp cell, so they sit on 9,3, the only cell
-# the stairs (10,3) are entered from: the rail shuts the one below.
+# Not on the stairs: a trigger never fires on a warp cell, so they sit on 8,4 and 9,5, the two
+# cells the stairs (9,4) are entered from. Coming up, the hero lands past them, on 9,6.
 [[triggers]]
 id = "look_again"
-at = [[9, 3]]
+at = [[8, 4], [9, 5]]
 when = ["flag:massacre", "!flag:grandpa_clothes"]
 scene = "look_again"
 repeat = true
 
 [[triggers]]
 id = "alone"
-at = [[9, 3]]
+at = [[8, 4], [9, 5]]
 when = ["flag:grandpa_clothes", "!flag:take_boat"]
 scene = "alone"
 repeat = true

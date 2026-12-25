@@ -1295,22 +1295,6 @@ def wall_across(floor, end=False):
     return g
 
 
-def rail():
-    """The railing on the near side of a hatch, 16x16: a handrail over thin balusters, a post at each end."""
-    g = grid(16, 16)
-    for x in range(16):
-        for y, c in ((2, 'm'), (3, 'X'), (4, 'n'), (5, 'm'), (12, 'm'), (13, 'U'), (14, 'm')):
-            g[y][x] = c
-    for x in (4, 7, 8, 11):
-        for y in range(6, 12):
-            g[y][x] = 'U' if x != 8 else 'u'
-    for x0 in (0, 13):
-        for y in range(16):
-            for x in range(x0, x0 + 3):
-                g[y][x] = 'm' if y in (0, 15) or x != x0 + 1 else 'X' if y == 1 else 'n'
-    return g
-
-
 def desk_hutch(dusty=False):
     """A writing desk against the wall, 16x24: the town's desk with a row of pigeonholes on its back."""
     g = grid(16, 24)
@@ -1340,7 +1324,6 @@ def sprites():
         out.append((OUT, sprite_text(f'lh_part_{kind}', 16, 24, [('base', partition(kind))], 'The low partition inside the lighthouse.')))
     for floor, end in (('sleep', ''), ('sleep', 'e')):
         out.append((OUT, sprite_text(f'lh_wall_{floor}' + (end and '_' + end), 16, 24, [('base', wall_across(floor, end))], 'A wall across the room, in the lighthouse.')))
-    out.append((OUT, sprite_text('lh_rail', 16, 16, [('base', rail())], 'The parapet before a hatch in the lighthouse.')))
     for floor in FLOORS:
         whole = [a[:] for g in ring_pieces(floor, door=floor == 'living') for a in g]
         # The back wall stands on row 2, on the blocking cells 3 and 9, so the furniture of that row

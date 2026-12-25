@@ -3,7 +3,7 @@
 # three big pieces: `lh_living_top` and `lh_living_top_e` stand on 3,2 and 9,2, `lh_living_low` on
 # 6,9; the `lh_void` tiles under the wall and outside it are what blocks. The stairs are in the same
 # places on every floor, each with its rug: up from 7,2 (arrive from above on 7,3), down by the
-# hatch on 10,3 (arrive from below on 9,3). The way out is 6,9, with the mat on 6,8.
+# opening with its foot on 9,4 (arrive from below on 9,5). The way out is 6,9, with the mat on 6,8.
 
 id = "lighthouse"
 name = "The Lighthouse"
@@ -22,7 +22,7 @@ k,,,,;......#
 kqnl,;..[].M#
 kqsl,;...N.B#
 kk,,,;....F##
-kkk,w;_.x.###
+kkk,w;m.x.###
 kkkkkjZ######
 '''
 
@@ -35,7 +35,8 @@ kkkkkjZ######
 ";" = "lh_floor_flag_e"
 "S" = "stair_round_w"
 "E" = "stair_round_e"
-"_" = "rug"
+"_" = "stair_rug"
+"m" = "rug"
 "A" = "lh_living_top"
 "Y" = "lh_living_top_e"
 "Z" = "lh_living_low"
@@ -61,7 +62,7 @@ kkkkkjZ######
 [[warps]]
 at = [7, 2]
 to = "lighthouse_upstairs"
-pos = [9, 3]
+pos = [9, 5]
 
 [[npcs]]
 npc = "mother"
