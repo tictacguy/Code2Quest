@@ -442,6 +442,38 @@ fn indoors_every_cell_of_0_1_3_keeps_the_party_in_the_room() {
     }
 }
 
+/// The morning after, the kitchen has the three on the floor, then covered, and the hearth is
+/// out: whoever saved there wakes on a free cell all the same, on every floor.
+#[test]
+fn the_morning_after_the_party_wakes_on_a_free_cell_of_the_lighthouse() {
+    let (c, _) = load(|_, t| t.to_string());
+    let all = saves(&c);
+    let (_, morning) = all
+        .iter()
+        .find(|(_, g)| g.map == "lighthouse_attic")
+        .expect("a save of the morning");
+    assert!(morning.flags.contains("massacre") && morning.flags.contains("saw_family"));
+    let then = then();
+    for (map, old) in then.iter().filter(|(m, _)| m.starts_with("lighthouse")) {
+        for done in [&[][..], &["grandpa_clothes", "take_boat", "farewell"][..]] {
+            for (at, _) in old.cells().filter(|(_, s)| *s == b'.') {
+                let mut g = morning.clone();
+                g.flags.extend(done.iter().map(|f| f.to_string()));
+                (g.map, g.x, g.y) = (map.clone(), at.0, at.1);
+                settle(&mut g, &c);
+                let to = c.layout.today(SINCE, map, at);
+                assert_eq!((&g.map, (g.x, g.y)), (map, to), "{map} {at:?} {done:?}");
+                let f = Field::enter(map, &g, &c);
+                // On a map that has not changed, a save may stand where someone lies now.
+                assert!(
+                    to == at || f.walkable(g.x, g.y, &c, &g),
+                    "{map} {at:?} {done:?}: {to:?} is taken"
+                );
+            }
+        }
+    }
+}
+
 /// Writes the fixture again, from a checkout of 0.1.3: `CENSUS=file cargo test -- --ignored`.
 #[test]
 #[ignore = "writes the fixture from the maps of 0.1.3"]
