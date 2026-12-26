@@ -1,12 +1,5 @@
-# The lighthouse, third floor: Gran's room, the last before the lamp. Her bed stands against the
-# back wall beside Grandpa's door, shut since before you were born: behind it the stairs go up
-# to his room under the lamp. Her sea chest is on the other side of the bed, a shelf on the west
-# wall, her armchair and its side table against the front wall on either side of the rug.
-# Grandpa's door is the way up, on 5,2 where the stairs up are on every other floor, and the
-# only way to it is the cell in front, 5,3. The hatch down is on 7,3 (arrive from below on 6,3),
-# over the top of the stairs from the floor below.
-# The cells under the two windows (2,2 and 6,2) stay clear. The round room is `lh_sleep_top` on
-# 4,1 and `lh_sleep_low` on 4,6 over `lh_void`.
+# The lighthouse, third floor: Gran's room. Her bed stands in an alcove behind a wall, her
+# books and armchair by Grandpa's door, the lectern where she teaches the runes on the carpet.
 
 id = "lighthouse_gran"
 name = "The Lighthouse, Gran's room"
@@ -16,92 +9,154 @@ place = "saltmere"
 music = "saltmere"
 
 grid = '''
-K#######K
-####A####
-##.=HG.##
-#[..b..>#
-#.......#
-##.n_N.##
-K###Z###K
+#############
+#############
+###ARNRGsY###
+##D...._q)(##
+#||!....p><P#
+#H.=.123....#
+#b..L456....#
+##...789..B##
+###.......###
+######Z######
 '''
 
 [legend]
-"K" = "lh_void"
-"#" = "lh_void"
-"." = "floor_wood"
-"A" = "lh_sleep_top"
-"Z" = "lh_sleep_low"
-"G" = "door_gramps"
-">" = "stairs_wood_down"
+"#" = "lh_void_pale"
+"." = "lh_floor_pale"
+">" = "stair_down_round_w_s"
+"<" = "stair_down_round_e_s"
+")" = "stair_down_round_w_n"
+"(" = "stair_down_round_e_n"
 "=" = "sea_chest"
-"_" = "rug"
-"[" = "side_shelf_l"
+"_" = "stair_rug"
+"p" = "stair_rug_down_s"
+"q" = "stair_rug_down_n"
 "b" = "bed"
 "H" = "bed_head"
+"A" = "lh_sleep_top"
+"Y" = "lh_sleep_top_e"
+"Z" = "lh_sleep_low"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"4" = "carpet_w"
+"5" = "carpet_c"
+"6" = "carpet_e"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"G" = "door_gramps"
+"|" = "lh_wall_sleep"
+"!" = "lh_wall_sleep_e"
+"R" = "bookshelf"
 "N" = "armchair"
-"n" = "nightstand"
+"D" = "dresser_tall"
+"s" = "shelf_pantry_floor"
+"P" = "plant"
+"L" = "lectern"
+"B" = "basket"
 
 [[warps]]
-at = [7, 3]
+at = [9, 4]
 to = "lighthouse_parents"
-pos = [5, 3]
+pos = [6, 2]
 
 # Through Grandpa's door, once it is broken open, and up the stairs behind it: only once the
 # hero has been down and seen the family.
 [[warps]]
-at = [5, 2]
+at = [7, 2]
 to = "lighthouse_attic"
-pos = [5, 3]
+pos = [7, 4]
 when = ["flag:saw_family"]
 blocked = "I have to find the others first."
 
+# The stairs down again, from the other cell of the rug beside them.
+[[warps]]
+at = [9, 3]
+to = "lighthouse_parents"
+pos = [6, 2]
+
 # Bedtime: Gran is asleep.
 [[patches]]
-at = [4, 2]
+at = [1, 5]
 tile = "bed_asleep_head"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]
-at = [4, 3]
+at = [1, 6]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 # The morning after, Grandpa's door is broken open.
 [[patches]]
-at = [5, 2]
+at = [7, 2]
 tile = "door_gramps_broken"
 when = ["flag:massacre"]
 
 [[signs]]
-at = [5, 2]
+at = [7, 2]
 scene = "grandpa_door"
 
 [[signs]]
-at = [4, 2]
+at = [1, 5]
 scene = "gran_bed"
 
 [[signs]]
-at = [4, 3]
+at = [1, 6]
 scene = "gran_bed"
 
 [[signs]]
-at = [3, 2]
+at = [3, 5]
 scene = "gran_chest"
 
-# In front of the broken door, once the hero has seen the family: 5,3 and 6,2 are the two cells
-# the door is entered from. Before "door_seen", since the first trigger that holds wins; if the
-# door was not seen yet, the scene starts with those words.
+# The rest of the furniture. Always at the end of the signs: their texts are translated by place.
+[[signs]]
+at = [4, 2]
+text = ["Gran's books. The ones about the runes are on the top shelf."]
+
+[[signs]]
+at = [6, 2]
+text = ["Stories of the sea, worn at the corners."]
+
+[[signs]]
+at = [5, 2]
+text = ["Gran's armchair. The cushion has kept her shape."]
+
+[[signs]]
+at = [8, 2]
+text = ["Dried herbs, every jar with its name on."]
+
+[[signs]]
+at = [2, 3]
+text = ["Gran's chest of drawers. Even the handkerchiefs are ironed."]
+
+[[signs]]
+at = [11, 4]
+text = ["A plant grown from one of Mum's."]
+
+[[signs]]
+at = [4, 6]
+text = ["Gran's lectern. This is where I learned the runes."]
+
+[[signs]]
+at = [10, 7]
+text = ["Balls of wool, grey and blue."]
+
+# In front of the broken door, once the hero has seen the family: the door (7,2) is entered from
+# 7,3, and 8,3 is the step beside it. Before "door_seen", since the first trigger that holds wins;
+# if the door was not seen yet, the scene starts with those words.
 [[triggers]]
 id = "grandpa_room"
-at = [[5, 3], [6, 2]]
+at = [[7, 3], [8, 3]]
 when = ["flag:massacre", "flag:saw_family", "!flag:grandpa_clothes"]
 scene = "grandpa_room"
 
-# Into Gran's room the morning after, before or after the kitchen. From the stairs (6,3) the
-# only ways on are these three cells.
+# Into Gran's room the morning after, before or after the kitchen. From the stairs the hero
+# lands on 8,4, and the only ways on are these three cells.
 [[triggers]]
 id = "door_seen"
-at = [[6, 2], [6, 4], [5, 3]]
+at = [[8, 3], [7, 4], [8, 5]]
 when = ["flag:massacre", "!flag:door_seen"]
 scene = "door_seen"
 repeat = true

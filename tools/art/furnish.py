@@ -10,10 +10,11 @@ the back wall and rise a cell over its face.
   stair_down_{w,m,e}_{n,s}   the same opening going down: the steps sink east into the dark of
                              the cellar, a railing along the south rim.
   stair_down_round_{w,e}_{n,s}  the same opening two cells long, for the lighthouse.
-  stair_rug                  the rug under a door that gives on the stairs, half a cell deep, in
-                             the upper half of its cell; stair_rug_l, _c and _r for a wider door.
-  stair_rug_side             the same rug turned, at the mouth of a flight entered from the west:
-                             in the right half of its cell, touching the first step.
+  stair_rug                  the rug under Grandpa's door, as wide as the door and half a cell
+                             deep, in the upper half of its cell.
+  stair_rug_{up,down}_{n,s}  the same rug turned, beside the first step of a flight of three cells
+  stair_rug_round            up, of any flight down and of the lighthouse's flight up: as long as
+                             the side it touches, in the right half of its one or two cells.
   table_sq_{nw,ne,sw,se}     a square table of four cells laid for four: plates, mugs, a jug.
   table_wares_{nw,ne,sw,se}  Pell's table of wares, four cells: herbs, bottles, lozenges, pouches.
   table_long_{n,s}           a table one cell wide and two long, two plates on it.
@@ -105,28 +106,50 @@ def well(w=48, steps=STEPS):
     return ink(g)
 
 
-def stair_rug(cells_=1):
-    """The rug under a door that gives on the stairs, as wide as the way in and half a cell deep: it
-    fills the upper half of the cell the door is entered from, and the room's floor shows under it. Red with a gold line and a gold lozenge in every cell."""
-    w = 16 * cells_
-    g = grid(w, 16)
-    rect(g, 0, 0, w - 1, 7, 'R')
-    rect(g, 0, 0, w - 1, 0, 'r'); rect(g, 0, 7, w - 1, 7, 'r')       # the long edges
-    rect(g, 2, 1, w - 3, 1, 'Y'); rect(g, 2, 6, w - 3, 6, 'Y')
-    for x in (0, w - 1):                                            # the fringe at the two ends
+# Where a flight shows its side to the west, in pixel rows from the top of its foot's cell: the
+# whole side of a flight up, outline and post included, and the first step of one going down. The
+# flights up stand on the back wall's floor line, which their first tread rises over (to -20 and
+# to -2): the rug lies on the floor, so it starts there.
+MOUTHS = {'up': (-16, 14), 'round': (0, 14), 'down': (-10, 12)}
+DOOR = 1, 14                        # Grandpa's door, in pixel columns of its cell, frame included
+
+
+def stair_rug(n):
+    """The rug at the mouth of a flight, n pixels wide and half a cell deep, as it lies under a
+    door: red with a gold line, a fringe at the two ends and a gold lozenge or two."""
+    g = grid(n, 8)
+    rect(g, 0, 0, n - 1, 7, 'R')
+    rect(g, 0, 0, n - 1, 0, 'r'); rect(g, 0, 7, n - 1, 7, 'r')       # the long edges
+    rect(g, 2, 1, n - 3, 1, 'Y'); rect(g, 2, 6, n - 3, 6, 'Y')
+    for x in (0, n - 1):                                            # the fringe at the two ends
         for y in range(8):
             put(g, x, y, 'L' if y % 2 else 'y')
-    for x in (2, w - 3):
+    for x in (2, n - 3):
         rect(g, x, 1, x, 6, 'Y')
-    for c in range(cells_):
-        rows_at(g, 16 * c + 5, 2, ['..YY..', '.YooY.', '.YooY.', '..YY..'])
+    if n < 20:
+        rows_at(g, (n - 5) // 2, 2, ['..Y..', '.YoY.', '.YoY.', '..Y..'] if n % 2 else
+                ['..YY.', '.YooY', '.YooY', '..YY.'])
+    else:
+        x = n // 5
+        rows_at(g, x, 2, ['..YY..', '.YooY.', '.YooY.', '..YY..'])
+        rows_at(g, n - x - 6, 2, ['..YY..', '.YooY.', '.YooY.', '..YY..'])
     return g
 
 
-def stair_rug_side():
-    """The same rug turned, 16x16: it fills the right half of its cell, a cell long and half a cell
-    wide, touching the first step of a flight that is entered from the west."""
-    return [list(reversed(c)) for c in zip(*stair_rug())]
+def stair_rugs():
+    """[(name, rows)]: the rug under Grandpa's door, against the door, and the rugs beside each kind
+    of flight, against its first step, as long as its side: over one cell or two."""
+    g = grid(16, 16)
+    rows_at(g, DOOR[0], 0, [''.join(r) for r in stair_rug(DOOR[1] - DOOR[0] + 1)])
+    out = [('stair_rug', g)]
+    for kind, (top, bottom) in MOUTHS.items():
+        g = grid(16, 32)
+        rug = [''.join(reversed(c)) for c in zip(*stair_rug(bottom - top + 1))]
+        rows_at(g, 8, 16 + top, rug)
+        if top < 0:
+            out.append((f'stair_rug_{kind}_n', g[:16]))
+        out.append((f'stair_rug_{kind}_s' if top < 0 else f'stair_rug_{kind}', g[16:]))
+    return out
 
 
 def cells(g, names):
@@ -324,10 +347,7 @@ def pieces():
     down = well(w=32, steps=4)
     for name, rows in cells(down, [['stair_down_round_w_n', 'stair_down_round_e_n'], ['stair_down_round_w_s', 'stair_down_round_e_s']]):
         out.append((name, 16, len(rows), rows))
-    out.append(('stair_rug', 16, 16, stair_rug()))
-    out.append(('stair_rug_side', 16, 16, stair_rug_side()))
-    for name, rows in cells(stair_rug(3), [['stair_rug_l', 'stair_rug_c', 'stair_rug_r']]):
-        out.append((name, 16, len(rows), rows))
+    out += [(name, 16, 16, rows) for name, rows in stair_rugs()]
     out.append(('sea_chart', 16, 24, sea_chart()))
     out.append(('sideboard_tall', 16, 40, sideboard_tall()))
     out.append(('dresser_tall', 16, 32, dresser_tall()))

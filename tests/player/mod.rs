@@ -29,6 +29,18 @@ impl Drop for TempDir {
     }
 }
 
+/// Where a game saved on the island before the lighthouse was built anew wakes today. Written
+/// by hand, not read from the table of moves: a wrong row there has to fail. On any map that is
+/// not listed the game stays where it was.
+pub fn island_today(map: &str, was: (i32, i32)) -> (i32, i32) {
+    match map {
+        "lighthouse" => (6, 2),
+        "lighthouse_upstairs" | "lighthouse_parents" | "lighthouse_gran" => (8, 4),
+        "lighthouse_attic" => (7, 4),
+        _ => was,
+    }
+}
+
 pub fn boot(dir: &TempDir) -> App {
     App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"))
 }

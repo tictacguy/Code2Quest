@@ -127,7 +127,7 @@ go = "evening_night"
 say = [["Go on, off you go. I'll need a hand in the garden tomorrow."]]
 fade = true
 # The same safety net as `prima_1`, for a save that comes to Gran only at the end of the day.
-do = ["set:talked_gran", "set:bedtime", "warp:lighthouse:4:5", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+do = ["set:talked_gran", "set:bedtime", "warp:lighthouse:6:8", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
 
 [npc.nodes.fallen]
 speaker = ""

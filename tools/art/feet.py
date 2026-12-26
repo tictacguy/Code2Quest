@@ -24,7 +24,8 @@ import tomllib
 T = 16
 SLACK = 2                     # pixels a base may reach onto a neighbour: jitter, a stray pixel of ink
 FOOT = ('block',              # the tiles that stand for the rest of an object's foot
-        'lh_void')            # outside the round lighthouse rooms, under the room's own wall
+        'lh_void', 'lh_void_flag', 'lh_void_flag_e', 'lh_void_oak', 'lh_void_pale', 'lh_void_dust')
+                              # outside the round lighthouse rooms, under the room's own wall
 UNCHECKED_MAPS = ('vale',)
 ENGINE = ('ow_nomad_tent',)   # src/content/nomads.rs TENT: stood on the Vale where a merchant camps
 

@@ -166,7 +166,7 @@ grid = '''
 [[warps]]
 at = [62, 17]
 to = "lighthouse"
-pos = [4, 5]
+pos = [6, 8]
 
 [[warps]]
 at = [47, 49]

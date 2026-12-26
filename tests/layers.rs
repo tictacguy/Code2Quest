@@ -146,9 +146,9 @@ fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
 
     // Grandpa's door in the lighthouse stays shut: it is a door to look at, not a way in.
     let m = c.map("lighthouse_gran");
-    assert_eq!(c.tile(m.tile_at(5, 2).unwrap()).id, "door_gramps");
+    assert_eq!(c.tile(m.tile_at(7, 2).unwrap()).id, "door_gramps");
     assert!(
-        !c.walk_at(|x, y| m.tile_at(x, y), 5, 2),
+        !c.walk_at(|x, y| m.tile_at(x, y), 7, 2),
         "a shut door is not a way in"
     );
 }

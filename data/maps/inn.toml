@@ -15,7 +15,7 @@ exit = { at = [0, 0], to = "thornwick", pos = [10, 32] }
 grid = '''
 ####################
 ##pco#w#o######HIJ##
-#e...0....ABC#a...a#
+#e...0...kABC#a...a#
 #G=~)0...KDEF#.123.#
 #.ss...........789.#
 #1223..............#
@@ -47,7 +47,8 @@ grid = '''
 "H" = "hearth_mugs_l"
 "I" = "hearth_mugs_c"
 "J" = "hearth_mugs_r"
-"K" = "stair_rug_side"
+"K" = "stair_rug_up_s"
+"k" = "stair_rug_up_n"
 "M" = "table_long_s"
 "N" = "table_long_n"
 "P" = "plant"
@@ -75,6 +76,11 @@ grid = '''
 
 [[warps]]
 at = [10, 3]
+to = "inn_upstairs"
+pos = [9, 3]
+
+[[warps]]
+at = [10, 2]
 to = "inn_upstairs"
 pos = [9, 3]
 
