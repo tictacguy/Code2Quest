@@ -97,7 +97,8 @@ fn a_step_two_cells_tall_is_taken_from_either() {
 
 #[test]
 fn people_take_the_stair_from_its_side_too() {
-    // Nobody walks onto a door, so the stair leads nowhere here: its first step is a cell.
+    // Nobody walks onto a door, so the lower half of the step leads nowhere here: only its upper
+    // half is one.
     let c = load(|p, t| match p {
         "data/maps/inn.toml" => t.replacen("at = [10, 3]", "at = [10, 2]", 1),
         _ => t.to_string(),

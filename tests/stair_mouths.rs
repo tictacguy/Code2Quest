@@ -4,8 +4,9 @@
 //! covers two, and each of them leads onto the stair. The door to Grandpa's room in the
 //! lighthouse has its rug below, as wide as the door. The cells under the rug are open ground,
 //! whatever the story has changed in the room, and nobody and nothing stands there; the party
-//! lands on one of them coming back from the other floor. The cells past the rug are open too,
-//! and one walks from the rug to every other way in. The stone stairs of the dungeons are not
+//! lands on one of them coming back from the other floor, or just past it where a scene waits on
+//! the rug. The cell past the rug is open too (the lower one, where it covers two: furniture may
+//! stand along the wall), and one walks from the rug to every other way in. The stone stairs of the dungeons are not
 //! rooms' and stay out of this.
 
 use code2quest::assets::Assets;
@@ -138,19 +139,6 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
             let mut say = |at: Cell, what: String| {
                 out.insert(format!("{id} {at:?}: {what}"));
             };
-            for r in 0..rooms.len() {
-                let when = if r == 0 { "" } else { ", as the story goes on" };
-                let t = name(r, at);
-                if !open(r, at) {
-                    say(at, format!("the mouth of a stair is shut by {t}{when}"));
-                } else if !t.starts_with(rug) {
-                    say(at, format!("the mouth of a stair has {t}, not a rug{when}"));
-                }
-                if !open(r, past) {
-                    let t = name(r, past);
-                    say(past, format!("{t} is right by the rug of a stair{when}"));
-                }
-            }
             // The other cell of a step two cells tall, which leads to the same place.
             let leads = |w: Option<&Warp>| w.map(|w| (w.to.clone(), w.pos));
             let other = |dy: i32| {
@@ -167,6 +155,19 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
                 Some(next)
             };
             let [above, below] = [-1, 1].map(other);
+            for r in 0..rooms.len() {
+                let when = if r == 0 { "" } else { ", as the story goes on" };
+                let t = name(r, at);
+                if !open(r, at) {
+                    say(at, format!("the mouth of a stair is shut by {t}{when}"));
+                } else if !t.starts_with(rug) {
+                    say(at, format!("the mouth of a stair has {t}, not a rug{when}"));
+                }
+                if below.is_none() && !open(r, past) {
+                    let t = name(r, past);
+                    say(past, format!("{t} is right by the rug of a stair{when}"));
+                }
+            }
             // The rug against the step, once for the two cells.
             let side = |at: Cell, rows| {
                 let t = tile(0, at.0, at.1).filter(|t| c.tile(*t).id.starts_with(rug))?;
@@ -226,7 +227,9 @@ fn wrong((c, art): &(Content, Art), rug: &str) -> Vec<String> {
                 above.map(|_| (at.0, at.1 - 1)),
                 below.map(|_| (at.0, at.1 + 1)),
             ];
-            let lands = |p: Cell| p == at || twins.contains(&Some(p));
+            let waits = m.def.triggers.iter().any(|t| t.at.contains(&at));
+            let low = below.map_or(past, |_| (past.0, past.1 + 1));
+            let lands = |p: Cell| p == at || twins.contains(&Some(p)) || (waits && p == low);
             if !back.iter().any(|b| b.to == *id && lands(b.pos)) {
                 say(at, format!("coming back from {} lands elsewhere", w.to));
             }
@@ -265,10 +268,11 @@ fn at_the_inn(rug: &str, more: &str) -> Vec<String> {
 #[test]
 fn what_is_wrong_at_a_stair_is_told_with_its_map_and_cell() {
     assert_eq!(at_the_inn(RUG, ""), [""; 0]);
-    let said = at_the_inn("another", "");
-    assert!(
-        said.len() == 1 && said[0].starts_with("inn (9, 3): the mouth of a stair has "),
-        "{said:?}"
+    let another =
+        |y, half| format!("inn (9, {y}): the mouth of a stair has stair_rug_up_{half}, not a rug");
+    assert_eq!(
+        at_the_inn("another", ""),
+        [another(2, "n"), another(3, "s")]
     );
     let patch = |at: &str| {
         format!("[[patches]]\nat = {at}\ntile = \"barrel\"\nwhen = [\"flag:met_hal\"]\n")
