@@ -2,7 +2,7 @@
 
 What changed in each version, as a player sees it.
 
-## 0.1.3.1 (2026-12-25)
+## 0.1.3.1 (2026-12-26)
 
 New drawings for the places you know: the lighthouse, Saltmere, Thornwick and Reedholm. The story is the one of 0.1.3.
 
