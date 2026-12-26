@@ -36,7 +36,7 @@ kkkkkjZ######
 ";" = "lh_floor_flag_e"
 "S" = "stair_round_w"
 "E" = "stair_round_e"
-"_" = "stair_rug_side"
+"_" = "stair_rug_round"
 "m" = "rug"
 "A" = "lh_living_top"
 "Y" = "lh_living_top_e"

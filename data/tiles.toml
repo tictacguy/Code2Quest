@@ -7409,11 +7409,13 @@ wind = true
 
 # ---- interiors at the scale of the people (tools/art/furnish.py) ----
 # The stairs up: three cells along the back wall and two deep, rising east into the corner. The
-# west column is the foot, walked on, where the warp goes; the rest is the flight itself.
+# west column is the foot, both cells walked on from the west, where the warps go; the rest is the
+# flight itself.
 [[tile]]
 id = "stair_up_w_n"
 sprite = "stair_up_w_n"
 walk = true
+enter_from = "left"
 encounter = 0.0
 glyph = "<"
 color = "tan"
@@ -7476,6 +7478,7 @@ shadow = false
 id = "stair_down_w_n"
 sprite = "stair_down_w_n"
 walk = true
+enter_from = "left"
 encounter = 0.0
 glyph = ">"
 color = "tan"
@@ -7746,7 +7749,8 @@ ground = "carpet_c"
 [[tile]]
 id = "stair_down_round_w_n"
 sprite = "stair_down_round_w_n"
-walk = false
+walk = true
+enter_from = "left"
 encounter = 0.0
 glyph = ">"
 color = "tan"
@@ -7794,8 +7798,8 @@ color = "red"
 layer = "floor"
 
 [[tile]]
-id = "stair_rug_side"
-sprite = "stair_rug_side"
+id = "stair_rug_up_n"
+sprite = "stair_rug_up_n"
 walk = true
 encounter = 0
 glyph = "_"
@@ -7803,8 +7807,8 @@ color = "red"
 layer = "floor"
 
 [[tile]]
-id = "stair_rug_l"
-sprite = "stair_rug_l"
+id = "stair_rug_up_s"
+sprite = "stair_rug_up_s"
 walk = true
 encounter = 0
 glyph = "_"
@@ -7812,8 +7816,8 @@ color = "red"
 layer = "floor"
 
 [[tile]]
-id = "stair_rug_c"
-sprite = "stair_rug_c"
+id = "stair_rug_down_n"
+sprite = "stair_rug_down_n"
 walk = true
 encounter = 0
 glyph = "_"
@@ -7821,8 +7825,17 @@ color = "red"
 layer = "floor"
 
 [[tile]]
-id = "stair_rug_r"
-sprite = "stair_rug_r"
+id = "stair_rug_down_s"
+sprite = "stair_rug_down_s"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_round"
+sprite = "stair_rug_round"
 walk = true
 encounter = 0
 glyph = "_"

@@ -15,7 +15,7 @@ exit = { at = [0, 0], to = "thornwick", pos = [72, 31] }
 grid = '''
 ##################
 ###o#####o#####o##
-#[].[][kk.aBc#].x#
+#[].[][kkgaBc#].x#
 #{===}s0.Adef#..k#
 #x..............s#
 #0ttbxu..0bbtbx0x#
@@ -29,7 +29,8 @@ grid = '''
 "." = "floor_wood"
 "0" = "barrel"
 "=" = "counter"
-"A" = "stair_rug_side"
+"A" = "stair_rug_down_s"
+"g" = "stair_rug_down_n"
 "B" = "stair_down_m_n"
 "[" = "shelf_pantry_floor"
 "]" = "shelf_crockery_floor"
@@ -51,6 +52,11 @@ grid = '''
 
 [[warps]]
 at = [10, 3]
+to = "shop_cellar"
+pos = [5, 2]
+
+[[warps]]
+at = [10, 2]
 to = "shop_cellar"
 pos = [5, 2]
 

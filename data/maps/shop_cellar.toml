@@ -11,7 +11,7 @@ music = "town"
 
 grid = '''
 WWWWWWWWWWWWWW
-W[[kk,ABCW,,,W
+W[[kkgABCW,,,W
 W,,,,GDEFW,,,W
 W0,,,,,,,,,,,W
 Ws,,,,,,,,,,,W
@@ -28,7 +28,8 @@ WWWWWWWWWWWWWW
 "D" = "stair_up_w_s"
 "E" = "stair_up_m_s"
 "F" = "stair_up_e_s"
-"G" = "stair_rug_side"
+"G" = "stair_rug_up_s"
+"g" = "stair_rug_up_n"
 "W" = "wall_stone"
 "[" = "shelf"
 "k" = "keg_rack"
@@ -37,6 +38,11 @@ WWWWWWWWWWWWWW
 
 [[warps]]
 at = [6, 2]
+to = "shop"
+pos = [9, 3]
+
+[[warps]]
+at = [6, 1]
 to = "shop"
 pos = [9, 3]
 

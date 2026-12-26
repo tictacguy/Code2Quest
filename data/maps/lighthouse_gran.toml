@@ -12,7 +12,7 @@ grid = '''
 #############
 #############
 ###ARNRGsY###
-##D...._.)(##
+##D...._q)(##
 #||!....p><P#
 #H.=.123....#
 #b..L456....#
@@ -30,7 +30,8 @@ grid = '''
 "(" = "stair_down_round_e_n"
 "=" = "sea_chest"
 "_" = "stair_rug"
-"p" = "stair_rug_side"
+"p" = "stair_rug_down_s"
+"q" = "stair_rug_down_n"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_sleep_top"
@@ -69,6 +70,12 @@ to = "lighthouse_attic"
 pos = [7, 4]
 when = ["flag:saw_family"]
 blocked = "I have to find the others first."
+
+# The stairs down again, from the other cell of the rug beside them.
+[[warps]]
+at = [9, 3]
+to = "lighthouse_parents"
+pos = [6, 2]
 
 # Bedtime: Gran is asleep.
 [[patches]]

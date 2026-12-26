@@ -252,17 +252,19 @@ fn the_story_keeps_its_places() {
 fn every_way_to_the_stairs_in_grandpas_room_passes_its_scenes() {
     let c = content();
     let m = c.map("lighthouse_attic");
-    let stairs = m
+    let stairs: Vec<(i32, i32)> = m
         .def
         .warps
         .iter()
-        .find(|w| w.to == "lighthouse_gran")
-        .expect("the stairs down")
-        .at;
+        .filter(|w| w.to == "lighthouse_gran")
+        .map(|w| w.at)
+        .collect();
+    assert_eq!(stairs, [(9, 4), (9, 3)], "both cells of the first step");
     let flags = ["bedtime", "massacre", "saw_family", "door_seen"];
-    let (x, y) = stairs;
-    let beside: Vec<(i32, i32)> = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
-        .into_iter()
+    let beside: Vec<(i32, i32)> = stairs
+        .iter()
+        .flat_map(|&(x, y)| [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+        .filter(|p| !stairs.contains(p))
         .filter(|&p| walk(&c, "lighthouse_attic", &flags, p))
         .collect();
     assert!(!beside.is_empty(), "the stairs are reached");

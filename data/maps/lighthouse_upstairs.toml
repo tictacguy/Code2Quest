@@ -11,7 +11,7 @@ grid = '''
 #############
 #############
 ###AH.pSEY###
-##dlb....)(##
+##dlb...q)(##
 #...=...p><R#
 #n..........#
 #....12....x#
@@ -30,7 +30,8 @@ grid = '''
 ")" = "stair_down_round_w_n"
 "(" = "stair_down_round_e_n"
 "=" = "sea_chest"
-"p" = "stair_rug_side"
+"p" = "stair_rug_down_s"
+"q" = "stair_rug_down_n"
 "b" = "bed"
 "H" = "bed_head"
 "A" = "lh_stairs_top"
@@ -51,6 +52,11 @@ grid = '''
 
 [[warps]]
 at = [9, 4]
+to = "lighthouse"
+pos = [6, 2]
+
+[[warps]]
+at = [9, 3]
 to = "lighthouse"
 pos = [6, 2]
 
