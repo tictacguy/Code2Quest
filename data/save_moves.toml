@@ -84,6 +84,3036 @@ from = [1, 4, 1, 4]
 to = [5, 8]
 layout = 7
 
+# Layout 8: maps redrawn in 0.1.3.1, where whoever saved in 0.1.3 stays where they were unless
+# their cell has been closed. `tests/kept_places.rs` names any closed cell without a row here.
+
+# Layout 8: Thornwick, its lanes and gardens and the rooms of its houses. Each house has its own
+# group, and a row covers closed cells only.
+[[move]]
+map = "inn"
+from = [1, 2, 1, 2]
+to = [1, 4]
+
+[[move]]
+map = "inn"
+from = [4, 6, 4, 6]
+to = [5, 6]
+
+[[move]]
+map = "inn"
+from = [4, 7, 4, 7]
+to = [5, 7]
+
+[[move]]
+map = "inn"
+from = [9, 8, 9, 8]
+to = [8, 8]
+
+[[move]]
+map = "inn"
+from = [11, 8, 11, 8]
+to = [10, 8]
+
+[[move]]
+map = "inn_upstairs"
+from = [2, 5, 2, 6]
+to = [2, 4]
+
+[[move]]
+map = "inn_upstairs"
+from = [3, 5, 3, 6]
+to = [3, 4]
+
+[[move]]
+map = "inn_upstairs"
+from = [4, 5, 4, 6]
+to = [4, 4]
+
+[[move]]
+map = "inn_upstairs"
+from = [5, 6, 6, 6]
+to = [6, 7]
+
+[[move]]
+map = "inn_upstairs"
+from = [6, 2, 6, 2]
+to = [6, 3]
+
+[[move]]
+map = "inn_upstairs"
+from = [1, 5, 1, 5]
+to = [1, 4]
+
+[[move]]
+map = "inn_upstairs"
+from = [5, 5, 5, 5]
+to = [5, 4]
+
+[[move]]
+map = "inn_upstairs"
+from = [6, 5, 6, 5]
+to = [6, 4]
+
+[[move]]
+map = "inn_upstairs"
+from = [7, 5, 7, 5]
+to = [8, 5]
+
+[[move]]
+map = "inn_upstairs"
+from = [7, 6, 7, 6]
+to = [8, 6]
+
+[[move]]
+map = "shop"
+from = [6, 2, 6, 3]
+to = [6, 4]
+
+[[move]]
+map = "shop"
+from = [7, 2, 8, 2]
+to = [9, 2]
+
+[[move]]
+map = "shop"
+from = [7, 3, 7, 3]
+to = [8, 3]
+
+[[move]]
+map = "shop"
+from = [1, 4, 1, 4]
+to = [2, 4]
+
+[[move]]
+map = "shop"
+from = [1, 5, 1, 5]
+to = [1, 6]
+
+[[move]]
+map = "shop"
+from = [2, 5, 2, 5]
+to = [2, 4]
+
+[[move]]
+map = "shop"
+from = [3, 5, 3, 5]
+to = [3, 4]
+
+[[move]]
+map = "shop"
+from = [4, 5, 4, 5]
+to = [4, 4]
+
+[[move]]
+map = "shop"
+from = [5, 5, 5, 5]
+to = [5, 4]
+
+[[move]]
+map = "shop"
+from = [9, 5, 9, 5]
+to = [8, 5]
+
+[[move]]
+map = "shop"
+from = [10, 5, 10, 5]
+to = [10, 4]
+
+[[move]]
+map = "shop"
+from = [2, 7, 2, 7]
+to = [2, 6]
+
+[[move]]
+map = "shop"
+from = [3, 7, 3, 7]
+to = [3, 6]
+
+[[move]]
+map = "shop"
+from = [4, 7, 4, 7]
+to = [4, 6]
+
+[[move]]
+map = "shop"
+from = [5, 7, 5, 7]
+to = [6, 7]
+
+[[move]]
+map = "shop"
+from = [9, 7, 9, 7]
+to = [8, 7]
+
+[[move]]
+map = "shop"
+from = [10, 7, 10, 7]
+to = [10, 6]
+
+[[move]]
+map = "shop"
+from = [11, 7, 11, 7]
+to = [11, 6]
+
+[[move]]
+map = "shop_cellar"
+from = [1, 3, 1, 3]
+to = [2, 3]
+
+[[move]]
+map = "shop_cellar"
+from = [1, 4, 1, 4]
+to = [2, 4]
+
+[[move]]
+map = "shop_cellar"
+from = [5, 5, 5, 5]
+to = [4, 5]
+
+[[move]]
+map = "ada_house"
+from = [1, 5, 2, 5]
+to = [2, 4]
+
+[[move]]
+map = "ada_house"
+from = [4, 2, 4, 2]
+to = [5, 2]
+
+[[move]]
+map = "ada_house"
+from = [6, 2, 6, 2]
+to = [5, 2]
+
+[[move]]
+map = "ada_house"
+from = [3, 5, 3, 5]
+to = [4, 5]
+
+[[move]]
+map = "ada_house"
+from = [6, 5, 6, 5]
+to = [5, 5]
+
+[[move]]
+map = "dozzo_house"
+from = [5, 2, 6, 2]
+to = [4, 2]
+
+[[move]]
+map = "dozzo_house"
+from = [7, 3, 7, 4]
+to = [7, 5]
+
+[[move]]
+map = "dozzo_house"
+from = [2, 2, 2, 2]
+to = [1, 2]
+
+[[move]]
+map = "dozzo_house"
+from = [6, 3, 6, 3]
+to = [4, 3]
+
+[[move]]
+map = "dozzo_house"
+from = [1, 4, 1, 4]
+to = [2, 4]
+
+[[move]]
+map = "cards_house"
+from = [2, 2, 2, 4]
+to = [2, 5]
+
+[[move]]
+map = "cards_house"
+from = [3, 2, 5, 2]
+to = [6, 2]
+
+[[move]]
+map = "cards_house"
+from = [1, 3, 1, 4]
+to = [1, 5]
+
+[[move]]
+map = "cards_house"
+from = [3, 3, 3, 3]
+to = [5, 3]
+
+[[move]]
+map = "cards_house"
+from = [5, 5, 5, 5]
+to = [4, 5]
+
+[[move]]
+map = "cards_house"
+from = [6, 5, 6, 5]
+to = [6, 4]
+
+[[move]]
+map = "hal_house"
+from = [5, 2, 5, 2]
+to = [4, 2]
+
+[[move]]
+map = "hal_house"
+from = [1, 3, 1, 3]
+to = [2, 3]
+
+[[move]]
+map = "hal_house"
+from = [1, 4, 1, 4]
+to = [2, 4]
+
+[[move]]
+map = "hal_house"
+from = [1, 5, 1, 5]
+to = [1, 6]
+
+[[move]]
+map = "hal_house"
+from = [2, 5, 2, 5]
+to = [2, 4]
+
+[[move]]
+map = "hal_house"
+from = [3, 5, 3, 5]
+to = [4, 5]
+
+[[move]]
+map = "hal_house"
+from = [7, 5, 7, 5]
+to = [6, 5]
+
+[[move]]
+map = "hal_house"
+from = [8, 5, 8, 5]
+to = [8, 4]
+
+[[move]]
+map = "hal_house"
+from = [9, 5, 9, 5]
+to = [9, 4]
+
+[[move]]
+map = "farm"
+from = [13, 3, 15, 3]
+to = [8, 3]
+
+[[move]]
+map = "farm"
+from = [13, 4, 15, 4]
+to = [9, 4]
+
+[[move]]
+map = "farm"
+from = [13, 5, 15, 5]
+to = [11, 7]
+
+[[move]]
+map = "farm"
+from = [2, 2, 3, 2]
+to = [4, 2]
+
+[[move]]
+map = "farm"
+from = [1, 4, 2, 4]
+to = [3, 4]
+
+[[move]]
+map = "farm"
+from = [10, 4, 11, 4]
+to = [9, 4]
+
+[[move]]
+map = "farm"
+from = [1, 5, 2, 5]
+to = [3, 5]
+
+[[move]]
+map = "farm"
+from = [9, 5, 10, 5]
+to = [9, 4]
+
+[[move]]
+map = "farm"
+from = [11, 5, 11, 6]
+to = [11, 7]
+
+[[move]]
+map = "farm"
+from = [5, 2, 5, 2]
+to = [4, 2]
+
+[[move]]
+map = "farm"
+from = [7, 2, 7, 2]
+to = [6, 2]
+
+[[move]]
+map = "farm"
+from = [11, 2, 11, 2]
+to = [8, 2]
+
+[[move]]
+map = "farm"
+from = [15, 2, 15, 2]
+to = [8, 2]
+
+[[move]]
+map = "farm"
+from = [2, 3, 2, 3]
+to = [3, 3]
+
+[[move]]
+map = "farm"
+from = [9, 3, 9, 3]
+to = [8, 3]
+
+[[move]]
+map = "farm"
+from = [11, 3, 11, 3]
+to = [8, 3]
+
+[[move]]
+map = "farm"
+from = [8, 5, 8, 5]
+to = [8, 4]
+
+[[move]]
+map = "farm"
+from = [2, 6, 2, 6]
+to = [3, 6]
+
+[[move]]
+map = "farm"
+from = [5, 6, 5, 6]
+to = [4, 6]
+
+[[move]]
+map = "farm"
+from = [6, 6, 6, 6]
+to = [6, 7]
+
+[[move]]
+map = "farm"
+from = [7, 6, 7, 6]
+to = [7, 7]
+
+[[move]]
+map = "farm"
+from = [8, 6, 8, 6]
+to = [8, 7]
+
+[[move]]
+map = "farm"
+from = [9, 6, 9, 6]
+to = [9, 7]
+
+[[move]]
+map = "farm"
+from = [13, 6, 13, 6]
+to = [11, 7]
+
+[[move]]
+map = "rook_house"
+from = [3, 3, 3, 3]
+to = [2, 3]
+
+[[move]]
+map = "rook_house"
+from = [4, 5, 4, 5]
+to = [3, 5]
+
+[[move]]
+map = "rook_house"
+from = [5, 5, 5, 5]
+to = [5, 4]
+
+[[move]]
+map = "rook_house"
+from = [6, 5, 6, 5]
+to = [6, 6]
+
+[[move]]
+map = "rook_house"
+from = [7, 5, 7, 5]
+to = [7, 4]
+
+[[move]]
+map = "hesper_house"
+from = [5, 3, 6, 3]
+to = [4, 3]
+
+[[move]]
+map = "hesper_house"
+from = [4, 2, 4, 2]
+to = [3, 2]
+
+[[move]]
+map = "hesper_house"
+from = [6, 2, 6, 2]
+to = [3, 2]
+
+[[move]]
+map = "hesper_house"
+from = [7, 3, 7, 3]
+to = [8, 3]
+
+[[move]]
+map = "hesper_house"
+from = [6, 4, 6, 4]
+to = [6, 5]
+
+[[move]]
+map = "brannock_house"
+from = [3, 2, 3, 2]
+to = [3, 3]
+
+[[move]]
+map = "brannock_house"
+from = [5, 2, 5, 2]
+to = [5, 3]
+
+[[move]]
+map = "brannock_house"
+from = [4, 3, 4, 3]
+to = [3, 3]
+
+[[move]]
+map = "school"
+from = [1, 2, 1, 2]
+to = [1, 3]
+
+[[move]]
+map = "school"
+from = [2, 2, 2, 2]
+to = [3, 2]
+
+[[move]]
+map = "school"
+from = [8, 2, 8, 2]
+to = [7, 2]
+
+[[move]]
+map = "school"
+from = [9, 2, 9, 2]
+to = [10, 2]
+
+[[move]]
+map = "school"
+from = [3, 6, 3, 6]
+to = [2, 6]
+
+[[move]]
+map = "school"
+from = [7, 6, 7, 6]
+to = [6, 6]
+
+[[move]]
+map = "aldren_house"
+from = [12, 2, 12, 3]
+to = [10, 3]
+
+[[move]]
+map = "aldren_house"
+from = [3, 2, 3, 2]
+to = [2, 2]
+
+[[move]]
+map = "aldren_house"
+from = [5, 2, 5, 2]
+to = [4, 2]
+
+[[move]]
+map = "aldren_house"
+from = [7, 2, 7, 2]
+to = [7, 3]
+
+[[move]]
+map = "aldren_house"
+from = [3, 4, 3, 4]
+to = [2, 4]
+
+[[move]]
+map = "aldren_house"
+from = [6, 4, 6, 4]
+to = [5, 4]
+
+[[move]]
+map = "aldren_house"
+from = [14, 4, 14, 4]
+to = [13, 4]
+
+[[move]]
+map = "aldren_house"
+from = [2, 5, 2, 5]
+to = [1, 5]
+
+[[move]]
+map = "aldren_house"
+from = [3, 5, 3, 5]
+to = [4, 5]
+
+[[move]]
+map = "aldren_house"
+from = [6, 5, 6, 5]
+to = [5, 5]
+
+[[move]]
+map = "aldren_house"
+from = [3, 6, 3, 6]
+to = [2, 6]
+
+[[move]]
+map = "aldren_house"
+from = [6, 6, 6, 6]
+to = [5, 6]
+
+[[move]]
+map = "aldren_house"
+from = [14, 6, 14, 6]
+to = [13, 6]
+
+[[move]]
+map = "aldren_house"
+from = [3, 7, 3, 7]
+to = [2, 7]
+
+[[move]]
+map = "aldren_house"
+from = [6, 7, 6, 7]
+to = [5, 7]
+
+[[move]]
+map = "aldren_house"
+from = [14, 7, 14, 7]
+to = [13, 7]
+
+[[move]]
+map = "aldren_house"
+from = [3, 8, 3, 8]
+to = [2, 8]
+
+[[move]]
+map = "aldren_house"
+from = [6, 8, 6, 8]
+to = [5, 8]
+
+[[move]]
+map = "thornwick"
+from = [41, 3, 42, 6]
+to = [42, 7]
+
+[[move]]
+map = "thornwick"
+from = [26, 55, 28, 56]
+to = [27, 54]
+
+[[move]]
+map = "thornwick"
+from = [36, 4, 40, 4]
+to = [35, 4]
+
+[[move]]
+map = "thornwick"
+from = [35, 5, 39, 5]
+to = [34, 5]
+
+[[move]]
+map = "thornwick"
+from = [43, 3, 43, 6]
+to = [43, 7]
+
+[[move]]
+map = "thornwick"
+from = [44, 3, 44, 6]
+to = [44, 7]
+
+[[move]]
+map = "thornwick"
+from = [47, 4, 50, 4]
+to = [51, 4]
+
+[[move]]
+map = "thornwick"
+from = [82, 4, 85, 4]
+to = [81, 4]
+
+[[move]]
+map = "thornwick"
+from = [6, 5, 9, 5]
+to = [10, 5]
+
+[[move]]
+map = "thornwick"
+from = [46, 5, 47, 6]
+to = [46, 7]
+
+[[move]]
+map = "thornwick"
+from = [48, 5, 51, 5]
+to = [52, 5]
+
+[[move]]
+map = "thornwick"
+from = [82, 5, 85, 5]
+to = [81, 5]
+
+[[move]]
+map = "thornwick"
+from = [3, 51, 4, 52]
+to = [4, 49]
+
+[[move]]
+map = "thornwick"
+from = [5, 52, 6, 53]
+to = [7, 53]
+
+[[move]]
+map = "thornwick"
+from = [29, 55, 30, 56]
+to = [30, 54]
+
+[[move]]
+map = "thornwick"
+from = [45, 4, 45, 6]
+to = [45, 7]
+
+[[move]]
+map = "thornwick"
+from = [49, 6, 51, 6]
+to = [52, 6]
+
+[[move]]
+map = "thornwick"
+from = [83, 6, 85, 6]
+to = [82, 6]
+
+[[move]]
+map = "thornwick"
+from = [39, 7, 41, 7]
+to = [42, 7]
+
+[[move]]
+map = "thornwick"
+from = [83, 7, 85, 7]
+to = [82, 7]
+
+[[move]]
+map = "thornwick"
+from = [39, 8, 41, 8]
+to = [42, 8]
+
+[[move]]
+map = "thornwick"
+from = [84, 9, 86, 9]
+to = [83, 9]
+
+[[move]]
+map = "thornwick"
+from = [3, 54, 5, 54]
+to = [6, 54]
+
+[[move]]
+map = "thornwick"
+from = [25, 54, 25, 56]
+to = [25, 53]
+
+[[move]]
+map = "thornwick"
+from = [23, 3, 23, 4]
+to = [23, 5]
+
+[[move]]
+map = "thornwick"
+from = [24, 3, 24, 4]
+to = [24, 5]
+
+[[move]]
+map = "thornwick"
+from = [25, 3, 25, 4]
+to = [25, 5]
+
+[[move]]
+map = "thornwick"
+from = [69, 3, 70, 3]
+to = [68, 3]
+
+[[move]]
+map = "thornwick"
+from = [22, 4, 22, 5]
+to = [23, 5]
+
+[[move]]
+map = "thornwick"
+from = [76, 5, 77, 5]
+to = [75, 5]
+
+[[move]]
+map = "thornwick"
+from = [78, 5, 79, 5]
+to = [80, 5]
+
+[[move]]
+map = "thornwick"
+from = [6, 6, 6, 7]
+to = [8, 7]
+
+[[move]]
+map = "thornwick"
+from = [48, 6, 48, 7]
+to = [46, 7]
+
+[[move]]
+map = "thornwick"
+from = [76, 6, 77, 6]
+to = [75, 6]
+
+[[move]]
+map = "thornwick"
+from = [78, 6, 79, 6]
+to = [80, 6]
+
+[[move]]
+map = "thornwick"
+from = [49, 7, 49, 8]
+to = [49, 9]
+
+[[move]]
+map = "thornwick"
+from = [50, 7, 51, 7]
+to = [52, 7]
+
+[[move]]
+map = "thornwick"
+from = [78, 7, 79, 7]
+to = [80, 7]
+
+[[move]]
+map = "thornwick"
+from = [84, 8, 85, 8]
+to = [83, 8]
+
+[[move]]
+map = "thornwick"
+from = [41, 9, 42, 9]
+to = [42, 8]
+
+[[move]]
+map = "thornwick"
+from = [41, 10, 42, 10]
+to = [42, 11]
+
+[[move]]
+map = "thornwick"
+from = [85, 10, 86, 10]
+to = [84, 10]
+
+[[move]]
+map = "thornwick"
+from = [85, 11, 86, 11]
+to = [84, 11]
+
+[[move]]
+map = "thornwick"
+from = [35, 12, 36, 12]
+to = [34, 12]
+
+[[move]]
+map = "thornwick"
+from = [37, 12, 38, 12]
+to = [39, 12]
+
+[[move]]
+map = "thornwick"
+from = [35, 13, 36, 13]
+to = [34, 13]
+
+[[move]]
+map = "thornwick"
+from = [37, 13, 38, 13]
+to = [39, 13]
+
+[[move]]
+map = "thornwick"
+from = [85, 20, 86, 20]
+to = [85, 19]
+
+[[move]]
+map = "thornwick"
+from = [58, 23, 59, 23]
+to = [57, 23]
+
+[[move]]
+map = "thornwick"
+from = [60, 23, 61, 23]
+to = [62, 23]
+
+[[move]]
+map = "thornwick"
+from = [58, 24, 59, 24]
+to = [57, 24]
+
+[[move]]
+map = "thornwick"
+from = [13, 40, 14, 40]
+to = [15, 40]
+
+[[move]]
+map = "thornwick"
+from = [60, 40, 61, 40]
+to = [59, 40]
+
+[[move]]
+map = "thornwick"
+from = [5, 50, 5, 51]
+to = [5, 49]
+
+[[move]]
+map = "thornwick"
+from = [3, 53, 4, 53]
+to = [7, 53]
+
+[[move]]
+map = "thornwick"
+from = [24, 54, 24, 55]
+to = [24, 53]
+
+[[move]]
+map = "thornwick"
+from = [4, 55, 5, 55]
+to = [6, 55]
+
+[[move]]
+map = "thornwick"
+from = [22, 55, 23, 55]
+to = [21, 55]
+
+[[move]]
+map = "thornwick"
+from = [37, 55, 37, 56]
+to = [37, 54]
+
+[[move]]
+map = "thornwick"
+from = [38, 55, 38, 56]
+to = [38, 54]
+
+[[move]]
+map = "thornwick"
+from = [64, 55, 64, 56]
+to = [65, 55]
+
+[[move]]
+map = "thornwick"
+from = [54, 56, 55, 56]
+to = [56, 56]
+
+[[move]]
+map = "thornwick"
+from = [50, 3, 50, 3]
+to = [51, 3]
+
+[[move]]
+map = "thornwick"
+from = [77, 3, 77, 3]
+to = [76, 3]
+
+[[move]]
+map = "thornwick"
+from = [78, 3, 78, 3]
+to = [79, 3]
+
+[[move]]
+map = "thornwick"
+from = [26, 4, 26, 4]
+to = [26, 5]
+
+[[move]]
+map = "thornwick"
+from = [27, 4, 27, 4]
+to = [27, 5]
+
+[[move]]
+map = "thornwick"
+from = [28, 4, 28, 4]
+to = [29, 4]
+
+[[move]]
+map = "thornwick"
+from = [46, 4, 46, 4]
+to = [46, 7]
+
+[[move]]
+map = "thornwick"
+from = [53, 4, 53, 4]
+to = [52, 4]
+
+[[move]]
+map = "thornwick"
+from = [54, 4, 54, 4]
+to = [54, 5]
+
+[[move]]
+map = "thornwick"
+from = [55, 4, 55, 4]
+to = [55, 5]
+
+[[move]]
+map = "thornwick"
+from = [56, 4, 56, 4]
+to = [57, 4]
+
+[[move]]
+map = "thornwick"
+from = [77, 4, 77, 4]
+to = [76, 4]
+
+[[move]]
+map = "thornwick"
+from = [78, 4, 78, 4]
+to = [79, 4]
+
+[[move]]
+map = "thornwick"
+from = [20, 5, 20, 5]
+to = [18, 5]
+
+[[move]]
+map = "thornwick"
+from = [40, 5, 40, 5]
+to = [42, 7]
+
+[[move]]
+map = "thornwick"
+from = [69, 5, 69, 5]
+to = [68, 5]
+
+[[move]]
+map = "thornwick"
+from = [70, 5, 70, 5]
+to = [70, 6]
+
+[[move]]
+map = "thornwick"
+from = [71, 5, 71, 5]
+to = [72, 5]
+
+[[move]]
+map = "thornwick"
+from = [8, 6, 8, 6]
+to = [8, 7]
+
+[[move]]
+map = "thornwick"
+from = [21, 6, 21, 6]
+to = [23, 6]
+
+[[move]]
+map = "thornwick"
+from = [35, 6, 35, 6]
+to = [34, 6]
+
+[[move]]
+map = "thornwick"
+from = [39, 6, 39, 6]
+to = [42, 7]
+
+[[move]]
+map = "thornwick"
+from = [7, 7, 7, 7]
+to = [8, 7]
+
+[[move]]
+map = "thornwick"
+from = [16, 7, 16, 7]
+to = [15, 7]
+
+[[move]]
+map = "thornwick"
+from = [36, 7, 36, 7]
+to = [34, 7]
+
+[[move]]
+map = "thornwick"
+from = [37, 7, 37, 7]
+to = [37, 9]
+
+[[move]]
+map = "thornwick"
+from = [47, 7, 47, 7]
+to = [46, 7]
+
+[[move]]
+map = "thornwick"
+from = [76, 7, 76, 7]
+to = [75, 7]
+
+[[move]]
+map = "thornwick"
+from = [77, 7, 77, 7]
+to = [77, 8]
+
+[[move]]
+map = "thornwick"
+from = [6, 8, 6, 8]
+to = [8, 8]
+
+[[move]]
+map = "thornwick"
+from = [20, 8, 20, 8]
+to = [18, 8]
+
+[[move]]
+map = "thornwick"
+from = [21, 8, 21, 8]
+to = [23, 8]
+
+[[move]]
+map = "thornwick"
+from = [35, 8, 35, 8]
+to = [34, 8]
+
+[[move]]
+map = "thornwick"
+from = [36, 8, 36, 8]
+to = [36, 9]
+
+[[move]]
+map = "thornwick"
+from = [48, 8, 48, 8]
+to = [47, 8]
+
+[[move]]
+map = "thornwick"
+from = [50, 8, 50, 8]
+to = [51, 8]
+
+[[move]]
+map = "thornwick"
+from = [6, 9, 6, 9]
+to = [6, 10]
+
+[[move]]
+map = "thornwick"
+from = [7, 9, 7, 9]
+to = [8, 9]
+
+[[move]]
+map = "thornwick"
+from = [38, 9, 38, 9]
+to = [37, 9]
+
+[[move]]
+map = "thornwick"
+from = [47, 9, 47, 9]
+to = [46, 9]
+
+[[move]]
+map = "thornwick"
+from = [7, 10, 7, 10]
+to = [6, 10]
+
+[[move]]
+map = "thornwick"
+from = [18, 10, 18, 10]
+to = [17, 10]
+
+[[move]]
+map = "thornwick"
+from = [20, 10, 20, 10]
+to = [21, 10]
+
+[[move]]
+map = "thornwick"
+from = [39, 10, 39, 10]
+to = [37, 10]
+
+[[move]]
+map = "thornwick"
+from = [47, 10, 47, 10]
+to = [46, 10]
+
+[[move]]
+map = "thornwick"
+from = [76, 10, 76, 10]
+to = [75, 10]
+
+[[move]]
+map = "thornwick"
+from = [17, 11, 17, 11]
+to = [16, 11]
+
+[[move]]
+map = "thornwick"
+from = [18, 11, 18, 11]
+to = [18, 12]
+
+[[move]]
+map = "thornwick"
+from = [20, 11, 20, 11]
+to = [21, 11]
+
+[[move]]
+map = "thornwick"
+from = [36, 11, 36, 11]
+to = [35, 11]
+
+[[move]]
+map = "thornwick"
+from = [39, 11, 39, 11]
+to = [39, 12]
+
+[[move]]
+map = "thornwick"
+from = [41, 11, 41, 11]
+to = [42, 11]
+
+[[move]]
+map = "thornwick"
+from = [76, 11, 76, 11]
+to = [75, 11]
+
+[[move]]
+map = "thornwick"
+from = [17, 12, 17, 12]
+to = [16, 12]
+
+[[move]]
+map = "thornwick"
+from = [20, 12, 20, 12]
+to = [21, 12]
+
+[[move]]
+map = "thornwick"
+from = [74, 12, 74, 12]
+to = [73, 12]
+
+[[move]]
+map = "thornwick"
+from = [76, 12, 76, 12]
+to = [77, 12]
+
+[[move]]
+map = "thornwick"
+from = [85, 12, 85, 12]
+to = [84, 12]
+
+[[move]]
+map = "thornwick"
+from = [6, 13, 6, 13]
+to = [7, 13]
+
+[[move]]
+map = "thornwick"
+from = [30, 13, 30, 13]
+to = [31, 13]
+
+[[move]]
+map = "thornwick"
+from = [77, 13, 77, 13]
+to = [76, 13]
+
+[[move]]
+map = "thornwick"
+from = [83, 13, 83, 13]
+to = [82, 13]
+
+[[move]]
+map = "thornwick"
+from = [6, 14, 6, 14]
+to = [7, 14]
+
+[[move]]
+map = "thornwick"
+from = [18, 14, 18, 14]
+to = [17, 14]
+
+[[move]]
+map = "thornwick"
+from = [28, 14, 28, 14]
+to = [27, 14]
+
+[[move]]
+map = "thornwick"
+from = [35, 14, 35, 14]
+to = [34, 14]
+
+[[move]]
+map = "thornwick"
+from = [36, 14, 36, 14]
+to = [36, 15]
+
+[[move]]
+map = "thornwick"
+from = [37, 14, 37, 14]
+to = [38, 14]
+
+[[move]]
+map = "thornwick"
+from = [40, 14, 40, 14]
+to = [39, 14]
+
+[[move]]
+map = "thornwick"
+from = [41, 14, 41, 14]
+to = [41, 13]
+
+[[move]]
+map = "thornwick"
+from = [42, 14, 42, 14]
+to = [43, 14]
+
+[[move]]
+map = "thornwick"
+from = [6, 15, 6, 15]
+to = [7, 15]
+
+[[move]]
+map = "thornwick"
+from = [42, 15, 42, 15]
+to = [43, 15]
+
+[[move]]
+map = "thornwick"
+from = [6, 16, 6, 16]
+to = [7, 16]
+
+[[move]]
+map = "thornwick"
+from = [17, 16, 17, 16]
+to = [16, 16]
+
+[[move]]
+map = "thornwick"
+from = [20, 16, 20, 16]
+to = [19, 16]
+
+[[move]]
+map = "thornwick"
+from = [21, 16, 21, 16]
+to = [21, 15]
+
+[[move]]
+map = "thornwick"
+from = [34, 16, 34, 16]
+to = [33, 16]
+
+[[move]]
+map = "thornwick"
+from = [48, 16, 48, 16]
+to = [47, 16]
+
+[[move]]
+map = "thornwick"
+from = [49, 16, 49, 16]
+to = [49, 17]
+
+[[move]]
+map = "thornwick"
+from = [50, 16, 50, 16]
+to = [50, 17]
+
+[[move]]
+map = "thornwick"
+from = [51, 16, 51, 16]
+to = [52, 16]
+
+[[move]]
+map = "thornwick"
+from = [57, 16, 57, 16]
+to = [56, 16]
+
+[[move]]
+map = "thornwick"
+from = [58, 16, 58, 16]
+to = [59, 16]
+
+[[move]]
+map = "thornwick"
+from = [77, 19, 77, 19]
+to = [76, 19]
+
+[[move]]
+map = "thornwick"
+from = [6, 20, 6, 20]
+to = [7, 20]
+
+[[move]]
+map = "thornwick"
+from = [77, 20, 77, 20]
+to = [76, 20]
+
+[[move]]
+map = "thornwick"
+from = [83, 20, 83, 20]
+to = [82, 20]
+
+[[move]]
+map = "thornwick"
+from = [84, 20, 84, 20]
+to = [84, 19]
+
+[[move]]
+map = "thornwick"
+from = [6, 21, 6, 21]
+to = [7, 21]
+
+[[move]]
+map = "thornwick"
+from = [75, 21, 75, 21]
+to = [74, 21]
+
+[[move]]
+map = "thornwick"
+from = [76, 21, 76, 21]
+to = [76, 20]
+
+[[move]]
+map = "thornwick"
+from = [77, 21, 77, 21]
+to = [78, 21]
+
+[[move]]
+map = "thornwick"
+from = [83, 21, 83, 21]
+to = [82, 21]
+
+[[move]]
+map = "thornwick"
+from = [84, 21, 84, 21]
+to = [84, 22]
+
+[[move]]
+map = "thornwick"
+from = [85, 21, 85, 21]
+to = [85, 22]
+
+[[move]]
+map = "thornwick"
+from = [86, 21, 86, 21]
+to = [86, 22]
+
+[[move]]
+map = "thornwick"
+from = [77, 22, 77, 22]
+to = [78, 22]
+
+[[move]]
+map = "thornwick"
+from = [74, 23, 74, 23]
+to = [73, 23]
+
+[[move]]
+map = "thornwick"
+from = [75, 23, 75, 23]
+to = [75, 24]
+
+[[move]]
+map = "thornwick"
+from = [77, 23, 77, 23]
+to = [78, 23]
+
+[[move]]
+map = "thornwick"
+from = [19, 24, 19, 24]
+to = [18, 24]
+
+[[move]]
+map = "thornwick"
+from = [20, 24, 20, 24]
+to = [21, 24]
+
+[[move]]
+map = "thornwick"
+from = [23, 24, 23, 24]
+to = [22, 24]
+
+[[move]]
+map = "thornwick"
+from = [24, 24, 24, 24]
+to = [25, 24]
+
+[[move]]
+map = "thornwick"
+from = [38, 24, 38, 24]
+to = [37, 24]
+
+[[move]]
+map = "thornwick"
+from = [60, 24, 60, 24]
+to = [61, 24]
+
+[[move]]
+map = "thornwick"
+from = [77, 24, 77, 24]
+to = [76, 24]
+
+[[move]]
+map = "thornwick"
+from = [79, 24, 79, 24]
+to = [79, 23]
+
+[[move]]
+map = "thornwick"
+from = [80, 24, 80, 24]
+to = [80, 23]
+
+[[move]]
+map = "thornwick"
+from = [81, 24, 81, 24]
+to = [81, 23]
+
+[[move]]
+map = "thornwick"
+from = [82, 24, 82, 24]
+to = [83, 24]
+
+[[move]]
+map = "thornwick"
+from = [58, 25, 58, 25]
+to = [57, 25]
+
+[[move]]
+map = "thornwick"
+from = [59, 25, 59, 25]
+to = [60, 25]
+
+[[move]]
+map = "thornwick"
+from = [79, 25, 79, 25]
+to = [80, 25]
+
+[[move]]
+map = "thornwick"
+from = [81, 25, 81, 25]
+to = [80, 25]
+
+[[move]]
+map = "thornwick"
+from = [28, 26, 28, 26]
+to = [27, 26]
+
+[[move]]
+map = "thornwick"
+from = [29, 26, 29, 26]
+to = [30, 26]
+
+[[move]]
+map = "thornwick"
+from = [58, 26, 58, 26]
+to = [59, 26]
+
+[[move]]
+map = "thornwick"
+from = [79, 26, 79, 26]
+to = [80, 26]
+
+[[move]]
+map = "thornwick"
+from = [28, 27, 28, 27]
+to = [27, 27]
+
+[[move]]
+map = "thornwick"
+from = [29, 27, 29, 27]
+to = [30, 27]
+
+[[move]]
+map = "thornwick"
+from = [77, 27, 77, 27]
+to = [76, 27]
+
+[[move]]
+map = "thornwick"
+from = [15, 29, 15, 29]
+to = [15, 28]
+
+[[move]]
+map = "thornwick"
+from = [16, 29, 16, 29]
+to = [16, 28]
+
+[[move]]
+map = "thornwick"
+from = [16, 30, 16, 30]
+to = [15, 30]
+
+[[move]]
+map = "thornwick"
+from = [18, 30, 18, 30]
+to = [18, 29]
+
+[[move]]
+map = "thornwick"
+from = [26, 30, 26, 30]
+to = [25, 30]
+
+[[move]]
+map = "thornwick"
+from = [29, 30, 29, 30]
+to = [28, 30]
+
+[[move]]
+map = "thornwick"
+from = [33, 30, 33, 30]
+to = [32, 30]
+
+[[move]]
+map = "thornwick"
+from = [34, 30, 34, 30]
+to = [35, 30]
+
+[[move]]
+map = "thornwick"
+from = [60, 31, 60, 31]
+to = [59, 31]
+
+[[move]]
+map = "thornwick"
+from = [62, 31, 62, 31]
+to = [61, 31]
+
+[[move]]
+map = "thornwick"
+from = [70, 31, 70, 31]
+to = [69, 31]
+
+[[move]]
+map = "thornwick"
+from = [74, 31, 74, 31]
+to = [73, 31]
+
+[[move]]
+map = "thornwick"
+from = [80, 31, 80, 31]
+to = [79, 31]
+
+[[move]]
+map = "thornwick"
+from = [35, 34, 35, 34]
+to = [34, 34]
+
+[[move]]
+map = "thornwick"
+from = [54, 34, 54, 34]
+to = [53, 34]
+
+[[move]]
+map = "thornwick"
+from = [3, 36, 3, 36]
+to = [3, 35]
+
+[[move]]
+map = "thornwick"
+from = [4, 36, 4, 36]
+to = [5, 36]
+
+[[move]]
+map = "thornwick"
+from = [20, 36, 20, 36]
+to = [19, 36]
+
+[[move]]
+map = "thornwick"
+from = [59, 36, 59, 36]
+to = [58, 36]
+
+[[move]]
+map = "thornwick"
+from = [4, 37, 4, 37]
+to = [5, 37]
+
+[[move]]
+map = "thornwick"
+from = [9, 37, 9, 37]
+to = [8, 37]
+
+[[move]]
+map = "thornwick"
+from = [10, 37, 10, 37]
+to = [11, 37]
+
+[[move]]
+map = "thornwick"
+from = [42, 37, 42, 37]
+to = [41, 37]
+
+[[move]]
+map = "thornwick"
+from = [28, 38, 28, 38]
+to = [27, 38]
+
+[[move]]
+map = "thornwick"
+from = [69, 38, 69, 38]
+to = [70, 38]
+
+[[move]]
+map = "thornwick"
+from = [13, 39, 13, 39]
+to = [13, 38]
+
+[[move]]
+map = "thornwick"
+from = [14, 39, 14, 39]
+to = [15, 39]
+
+[[move]]
+map = "thornwick"
+from = [23, 39, 23, 39]
+to = [22, 39]
+
+[[move]]
+map = "thornwick"
+from = [28, 39, 28, 39]
+to = [27, 39]
+
+[[move]]
+map = "thornwick"
+from = [31, 39, 31, 39]
+to = [32, 39]
+
+[[move]]
+map = "thornwick"
+from = [34, 39, 34, 39]
+to = [33, 39]
+
+[[move]]
+map = "thornwick"
+from = [35, 39, 35, 39]
+to = [35, 40]
+
+[[move]]
+map = "thornwick"
+from = [36, 39, 36, 39]
+to = [36, 40]
+
+[[move]]
+map = "thornwick"
+from = [37, 39, 37, 39]
+to = [38, 39]
+
+[[move]]
+map = "thornwick"
+from = [52, 39, 52, 39]
+to = [51, 39]
+
+[[move]]
+map = "thornwick"
+from = [53, 39, 53, 39]
+to = [53, 40]
+
+[[move]]
+map = "thornwick"
+from = [54, 39, 54, 39]
+to = [55, 39]
+
+[[move]]
+map = "thornwick"
+from = [69, 39, 69, 39]
+to = [69, 40]
+
+[[move]]
+map = "thornwick"
+from = [70, 39, 70, 39]
+to = [71, 39]
+
+[[move]]
+map = "thornwick"
+from = [25, 40, 25, 40]
+to = [24, 40]
+
+[[move]]
+map = "thornwick"
+from = [28, 40, 28, 40]
+to = [27, 40]
+
+[[move]]
+map = "thornwick"
+from = [40, 40, 40, 40]
+to = [41, 40]
+
+[[move]]
+map = "thornwick"
+from = [62, 40, 62, 40]
+to = [63, 40]
+
+[[move]]
+map = "thornwick"
+from = [17, 41, 17, 41]
+to = [16, 41]
+
+[[move]]
+map = "thornwick"
+from = [60, 41, 60, 41]
+to = [60, 42]
+
+[[move]]
+map = "thornwick"
+from = [61, 41, 61, 41]
+to = [61, 42]
+
+[[move]]
+map = "thornwick"
+from = [62, 41, 62, 41]
+to = [63, 41]
+
+[[move]]
+map = "thornwick"
+from = [27, 42, 27, 42]
+to = [26, 42]
+
+[[move]]
+map = "thornwick"
+from = [28, 42, 28, 42]
+to = [28, 41]
+
+[[move]]
+map = "thornwick"
+from = [57, 42, 57, 42]
+to = [56, 42]
+
+[[move]]
+map = "thornwick"
+from = [49, 43, 49, 43]
+to = [48, 43]
+
+[[move]]
+map = "thornwick"
+from = [37, 45, 37, 45]
+to = [38, 45]
+
+[[move]]
+map = "thornwick"
+from = [48, 45, 48, 45]
+to = [47, 45]
+
+[[move]]
+map = "thornwick"
+from = [66, 45, 66, 45]
+to = [65, 45]
+
+[[move]]
+map = "thornwick"
+from = [31, 46, 31, 46]
+to = [30, 46]
+
+[[move]]
+map = "thornwick"
+from = [38, 46, 38, 46]
+to = [37, 46]
+
+[[move]]
+map = "thornwick"
+from = [6, 47, 6, 47]
+to = [5, 47]
+
+[[move]]
+map = "thornwick"
+from = [38, 47, 38, 47]
+to = [37, 47]
+
+[[move]]
+map = "thornwick"
+from = [51, 47, 51, 47]
+to = [50, 47]
+
+[[move]]
+map = "thornwick"
+from = [52, 47, 52, 47]
+to = [53, 47]
+
+[[move]]
+map = "thornwick"
+from = [60, 47, 60, 47]
+to = [61, 47]
+
+[[move]]
+map = "thornwick"
+from = [82, 47, 82, 47]
+to = [81, 47]
+
+[[move]]
+map = "thornwick"
+from = [83, 47, 83, 47]
+to = [83, 46]
+
+[[move]]
+map = "thornwick"
+from = [84, 47, 84, 47]
+to = [85, 47]
+
+[[move]]
+map = "thornwick"
+from = [4, 50, 4, 50]
+to = [4, 49]
+
+[[move]]
+map = "thornwick"
+from = [6, 51, 6, 51]
+to = [5, 49]
+
+[[move]]
+map = "thornwick"
+from = [17, 51, 17, 51]
+to = [16, 51]
+
+[[move]]
+map = "thornwick"
+from = [14, 52, 14, 52]
+to = [15, 52]
+
+[[move]]
+map = "thornwick"
+from = [14, 53, 14, 53]
+to = [15, 53]
+
+[[move]]
+map = "thornwick"
+from = [42, 53, 42, 53]
+to = [41, 53]
+
+[[move]]
+map = "thornwick"
+from = [12, 54, 12, 54]
+to = [12, 55]
+
+[[move]]
+map = "thornwick"
+from = [13, 54, 13, 54]
+to = [14, 54]
+
+[[move]]
+map = "thornwick"
+from = [22, 54, 22, 54]
+to = [21, 54]
+
+[[move]]
+map = "thornwick"
+from = [23, 54, 23, 54]
+to = [23, 53]
+
+[[move]]
+map = "thornwick"
+from = [28, 54, 28, 54]
+to = [27, 54]
+
+[[move]]
+map = "thornwick"
+from = [29, 54, 29, 54]
+to = [30, 54]
+
+[[move]]
+map = "thornwick"
+from = [16, 55, 16, 55]
+to = [15, 55]
+
+[[move]]
+map = "thornwick"
+from = [17, 55, 17, 55]
+to = [17, 54]
+
+[[move]]
+map = "thornwick"
+from = [18, 55, 18, 55]
+to = [19, 55]
+
+[[move]]
+map = "thornwick"
+from = [31, 55, 31, 55]
+to = [31, 54]
+
+[[move]]
+map = "thornwick"
+from = [32, 55, 32, 55]
+to = [33, 55]
+
+[[move]]
+map = "thornwick"
+from = [50, 55, 50, 55]
+to = [49, 55]
+
+[[move]]
+map = "thornwick"
+from = [51, 55, 51, 55]
+to = [51, 54]
+
+[[move]]
+map = "thornwick"
+from = [54, 55, 54, 55]
+to = [54, 54]
+
+[[move]]
+map = "thornwick"
+from = [61, 55, 61, 55]
+to = [61, 54]
+
+[[move]]
+map = "thornwick"
+from = [62, 55, 62, 55]
+to = [62, 54]
+
+[[move]]
+map = "thornwick"
+from = [18, 56, 18, 56]
+to = [19, 56]
+
+[[move]]
+map = "thornwick"
+from = [36, 56, 36, 56]
+to = [36, 54]
+
+[[move]]
+map = "thornwick"
+from = [39, 56, 39, 56]
+to = [39, 54]
+
+[[move]]
+map = "thornwick"
+from = [63, 56, 63, 56]
+to = [63, 54]
+
+[[move]]
+map = "thornwick"
+from = [65, 56, 65, 56]
+to = [65, 55]
+
+# Layout 8: the keep of Reedholm.
+[[move]]
+map = "reedholm_keep"
+from = [1, 1, 1, 1]
+to = [1, 2]
+
+[[move]]
+map = "reedholm_keep"
+from = [2, 1, 2, 1]
+to = [3, 1]
+
+[[move]]
+map = "reedholm_keep"
+from = [5, 1, 5, 1]
+to = [6, 1]
+
+[[move]]
+map = "reedholm_keep"
+from = [21, 1, 21, 1]
+to = [20, 1]
+
+[[move]]
+map = "reedholm_keep"
+from = [23, 1, 23, 1]
+to = [22, 1]
+
+[[move]]
+map = "reedholm_keep"
+from = [24, 1, 24, 1]
+to = [25, 1]
+
+[[move]]
+map = "reedholm_keep"
+from = [6, 2, 6, 2]
+to = [5, 2]
+
+[[move]]
+map = "reedholm_keep"
+from = [2, 3, 2, 3]
+to = [1, 3]
+
+[[move]]
+map = "reedholm_keep"
+from = [3, 3, 3, 3]
+to = [4, 3]
+
+[[move]]
+map = "reedholm_keep"
+from = [1, 9, 1, 9]
+to = [2, 9]
+
+[[move]]
+map = "reedholm_keep"
+from = [4, 11, 4, 11]
+to = [4, 12]
+
+[[move]]
+map = "reedholm_keep"
+from = [24, 11, 24, 11]
+to = [24, 12]
+
+[[move]]
+map = "reedholm_keep"
+from = [7, 12, 7, 12]
+to = [6, 12]
+
+[[move]]
+map = "reedholm_keep"
+from = [24, 14, 24, 14]
+to = [23, 14]
+
+[[move]]
+map = "reedholm_keep"
+from = [25, 14, 25, 14]
+to = [26, 14]
+
+[[move]]
+map = "reedholm_keep"
+from = [24, 15, 24, 15]
+to = [23, 15]
+
+[[move]]
+map = "reedholm_keep"
+from = [25, 15, 25, 15]
+to = [26, 15]
+
+[[move]]
+map = "reedholm_keep"
+from = [6, 19, 6, 19]
+to = [5, 19]
+
+[[move]]
+map = "reedholm_keep"
+from = [21, 19, 21, 19]
+to = [22, 19]
+
+[[move]]
+map = "reedholm_keep"
+from = [23, 19, 23, 19]
+to = [22, 19]
+
+[[move]]
+map = "reedholm_keep"
+from = [25, 19, 25, 19]
+to = [24, 19]
+
+[[move]]
+map = "reedholm_keep"
+from = [27, 19, 27, 19]
+to = [27, 20]
+
+[[move]]
+map = "reedholm_keep"
+from = [1, 20, 1, 20]
+to = [2, 20]
+
+[[move]]
+map = "reedholm_keep"
+from = [21, 20, 21, 20]
+to = [22, 20]
+
+[[move]]
+map = "reedholm_keep"
+from = [23, 20, 23, 20]
+to = [22, 20]
+
+[[move]]
+map = "reedholm_keep"
+from = [25, 20, 25, 20]
+to = [24, 20]
+
+[[move]]
+map = "reedholm_keep"
+from = [7, 26, 7, 26]
+to = [6, 26]
+
+[[move]]
+map = "reedholm_keep"
+from = [21, 26, 21, 26]
+to = [21, 25]
+
+[[move]]
+map = "reedholm_keep"
+from = [22, 26, 22, 26]
+to = [23, 26]
+
+[[move]]
+map = "reedholm_keep"
+from = [1, 28, 1, 28]
+to = [1, 29]
+
+[[move]]
+map = "reedholm_keep"
+from = [2, 28, 2, 28]
+to = [3, 28]
+
+[[move]]
+map = "reedholm_keep"
+from = [6, 28, 6, 28]
+to = [5, 28]
+
+[[move]]
+map = "reedholm_keep"
+from = [7, 28, 7, 28]
+to = [7, 29]
+
+[[move]]
+map = "reedholm_keep"
+from = [21, 28, 21, 28]
+to = [22, 28]
+
+[[move]]
+map = "reedholm_keep"
+from = [24, 28, 24, 28]
+to = [25, 28]
+
+[[move]]
+map = "reedholm_keep"
+from = [21, 29, 21, 29]
+to = [22, 29]
+
+[[move]]
+map = "reedholm_keep"
+from = [27, 29, 27, 29]
+to = [26, 29]
+
+[[move]]
+map = "reedholm_keep"
+from = [7, 31, 7, 31]
+to = [6, 31]
+
+[[move]]
+map = "reedholm_keep"
+from = [3, 33, 3, 33]
+to = [4, 33]
+
+# Layout 8: Saltmere.
+[[move]]
+map = "saltmere"
+from = [75, 9, 75, 9]
+to = [74, 9]
+
+[[move]]
+map = "saltmere"
+from = [50, 10, 50, 10]
+to = [50, 9]
+
+[[move]]
+map = "saltmere"
+from = [72, 10, 72, 10]
+to = [71, 10]
+
+[[move]]
+map = "saltmere"
+from = [48, 11, 48, 11]
+to = [47, 11]
+
+[[move]]
+map = "saltmere"
+from = [68, 11, 68, 11]
+to = [67, 11]
+
+[[move]]
+map = "saltmere"
+from = [72, 11, 72, 11]
+to = [71, 11]
+
+[[move]]
+map = "saltmere"
+from = [49, 12, 49, 12]
+to = [50, 12]
+
+[[move]]
+map = "saltmere"
+from = [68, 12, 68, 12]
+to = [67, 12]
+
+[[move]]
+map = "saltmere"
+from = [73, 12, 73, 12]
+to = [73, 11]
+
+[[move]]
+map = "saltmere"
+from = [53, 13, 53, 13]
+to = [53, 12]
+
+[[move]]
+map = "saltmere"
+from = [54, 13, 54, 13]
+to = [53, 12]
+
+[[move]]
+map = "saltmere"
+from = [56, 13, 56, 13]
+to = [56, 12]
+
+[[move]]
+map = "saltmere"
+from = [69, 13, 69, 13]
+to = [69, 12]
+
+[[move]]
+map = "saltmere"
+from = [51, 14, 51, 14]
+to = [51, 15]
+
+[[move]]
+map = "saltmere"
+from = [54, 14, 54, 14]
+to = [53, 15]
+
+[[move]]
+map = "saltmere"
+from = [55, 14, 55, 14]
+to = [56, 15]
+
+[[move]]
+map = "saltmere"
+from = [56, 14, 56, 14]
+to = [56, 15]
+
+[[move]]
+map = "saltmere"
+from = [75, 15, 75, 15]
+to = [75, 14]
+
+[[move]]
+map = "saltmere"
+from = [70, 17, 70, 17]
+to = [69, 17]
+
+[[move]]
+map = "saltmere"
+from = [52, 18, 52, 18]
+to = [51, 18]
+
+[[move]]
+map = "saltmere"
+from = [70, 18, 70, 18]
+to = [69, 18]
+
+[[move]]
+map = "saltmere"
+from = [53, 19, 53, 19]
+to = [53, 20]
+
+[[move]]
+map = "saltmere"
+from = [54, 19, 54, 19]
+to = [55, 19]
+
+[[move]]
+map = "saltmere"
+from = [68, 19, 68, 19]
+to = [68, 18]
+
+[[move]]
+map = "saltmere"
+from = [69, 19, 69, 19]
+to = [69, 18]
+
+[[move]]
+map = "saltmere"
+from = [72, 19, 72, 19]
+to = [72, 18]
+
+[[move]]
+map = "saltmere"
+from = [73, 19, 73, 19]
+to = [73, 18]
+
+[[move]]
+map = "saltmere"
+from = [68, 20, 68, 20]
+to = [67, 20]
+
+[[move]]
+map = "saltmere"
+from = [72, 20, 72, 20]
+to = [71, 20]
+
+[[move]]
+map = "saltmere"
+from = [44, 21, 44, 21]
+to = [43, 21]
+
+[[move]]
+map = "saltmere"
+from = [54, 21, 54, 21]
+to = [53, 21]
+
+[[move]]
+map = "saltmere"
+from = [68, 21, 68, 21]
+to = [67, 21]
+
+[[move]]
+map = "saltmere"
+from = [72, 21, 72, 21]
+to = [71, 21]
+
+[[move]]
+map = "saltmere"
+from = [44, 22, 44, 22]
+to = [43, 22]
+
+[[move]]
+map = "saltmere"
+from = [53, 22, 53, 22]
+to = [53, 21]
+
+[[move]]
+map = "saltmere"
+from = [68, 22, 68, 22]
+to = [67, 22]
+
+[[move]]
+map = "saltmere"
+from = [72, 22, 72, 22]
+to = [71, 22]
+
+[[move]]
+map = "saltmere"
+from = [48, 23, 48, 23]
+to = [48, 22]
+
+[[move]]
+map = "saltmere"
+from = [53, 23, 53, 23]
+to = [54, 23]
+
+[[move]]
+map = "saltmere"
+from = [62, 23, 62, 23]
+to = [62, 22]
+
+[[move]]
+map = "saltmere"
+from = [68, 23, 68, 23]
+to = [67, 23]
+
+[[move]]
+map = "saltmere"
+from = [72, 23, 72, 23]
+to = [71, 23]
+
+[[move]]
+map = "saltmere"
+from = [47, 24, 47, 24]
+to = [47, 23]
+
+[[move]]
+map = "saltmere"
+from = [62, 24, 62, 24]
+to = [61, 24]
+
+[[move]]
+map = "saltmere"
+from = [72, 24, 72, 24]
+to = [71, 24]
+
+[[move]]
+map = "saltmere"
+from = [25, 25, 25, 25]
+to = [25, 24]
+
+[[move]]
+map = "saltmere"
+from = [26, 25, 26, 25]
+to = [26, 24]
+
+[[move]]
+map = "saltmere"
+from = [27, 25, 27, 25]
+to = [27, 24]
+
+[[move]]
+map = "saltmere"
+from = [46, 25, 46, 25]
+to = [46, 24]
+
+[[move]]
+map = "saltmere"
+from = [66, 25, 66, 25]
+to = [65, 25]
+
+[[move]]
+map = "saltmere"
+from = [71, 25, 71, 25]
+to = [71, 24]
+
+[[move]]
+map = "saltmere"
+from = [11, 26, 11, 26]
+to = [12, 27]
+
+[[move]]
+map = "saltmere"
+from = [23, 26, 23, 26]
+to = [23, 25]
+
+[[move]]
+map = "saltmere"
+from = [46, 26, 46, 26]
+to = [47, 25]
+
+[[move]]
+map = "saltmere"
+from = [47, 26, 47, 26]
+to = [47, 25]
+
+[[move]]
+map = "saltmere"
+from = [70, 26, 70, 26]
+to = [69, 26]
+
+[[move]]
+map = "saltmere"
+from = [75, 26, 75, 26]
+to = [75, 25]
+
+[[move]]
+map = "saltmere"
+from = [11, 27, 11, 27]
+to = [12, 27]
+
+[[move]]
+map = "saltmere"
+from = [23, 27, 23, 27]
+to = [22, 27]
+
+[[move]]
+map = "saltmere"
+from = [29, 27, 29, 27]
+to = [29, 26]
+
+[[move]]
+map = "saltmere"
+from = [46, 27, 46, 27]
+to = [47, 27]
+
+[[move]]
+map = "saltmere"
+from = [65, 27, 65, 27]
+to = [65, 26]
+
+[[move]]
+map = "saltmere"
+from = [29, 28, 29, 28]
+to = [30, 28]
+
+[[move]]
+map = "saltmere"
+from = [46, 28, 46, 28]
+to = [47, 28]
+
+[[move]]
+map = "saltmere"
+from = [64, 28, 64, 28]
+to = [64, 27]
+
+[[move]]
+map = "saltmere"
+from = [12, 29, 12, 29]
+to = [12, 28]
+
+[[move]]
+map = "saltmere"
+from = [13, 29, 13, 29]
+to = [13, 28]
+
+[[move]]
+map = "saltmere"
+from = [29, 30, 29, 30]
+to = [29, 29]
+
+[[move]]
+map = "saltmere"
+from = [58, 30, 58, 30]
+to = [58, 29]
+
+[[move]]
+map = "saltmere"
+from = [59, 30, 59, 30]
+to = [59, 29]
+
+[[move]]
+map = "saltmere"
+from = [60, 30, 60, 30]
+to = [60, 29]
+
+[[move]]
+map = "saltmere"
+from = [62, 30, 62, 30]
+to = [62, 29]
+
+[[move]]
+map = "saltmere"
+from = [60, 31, 60, 31]
+to = [59, 31]
+
+[[move]]
+map = "saltmere"
+from = [63, 31, 63, 31]
+to = [63, 30]
+
+[[move]]
+map = "saltmere"
+from = [65, 31, 65, 31]
+to = [65, 30]
+
+[[move]]
+map = "saltmere"
+from = [61, 32, 61, 32]
+to = [61, 31]
+
+[[move]]
+map = "saltmere"
+from = [63, 32, 63, 32]
+to = [62, 32]
+
+[[move]]
+map = "saltmere"
+from = [66, 32, 66, 32]
+to = [66, 31]
+
+[[move]]
+map = "saltmere"
+from = [63, 33, 63, 33]
+to = [62, 33]
+
+[[move]]
+map = "saltmere"
+from = [66, 33, 66, 33]
+to = [65, 33]
+
+[[move]]
+map = "saltmere"
+from = [59, 34, 59, 34]
+to = [59, 33]
+
+[[move]]
+map = "saltmere"
+from = [61, 34, 61, 34]
+to = [61, 33]
+
+[[move]]
+map = "saltmere"
+from = [66, 34, 66, 34]
+to = [65, 34]
+
+[[move]]
+map = "saltmere"
+from = [59, 35, 59, 35]
+to = [60, 35]
+
+[[move]]
+map = "saltmere"
+from = [66, 35, 66, 35]
+to = [65, 35]
+
+[[move]]
+map = "saltmere"
+from = [28, 36, 28, 36]
+to = [29, 36]
+
+[[move]]
+map = "saltmere"
+from = [36, 36, 36, 36]
+to = [36, 35]
+
+[[move]]
+map = "saltmere"
+from = [58, 36, 58, 36]
+to = [59, 36]
+
+[[move]]
+map = "saltmere"
+from = [36, 37, 36, 37]
+to = [35, 37]
+
+[[move]]
+map = "saltmere"
+from = [42, 37, 42, 37]
+to = [42, 36]
+
+[[move]]
+map = "saltmere"
+from = [42, 38, 42, 38]
+to = [43, 38]
+
+[[move]]
+map = "saltmere"
+from = [58, 38, 58, 38]
+to = [58, 39]
+
+[[move]]
+map = "saltmere"
+from = [59, 38, 59, 38]
+to = [59, 39]
+
+[[move]]
+map = "saltmere"
+from = [38, 39, 38, 39]
+to = [37, 39]
+
+[[move]]
+map = "saltmere"
+from = [39, 39, 39, 39]
+to = [40, 39]
+
+[[move]]
+map = "saltmere"
+from = [19, 46, 19, 46]
+to = [18, 46]
+
+# Layout 8: Reedholm, in the town.
+[[move]]
+map = "reedholm"
+from = [18, 9, 18, 9]
+to = [18, 8]
+
+[[move]]
+map = "reedholm"
+from = [19, 9, 19, 9]
+to = [19, 8]
+
+[[move]]
+map = "reedholm"
+from = [1, 10, 1, 10]
+to = [0, 10]
+
+[[move]]
+map = "reedholm"
+from = [20, 12, 20, 12]
+to = [20, 11]
+
+[[move]]
+map = "reedholm"
+from = [22, 12, 22, 12]
+to = [22, 11]
+
+[[move]]
+map = "reedholm"
+from = [13, 13, 13, 13]
+to = [12, 13]
+
+[[move]]
+map = "reedholm"
+from = [15, 13, 15, 13]
+to = [14, 13]
+
+[[move]]
+map = "reedholm"
+from = [16, 13, 16, 13]
+to = [17, 13]
+
+[[move]]
+map = "reedholm"
+from = [1, 17, 1, 17]
+to = [0, 17]
+
+[[move]]
+map = "reedholm"
+from = [2, 17, 2, 17]
+to = [3, 17]
+
+[[move]]
+map = "reedholm"
+from = [7, 23, 7, 23]
+to = [7, 22]
+
+[[move]]
+map = "reedholm"
+from = [4, 24, 4, 24]
+to = [4, 23]
+
+[[move]]
+map = "reedholm"
+from = [15, 24, 15, 24]
+to = [15, 23]
+
+[[move]]
+map = "reedholm"
+from = [5, 26, 5, 26]
+to = [5, 25]
+
+[[move]]
+map = "reedholm"
+from = [6, 28, 6, 28]
+to = [6, 27]
+
+[[move]]
+map = "reedholm"
+from = [4, 30, 4, 30]
+to = [4, 29]
+
+[[move]]
+map = "reedholm"
+from = [5, 31, 5, 31]
+to = [5, 30]
+
+[[move]]
+map = "reedholm"
+from = [18, 31, 18, 31]
+to = [18, 30]
+
+[[move]]
+map = "reedholm"
+from = [3, 32, 3, 32]
+to = [3, 31]
+
+[[move]]
+map = "reedholm"
+from = [10, 33, 10, 33]
+to = [10, 32]
+
+[[move]]
+map = "reedholm"
+from = [28, 33, 28, 33]
+to = [28, 32]
+
+[[move]]
+map = "reedholm"
+from = [33, 34, 33, 34]
+to = [32, 34]
+
+[[move]]
+map = "reedholm"
+from = [34, 34, 34, 34]
+to = [34, 33]
+
+[[move]]
+map = "reedholm"
+from = [15, 36, 15, 36]
+to = [15, 35]
+
+[[move]]
+map = "reedholm"
+from = [16, 38, 16, 38]
+to = [16, 37]
+
+[[move]]
+map = "reedholm"
+from = [26, 38, 26, 38]
+to = [26, 37]
+
+[[move]]
+map = "reedholm"
+from = [27, 38, 27, 38]
+to = [27, 37]
+
+[[move]]
+map = "reedholm"
+from = [18, 39, 18, 39]
+to = [18, 38]
+
+[[move]]
+map = "reedholm"
+from = [2, 40, 2, 40]
+to = [2, 39]
+
+[[move]]
+map = "reedholm"
+from = [3, 40, 3, 40]
+to = [3, 39]
+
+[[move]]
+map = "reedholm"
+from = [3, 41, 3, 41]
+to = [2, 41]
+
+[[move]]
+map = "reedholm"
+from = [4, 41, 4, 41]
+to = [4, 40]
+
+[[move]]
+map = "reedholm"
+from = [5, 41, 5, 41]
+to = [5, 40]
+
+[[move]]
+map = "reedholm"
+from = [13, 41, 13, 41]
+to = [13, 40]
+
+[[move]]
+map = "reedholm"
+from = [13, 42, 13, 42]
+to = [14, 42]
+
+[[move]]
+map = "reedholm"
+from = [25, 42, 25, 42]
+to = [25, 41]
+
+[[move]]
+map = "reedholm"
+from = [44, 48, 44, 48]
+to = [44, 47]
+
+[[move]]
+map = "reedholm"
+from = [49, 48, 49, 48]
+to = [49, 47]
+
+[[move]]
+map = "reedholm"
+from = [51, 48, 51, 48]
+to = [51, 47]
+
+[[move]]
+map = "reedholm"
+from = [55, 48, 55, 48]
+to = [55, 47]
+
+[[move]]
+map = "reedholm"
+from = [59, 48, 59, 48]
+to = [59, 47]
+
+[[move]]
+map = "reedholm"
+from = [27, 49, 27, 49]
+to = [27, 48]
+
+[[move]]
+map = "reedholm"
+from = [33, 49, 33, 49]
+to = [33, 48]
+
+[[move]]
+map = "reedholm"
+from = [36, 49, 36, 49]
+to = [36, 48]
+
+[[move]]
+map = "reedholm"
+from = [53, 49, 53, 49]
+to = [53, 48]
+
+[[move]]
+map = "reedholm"
+from = [56, 49, 56, 49]
+to = [56, 48]
+
+[[move]]
+map = "reedholm"
+from = [58, 49, 58, 49]
+to = [58, 48]
+
+[[move]]
+map = "reedholm"
+from = [60, 49, 60, 49]
+to = [60, 48]
+
+[[move]]
+map = "reedholm"
+from = [22, 50, 22, 50]
+to = [22, 49]
+
+[[move]]
+map = "reedholm"
+from = [24, 50, 24, 50]
+to = [24, 49]
+
+[[move]]
+map = "reedholm"
+from = [29, 50, 29, 50]
+to = [29, 49]
+
+[[move]]
+map = "reedholm"
+from = [30, 50, 30, 50]
+to = [30, 49]
+
+[[move]]
+map = "reedholm"
+from = [34, 50, 34, 50]
+to = [34, 49]
+
+[[move]]
+map = "reedholm"
+from = [37, 50, 37, 50]
+to = [37, 49]
+
+[[move]]
+map = "reedholm"
+from = [39, 50, 39, 50]
+to = [39, 49]
+
+[[move]]
+map = "reedholm"
+from = [48, 50, 48, 50]
+to = [48, 49]
+
+[[move]]
+map = "reedholm"
+from = [62, 50, 62, 50]
+to = [62, 49]
+
+[[move]]
+map = "reedholm"
+from = [16, 51, 16, 51]
+to = [16, 50]
+
+[[move]]
+map = "reedholm"
+from = [18, 51, 18, 51]
+to = [18, 50]
+
+[[move]]
+map = "reedholm"
+from = [33, 51, 33, 51]
+to = [33, 50]
+
+[[move]]
+map = "reedholm"
+from = [38, 51, 38, 51]
+to = [38, 50]
+
+[[move]]
+map = "reedholm"
+from = [42, 51, 42, 51]
+to = [42, 50]
+
+[[move]]
+map = "reedholm"
+from = [49, 51, 49, 51]
+to = [49, 50]
+
+[[move]]
+map = "reedholm"
+from = [57, 51, 57, 51]
+to = [57, 50]
+
+[[move]]
+map = "reedholm"
+from = [60, 51, 60, 51]
+to = [60, 50]
+
+[[move]]
+map = "reedholm"
+from = [63, 51, 63, 51]
+to = [63, 50]
+
+# Layout 8: the lighthouse is redrawn, its five floors 13x10 (9x7 before). Whoever was on one of
+# them wakes on the same floor by the stairs, with every scene of the story still ahead.
+[[move]]
+map = "lighthouse"
+from = [0, 0, 8, 6]
+to = [6, 2]
+
+[[move]]
+map = "lighthouse_upstairs"
+from = [0, 0, 8, 6]
+to = [8, 4]
+
+[[move]]
+map = "lighthouse_parents"
+from = [0, 0, 8, 6]
+to = [8, 4]
+
+[[move]]
+map = "lighthouse_gran"
+from = [0, 0, 8, 6]
+to = [8, 4]
+
+[[move]]
+map = "lighthouse_attic"
+from = [0, 0, 8, 6]
+to = [7, 4]
+
 # Layout 7: the first chapter has the sea over the roads east and north, so whoever had already
 # left the island begins it from its beginning, once, on the beach where the boat lands. Their
 # last inn goes there with them, or a defeat or a homing thread would leave them beyond the

@@ -252,13 +252,11 @@ fn stairs_lead_between_two_interiors() {
         let g = &app.session.as_ref().unwrap().g;
         (g.map.clone(), g.x, g.y)
     };
-    assert_eq!(at(&app), ("inn_upstairs".into(), 10, 4), "up the stairs");
+    assert_eq!(at(&app), ("inn_upstairs".into(), 9, 3), "up the stairs");
     assert!(app.darkness().is_some(), "coming out of black");
-    // Upstairs the stairs stand in the same corner: round to the side of the first step.
-    for act in [Act::Left, Act::Up, Act::Right] {
-        walk(&mut app, act);
-    }
-    assert_eq!(at(&app), ("inn".into(), 10, 4), "and back down");
+    // Upstairs the stairs stand in the same corner, and the party beside their first step.
+    walk(&mut app, Act::Right);
+    assert_eq!(at(&app), ("inn".into(), 9, 3), "and back down");
 }
 
 #[test]

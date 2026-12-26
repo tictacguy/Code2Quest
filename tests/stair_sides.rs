@@ -60,18 +60,8 @@ fn the_first_step_is_taken_from_its_side_alone() {
 
 #[test]
 fn coming_off_a_stair_the_party_looks_away_from_it() {
-    // The way down lands beside the first step, as on the maps drawn for it.
-    let c = load(|p, t| match p {
-        "data/maps/inn_upstairs.toml" => {
-            let to = t.replacen("pos = [10, 4]", "pos = [9, 3]", 1);
-            assert!(to.contains("pos = [9, 3]"), "the way down");
-            to
-        }
-        _ => t.to_string(),
-    })
-    .unwrap();
-    let mut app = in_the_inn(c, MOUTH);
-    for act in [Act::Right, Act::Left, Act::Up, Act::Right] {
+    let mut app = in_the_inn(real(), MOUTH);
+    for act in [Act::Right, Act::Right] {
         app.press(act);
         for _ in 0..8 + 2 * FADE_OUT_FRAMES {
             app.tick();
@@ -83,8 +73,32 @@ fn coming_off_a_stair_the_party_looks_away_from_it() {
 }
 
 #[test]
+fn a_step_two_cells_tall_is_taken_from_either() {
+    // Side by side, each cell of the step has its own cell of the rug, and all of them behave
+    // the same: in by the side, not from one half of the step to the other, and out facing away.
+    let c = real();
+    let app = in_the_inn(real(), MOUTH);
+    let mut g = app.session.as_ref().unwrap().g.clone();
+    let field = Field::enter("inn", &g, &c);
+    let mut ends = Vec::new();
+    for y in [MOUTH.1 - 1, MOUTH.1] {
+        (g.x, g.y) = (MOUTH.0, y);
+        let Step::Warp(map, x, y) = field.step(&g, Dir::Right, &c) else {
+            panic!("no way in from {:?}", (g.x, g.y));
+        };
+        ends.push((map, x, y));
+        assert_eq!(field.off_a_stair(&c, (g.x, g.y)), Some(Dir::Left));
+    }
+    assert_eq!(ends[0], ends[1], "one stair");
+    let above = (FOOT.0, FOOT.1 - 1);
+    assert!(!field.joined(&c, FOOT, above) && !field.joined(&c, above, FOOT));
+    assert!(field.joined(&c, MOUTH, (MOUTH.0, MOUTH.1 - 1)), "the rug");
+}
+
+#[test]
 fn people_take_the_stair_from_its_side_too() {
-    // Nobody walks onto a door, so the stair leads nowhere here: its first step is a cell.
+    // Nobody walks onto a door, so the lower half of the step leads nowhere here: only its upper
+    // half is one.
     let c = load(|p, t| match p {
         "data/maps/inn.toml" => t.replacen("at = [10, 3]", "at = [10, 2]", 1),
         _ => t.to_string(),

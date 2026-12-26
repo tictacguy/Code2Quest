@@ -299,29 +299,27 @@ fn in_the_shop(walls: &[Cell], rows: &[(Cell, Cell)]) -> Vec<String> {
 fn a_closed_cell_without_a_good_move_is_told_whatever_the_map() {
     // As it is, nothing to say; a new wall is told, and a move to open ground mends it.
     assert_eq!(in_the_shop(&[], &[]), [""; 0]);
-    let wall = (4, 2);
+    let wall = (4, 3);
     assert_eq!(
         in_the_shop(&[wall], &[]),
-        ["ada_house (4, 2) -> (4, 2): is closed and has no move"]
+        ["ada_house (4, 3) -> (4, 3): is closed and has no move"]
     );
-    assert_eq!(in_the_shop(&[wall], &[(wall, (4, 3))]), [""; 0]);
+    assert_eq!(in_the_shop(&[wall], &[(wall, (4, 4))]), [""; 0]);
     // Not onto whoever stands there.
     assert_eq!(
-        in_the_shop(&[wall], &[(wall, (3, 3))]),
-        ["ada_house (4, 2) -> (3, 3): moves onto someone"]
+        in_the_shop(&[wall], &[(wall, (5, 8))]),
+        ["ada_house (4, 3) -> (5, 8): moves onto someone"]
     );
 
-    // The way behind the counter walled up: the cells there are open still, but nobody gets
-    // out of them, and a move among them is no better.
-    let walls = [(6, 4), (7, 4)];
-    let rows = [(walls[0], (6, 5)), (walls[1], (6, 5)), ((2, 2), (2, 3))];
+    // The way to the bedroom walled up: the cells there are open still, but nobody gets out of
+    // them, and a move among them is no better.
+    let walls = [(4, 6), (5, 6)];
+    let rows = [(walls[0], (4, 7)), ((2, 2), (2, 3))];
     let said = in_the_shop(&walls, &rows);
     assert!(
         said.contains(&"ada_house (2, 2) -> (2, 3): moves out of reach".into())
             && said.contains(&"ada_house (4, 3) -> (4, 3): is shut off and has no move".into())
-            && !said
-                .iter()
-                .any(|l| l.contains("(6, 4)") || l.contains("(7, 4)")),
+            && !said.iter().any(|l| l.starts_with("ada_house (4, 6)")),
         "{said:?}"
     );
 }
@@ -438,6 +436,85 @@ fn indoors_every_cell_of_0_1_3_keeps_the_party_in_the_room() {
                 (&was.map, to),
                 "{name} {at:?}: {notes:?}"
             );
+        }
+    }
+}
+
+/// The morning after, the kitchen has the three on the floor, then covered, and the hearth is
+/// out: whoever saved there wakes on a free cell all the same, on every floor.
+#[test]
+fn the_morning_after_the_party_wakes_on_a_free_cell_of_the_lighthouse() {
+    let (c, _) = load(|_, t| t.to_string());
+    let all = saves(&c);
+    let (_, morning) = all
+        .iter()
+        .find(|(_, g)| g.map == "lighthouse_attic")
+        .expect("a save of the morning");
+    assert!(morning.flags.contains("massacre") && morning.flags.contains("saw_family"));
+    let then = then();
+    for (map, old) in then.iter().filter(|(m, _)| m.starts_with("lighthouse")) {
+        for done in [&[][..], &["grandpa_clothes", "take_boat", "farewell"][..]] {
+            for (at, _) in old.cells().filter(|(_, s)| *s == b'.') {
+                let mut g = morning.clone();
+                g.flags.extend(done.iter().map(|f| f.to_string()));
+                (g.map, g.x, g.y) = (map.clone(), at.0, at.1);
+                settle(&mut g, &c);
+                let to = c.layout.today(SINCE, map, at);
+                assert_eq!((&g.map, (g.x, g.y)), (map, to), "{map} {at:?} {done:?}");
+                let f = Field::enter(map, &g, &c);
+                // On a map that has not changed, a save may stand where someone lies now.
+                assert!(
+                    to == at || f.walkable(g.x, g.y, &c, &g),
+                    "{map} {at:?} {done:?}: {to:?} is taken"
+                );
+            }
+        }
+    }
+}
+
+/// On the family's island there is no inn to fall back on: from every cell where the party could
+/// stand, whatever the story and the hour have changed on the maps, it wakes on the same map.
+#[test]
+fn on_the_island_no_cell_leads_to_the_last_inn() {
+    let (c, _) = load(|_, t| t.to_string());
+    let (_, game) = saves(&c).swap_remove(0);
+    let then = then();
+    let island = |m: &str| m == "saltmere" || m.starts_with("lighthouse");
+    for (map, old) in then.iter().filter(|(m, _)| island(m)) {
+        let flags: BTreeSet<&str> = c.maps[map]
+            .def
+            .patches
+            .iter()
+            .flat_map(|p| &p.when)
+            .filter_map(|w| w.trim_start_matches('!').strip_prefix("flag:"))
+            .collect();
+        let mut tried = BTreeSet::new();
+        // Every mix of what the map's patches ask, by day, in the evening and at dawn.
+        for (mix, hour) in (0..1 << flags.len()).flat_map(|m| [12, 19, 6].map(|h| (m, h))) {
+            let mut g = game.clone();
+            g.last_inn = ("inn".into(), 9, 4);
+            for (i, f) in flags.iter().enumerate() {
+                if mix >> i & 1 == 1 {
+                    g.flags.insert(f.to_string());
+                } else {
+                    g.flags.remove(*f);
+                }
+            }
+            g.time.wake(hour);
+            if !tried.insert(Field::enter(map, &g, &c).tiles) {
+                continue;
+            }
+            for (at, was) in old.cells().filter(|(_, s)| *s != b'#') {
+                let mut g = g.clone();
+                (g.map, g.x, g.y) = (map.clone(), at.0, at.1);
+                // The glint in the grass was solid until found: nobody has saved on it before.
+                if was == b'?' && c.layout.today(SINCE, map, at) == at && !stands(&g, &c) {
+                    continue;
+                }
+                let notes = settle(&mut g, &c);
+                assert_eq!(&g.map, map, "{at:?} {flags:?} {mix:b} {hour}h: {notes:?}");
+                assert!(stands(&g, &c), "{map} {at:?} {flags:?} {mix:b} {hour}h");
+            }
         }
     }
 }

@@ -11,7 +11,7 @@ music = "saltmere"
 grid = '''
 #############
 #############
-###AD.pSEY###
+###AD._SEY###
 ##HHv...q)(##
 #WbbV...p><T#
 #.[]........#
@@ -31,6 +31,7 @@ grid = '''
 ")" = "stair_down_round_w_n"
 "(" = "stair_down_round_e_n"
 "=" = "sea_chest"
+"_" = "stair_rug_round"
 "p" = "stair_rug_down_s"
 "q" = "stair_rug_down_n"
 "b" = "bed"

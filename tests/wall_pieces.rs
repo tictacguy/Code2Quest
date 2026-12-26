@@ -442,14 +442,14 @@ fn the_shadow_of_the_back_wall_does_not_stop_at_a_divider() {
     }
 }
 
-/// The inn, the keep and the lighthouse have walls of their own, set by hand: each wall and
-/// what hangs on it is drawn by the old rule, which looks left and right only.
+/// The keep and the lighthouse have walls of their own, set by hand: each wall and what hangs on
+/// it is drawn by the old rule, which looks left and right only.
 #[test]
 fn walls_set_by_hand_are_drawn_as_before() {
     let a = Assets::embedded();
     let art = Art::load(&a).expect("art loads");
     let content = Content::load(&a, &art).expect("content loads");
-    for map in ["inn", "reedholm_keep", "lighthouse_gran"] {
+    for map in ["reedholm_keep", "lighthouse_gran"] {
         let (field, c) = painted(&art, &content, map);
         let palette = art.scene_palette(field.biome.as_deref());
         let def = |x: i32, y: i32| {
