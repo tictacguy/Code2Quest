@@ -89,7 +89,7 @@ text = ["My clothes. The good shirt is at the bottom."]
 
 [[signs]]
 at = [11, 4]
-text = ["Books about places I've never seen."]
+text = ["Stories about the lands across the sea. I don't know if they're true."]
 
 [[signs]]
 at = [3, 7]
@@ -97,11 +97,13 @@ text = ["Things the sea brought in: rope, corks, a bottle with no message."]
 
 [[signs]]
 at = [11, 6]
-text = ["Shells, sorted by size."]
+text = ["Shells from the beach. Not a striped one among them."]
 
 [[signs]]
 at = [2, 7]
-text = ["Fish I caught off the rocks."]
+text = ["Fish I caught off the rocks. I should take it down to the kitchen."]
+scene = "my_fish"
+when = ["flag:massacre"]
 
 [[signs]]
 at = [8, 8]

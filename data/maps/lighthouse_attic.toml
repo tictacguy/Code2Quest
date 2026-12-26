@@ -84,11 +84,11 @@ text = ["Under the sheet there are two oars."]
 # The rest of the furniture. Always at the end of the signs: their texts are translated by place.
 [[signs]]
 at = [6, 2]
-text = ["A sheet over something. The dust on it is thick."]
+text = ["Under the sheet there's a stool."]
 
 [[signs]]
 at = [4, 8]
-text = ["A sheet over something. The dust on it is thick."]
+text = ["Under the sheet there's a table with three legs."]
 
 [[signs]]
 at = [11, 4]
@@ -96,19 +96,19 @@ text = ["An old pot, cracked down one side."]
 
 [[signs]]
 at = [1, 5]
-text = ["One of Grandpa's crates. The lid is nailed down."]
+text = ["Old sailcloth. The mice got to it first."]
 
 [[signs]]
 at = [11, 6]
-text = ["One of Grandpa's crates. The lid is nailed down."]
+text = ["Empty jars, packed in straw."]
 
 [[signs]]
 at = [2, 7]
-text = ["A barrel, empty for years."]
+text = ["An empty barrel. The wood has dried out."]
 
 [[signs]]
 at = [10, 7]
-text = ["A barrel, empty for years."]
+text = ["Dried pitch, stuck to the bottom of the barrel."]
 
 # Not on the stairs: a trigger never fires on a warp cell, so they sit on the cells beside the
 # first step (9,3 and 9,4): 8,3 and 8,4, where it is entered from, and 9,5. Coming up, the hero

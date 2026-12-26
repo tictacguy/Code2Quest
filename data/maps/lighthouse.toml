@@ -199,6 +199,8 @@ scene = "table"
 [[signs]]
 at = [1, 4]
 text = ["Plates, bowls and jugs, each in its place."]
+scene = "plates"
+when = ["flag:massacre"]
 
 [[signs]]
 at = [4, 8]
@@ -207,6 +209,8 @@ text = ["Driftwood for the fire, stacked to dry."]
 [[signs]]
 at = [9, 6]
 text = ["The armchair by the books. First come, first served."]
+scene = "reading_chair"
+when = ["flag:massacre"]
 
 [[signs]]
 at = [11, 6]
@@ -215,10 +219,12 @@ text = ["Water from the well."]
 [[signs]]
 at = [10, 7]
 text = ["A basket of fish. You can smell it from the stairs."]
+scene = "fish_basket"
+when = ["flag:massacre"]
 
 [[signs]]
 at = [8, 8]
-text = ["Oil for the lamp."]
+text = ["Oil for the lighthouse lamp."]
 
 # Gran's cupboard: a few of her herbs at the back. Nothing the morning after touches it.
 [[chests]]
