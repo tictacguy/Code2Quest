@@ -268,8 +268,16 @@ fn a_save_from_the_island_and_a_new_game_do_not_move() {
     for (name, text) in [("island", ISLAND)].iter().chain(&LATER_ON_THE_ISLAND) {
         let was = read(text, &c);
         let mut g = was.clone();
-        assert_eq!(settle(&mut g, &c), [""; 0], "{name}");
-        assert_eq!((at(&g), inn(&g)), (at(&was), inn(&was)), "{name}");
+        settle(&mut g, &c);
+        let today = |(map, x, y)| {
+            let (x, y) = player::island_today(map, (x, y));
+            (map, x, y)
+        };
+        assert_eq!(
+            (at(&g), inn(&g)),
+            (today(at(&was)), today(inn(&was))),
+            "{name}"
+        );
         assert_eq!((&g.flags, g.time), (&was.flags, was.time), "{name}");
         assert_eq!(g.layout, c.layout.layout, "{name}: nor later, once ashore");
         (g.map, g.x, g.y) = ("thornwick".into(), 45, 57);
@@ -348,10 +356,8 @@ fn whoever_begins_again_is_told_once_in_their_language() {
 
 #[test]
 fn a_later_layout_starts_nobody_again_but_who_never_did() {
-    let restart = real().layout.restart.expect("the chapter's").layout;
-    let c = with_moves(|t| t.replacen(&format!("\nlayout = {restart}\n"), "\nlayout = 8\n", 1));
-    // The boathouse's move went by the file's own number: here it is the later layout's.
-    let c = c.unwrap_or_else(|e| panic!("{}", e.join("\n")));
+    let c = real();
+    let restart = c.layout.restart.as_ref().expect("the chapter's").layout;
     assert_eq!((restart, c.layout.layout), (7, 8));
     let mut g = read(THORNWICK, &c);
     g.layout = 7;

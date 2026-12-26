@@ -5,7 +5,7 @@
 use code2quest::app::menu::{Menu, Page, item_frame, item_icon};
 use code2quest::app::{App, Ctx, Mode, Settings, demo};
 use code2quest::assets::Assets;
-use code2quest::content::Content;
+use code2quest::content::{Content, ItemKind};
 use code2quest::input::{Act, Keymap};
 use code2quest::render::Art;
 
@@ -418,4 +418,31 @@ fn the_world_while_away_says_what_moves_on_and_how_fast() {
         let text = demo::text(&demo::render(&app, 227, 64));
         assert!(text.contains(head) && text.contains(tail), "{lang}\n{text}");
     }
+}
+
+#[test]
+fn the_journey_counts_the_tidewrights_pages_and_no_other_find() {
+    let pages = |app: &mut App| {
+        app.stack
+            .push(Mode::Menu(Box::new(Menu::open(app, Page::Items))));
+        let text = demo::text(&demo::render(app, 227, 64));
+        app.stack.pop();
+        let (_, after) = text.split_once("Tidewright's Pages").expect("the card");
+        let word = after.split_whitespace().next().expect("a number");
+        word.to_string()
+    };
+    let mut app = village();
+    let c = app.ctx.content.clone();
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.inventory
+        .retain(|id, _| c.items[id].kind != ItemKind::Collectible);
+    for id in ["copper_feather", "thorn_pelt", "gloomcap_cap"] {
+        assert_eq!(c.items[id].kind, ItemKind::Collectible, "{id}");
+        g.add_item(id, 3);
+    }
+    assert_eq!(pages(&mut app), "0", "feathers and pelts are no pages");
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.add_item("tidewright_page_2", 1);
+    g.add_item("tidewright_page_5", 1);
+    assert_eq!(pages(&mut app), "2");
 }

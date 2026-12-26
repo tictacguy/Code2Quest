@@ -30,12 +30,20 @@ enum Src {
     Plain,
 }
 
-/// How the lines of a scene's node are shown: its frame full screen behind them, and a
-/// caption in the middle (a date).
+/// How the lines of a scene's node are shown: its frame full screen behind them, a caption
+/// in the middle (a date), and whether they are a voice heard.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Stage {
     frame: Option<String>,
     caption: Option<String>,
+    voice: bool,
+}
+
+impl Stage {
+    /// The colour of the words.
+    fn ink(&self) -> crate::render::Rgb {
+        if self.voice { ui::VOICE } else { ui::TEXT }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -604,6 +612,7 @@ impl Talk {
         let mut beats = vec![Beat::Stage(Stage {
             frame: node.frame.clone(),
             caption: node.caption.as_ref().map(|c| ui::fill(c, &hero, gold)),
+            voice: node.voice,
         })];
         if let Some(ms) = node.hold_ms {
             beats.push(Beat::Hold(u64::from(ms) * super::FPS / 1000));
@@ -1123,7 +1132,11 @@ impl Talk {
         );
         let speaker = self.line.as_ref().and_then(|(s, _)| s.clone());
         let title = speaker.as_ref().map(|s| s.name.as_str()).unwrap_or("");
-        let inner = t.frame(buf, rect, title);
+        let inner = if self.stage.voice {
+            t.voice_frame(buf, rect)
+        } else {
+            t.frame(buf, rect, title)
+        };
         let mut text_area = inner;
         if let Some(sp) = &speaker
             && let Some(sprite) = &sp.sprite
@@ -1165,7 +1178,7 @@ impl Talk {
                 );
                 let mut c = Canvas::new(cw as usize, ch as usize, ui::PANEL);
                 for (k, l) in shown.split('\n').enumerate() {
-                    big_text(&mut c, CW, 2 + k as i32 * 2 * CH, l, ui::TEXT, 2);
+                    big_text(&mut c, CW, 2 + k as i32 * 2 * CH, l, self.stage.ink(), 2);
                 }
                 if more {
                     // As large as the words: two cells wide, a cell in from the corner.
@@ -1178,7 +1191,7 @@ impl Talk {
             } else {
                 let mut p: Vec<Line> = shown
                     .split('\n')
-                    .map(|l| Line::styled(l.to_string(), t.text()))
+                    .map(|l| Line::styled(l.to_string(), t.text().fg(t.color(self.stage.ink()))))
                     .collect();
                 if more {
                     p.push(Line::styled("▾", t.accent()).right_aligned());
@@ -1418,7 +1431,14 @@ impl Talk {
             let line = self.step_text(fill);
             let (scale, lines) = stage_words(&line, self.shown, cols, rows);
             for (k, l) in lines.iter().enumerate() {
-                big_text(&mut t, 0, y + k as i32 * scale * CH, l, ui::TEXT, scale);
+                big_text(
+                    &mut t,
+                    0,
+                    y + k as i32 * scale * CH,
+                    l,
+                    self.stage.ink(),
+                    scale,
+                );
             }
             let more = self.shown >= self.line_len()
                 && self.choices.is_empty()

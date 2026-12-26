@@ -22,6 +22,8 @@ pub const RUNE: Rgb = Rgb(0x47, 0xb8, 0xa6);
 pub const RED: Rgb = Rgb(0xe0, 0x57, 0x3a);
 pub const GREEN: Rgb = Rgb(0x5a, 0xa0, 0x43);
 pub const SKY: Rgb = Rgb(0x4c, 0x8f, 0xd6);
+/// The words of a voice with nobody there, in a box edged in `SKY`.
+pub const VOICE: Rgb = Rgb(0x9c, 0xd4, 0xf0);
 pub const VIOLET: Rgb = Rgb(0xb5, 0x7a, 0xd6);
 pub const NIGHT: Rgb = Rgb(0x17, 0x22, 0x4a);
 
@@ -91,8 +93,16 @@ impl Theme {
 
     /// Clear an area and draw a window there; returns the inner area.
     pub fn frame(&self, buf: &mut Buffer, area: Rect, title: &str) -> Rect {
+        self.put(buf, area, self.window(title))
+    }
+
+    /// The same for a voice with nobody there: no name, and the edge in another colour.
+    pub fn voice_frame(&self, buf: &mut Buffer, area: Rect) -> Rect {
+        self.put(buf, area, self.window("").border_style(self.fg(SKY)))
+    }
+
+    fn put(&self, buf: &mut Buffer, area: Rect, block: Block) -> Rect {
         Clear.render(area, buf);
-        let block = self.window(title);
         let inner = block.inner(area);
         block.render(area, buf);
         inner

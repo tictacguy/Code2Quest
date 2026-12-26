@@ -504,6 +504,7 @@ go = "m_small"
 [scene.nodes.m_small]
 when = ["item:shell_small"]
 speaker = ""
+voice = true
 say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
 go = "m_swap"
 
@@ -517,6 +518,7 @@ go = "m_voice"
 [scene.nodes.m_voice]
 when = ["item:shell_nilo", "!flag:heard_cave"]
 speaker = ""
+voice = true
 say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
 go = "m_grum"
 
@@ -569,6 +571,7 @@ go = "s_small"
 [scene.nodes.s_small]
 when = ["party:mira"]
 speaker = ""
+voice = true
 say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
 go = "s_swap"
 
@@ -582,6 +585,7 @@ go = "s_voice"
 [scene.nodes.s_voice]
 when = ["item:shell_nilo", "!flag:heard_cave"]
 speaker = ""
+voice = true
 say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
 go = "s_grum"
 
@@ -623,6 +627,7 @@ talk = [
 
 [scene.nodes.voice]
 speaker = ""
+voice = true
 say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
 go = "sister"
 
@@ -646,6 +651,7 @@ do = ["take:shell_small:1", "give:shell_nilo:1", "set:heard_nilo"]
 [scene.nodes.w_small]
 when = ["item:shell_small"]
 speaker = ""
+voice = true
 say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
 go = "w_swap"
 
@@ -659,6 +665,7 @@ go = "w_voice"
 [scene.nodes.w_voice]
 when = ["item:shell_nilo", "!flag:heard_cave"]
 speaker = ""
+voice = true
 say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
 go = "w_grum"
 
@@ -702,6 +709,7 @@ talk = [
 [scene.nodes.w_voice]
 when = ["item:shell_nilo", "!flag:heard_cave"]
 speaker = ""
+voice = true
 say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
 go = "w_grum"
 
@@ -735,10 +743,12 @@ do = ["set:heard_cave"]
 
 [scene.nodes.cave_only]
 speaker = ""
+voice = true
 say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
 
 [scene.nodes.small_only]
 speaker = ""
+voice = true
 say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
 
 # --- The other seven shells --------------------------------------------------------------------

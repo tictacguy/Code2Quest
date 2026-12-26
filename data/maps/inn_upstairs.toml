@@ -1,6 +1,7 @@
-# The rooms over the Offended Clam: the party's room on the left, with a window on the sea, and
-# another on the right. The stairs down stand in the north east corner, over the inn's, their
-# foot the warp.
+# The rooms over the Offended Clam, round a landing with a carpet. The party's room is the north west
+# one, two beds and a window on the sea; under it a room with a double bed; east of the landing a
+# single room, and one where the sheets are being changed. The stairs down stand over the inn's,
+# their foot the warp.
 
 id = "inn_upstairs"
 name = "The Offended Clam, upstairs"
@@ -10,43 +11,77 @@ place = "thornwick"
 music = "town"
 
 grid = '''
-##############
-###o##o##o####
-#HH.HH.#H.XVW#
-#bb.bb.#b.def#
-#c123c.#c.Q..#
-#.789........#
-#P..........P#
-##############
+####################
+###o#####w######o###
+#nH.HnR#taXVW#nH..y#
+#cb.b..#.Adef#cb...#
+#..................#
+########.....#######
+###w####.123.###w###
+#nJKnm.#.456.#zH.Hz#
+#.LQ.....789...b.b.#
+#.ij...#.....#.c.c.#
+#.kl...#uv..P#.....#
+####################
 '''
 
 [legend]
-"Q" = "rug"
-"X" = "stair_down_w_n"
-"V" = "stair_down_m_n"
-"W" = "stair_down_e_n"
-"d" = "stair_down_w_s"
-"e" = "stair_down_m_s"
-"f" = "stair_down_e_s"
 "#" = "wall_wood"
 "." = "floor_wood"
 "1" = "carpet_nw"
 "2" = "carpet_n"
 "3" = "carpet_ne"
+"4" = "carpet_w"
+"5" = "carpet_c"
+"6" = "carpet_e"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"P" = "plant"
-"b" = "bed"
+"A" = "stair_rug_down_s"
+"a" = "stair_rug_down_n"
 "H" = "bed_head"
+"J" = "bed_double_nw"
+"K" = "bed_double_ne"
+"L" = "bed_double_sw"
+"P" = "plant"
+"Q" = "bed_double_se"
+"R" = "wardrobe_wall"
+"V" = "stair_down_m_n"
+"W" = "stair_down_e_n"
+"X" = "stair_down_w_n"
+"b" = "bed"
 "c" = "blanket_chest"
+"d" = "stair_down_w_s"
+"e" = "stair_down_m_s"
+"f" = "stair_down_e_s"
+"i" = "keep_rug_teal_nw"
+"j" = "keep_rug_teal_ne"
+"k" = "keep_rug_teal_sw"
+"l" = "keep_rug_teal_se"
+"m" = "mirror_tall"
+"n" = "nightstand_wall"
 "o" = "window"
+"t" = "dresser_low"
+"u" = "long_chest_l"
+"v" = "long_chest_r"
+"w" = "wall_painting"
+"y" = "wash_basin"
+"z" = "sacks"
 
 [[warps]]
 at = [10, 3]
 to = "inn"
-pos = [10, 4]
+pos = [9, 3]
+
+[[warps]]
+at = [10, 2]
+to = "inn"
+pos = [9, 3]
 
 [[signs]]
 at = [3, 1]
+text = ["Beyond the trees you can just make out the sea."]
+
+[[signs]]
+at = [16, 1]
 text = ["Beyond the trees you can just make out the sea."]

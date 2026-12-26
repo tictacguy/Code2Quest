@@ -65,11 +65,11 @@ fn walk(c: &Content, map: &str, flags: &[&str], (x, y): (i32, i32)) -> bool {
 }
 
 #[test]
-fn every_bedroom_has_one_way_down_and_one_way_up() {
+fn every_bedroom_has_one_stair_down_and_one_way_up() {
     let c = content();
     for i in 1..=3 {
         let (below, here, above) = (FLOORS[i - 1], FLOORS[i], FLOORS[i + 1]);
-        assert_eq!(ways(&c, here, below).len(), 1, "{here}: one way down");
+        one_stair_down(&c, here, below);
         assert_eq!(ways(&c, here, above).len(), 1, "{here}: one way up");
     }
     assert_eq!(
@@ -77,11 +77,15 @@ fn every_bedroom_has_one_way_down_and_one_way_up() {
         1,
         "the kitchen: one way up"
     );
-    assert_eq!(
-        ways(&c, "lighthouse_attic", FLOORS[3]).len(),
-        1,
-        "Grandpa's room: one way down"
-    );
+    one_stair_down(&c, "lighthouse_attic", FLOORS[3]);
+}
+
+/// The stairs down of `here` are taken from both cells of their first step, to the same place.
+fn one_stair_down(c: &Content, here: &str, below: &str) {
+    let ways = ways(c, here, below);
+    let at: Vec<(i32, i32)> = ways.iter().map(|w| w.0).collect();
+    assert_eq!(at, [(9, 4), (9, 3)], "{here}: one stair down");
+    assert_eq!(ways[0].1, ways[1].1, "{here}: to one place");
 }
 
 #[test]
@@ -91,27 +95,27 @@ fn the_ways_are_in_the_same_places_on_every_floor() {
         let i = FLOORS.iter().position(|f| f == here).unwrap();
         assert_eq!(
             ways(&c, here, FLOORS[i - 1])[0].0,
-            (7, 3),
+            (9, 4),
             "{here}: the hatch down"
         );
         assert_eq!(
             ways(&c, here, FLOORS[i + 1])[0].0,
-            (5, 2),
+            (7, 2),
             "{here}: the way up"
         );
-        assert_eq!(tile(&c, here, (7, 3)), "stairs_wood_down", "{here}");
+        assert_eq!(tile(&c, here, (9, 4)), "stair_down_round_w_s", "{here}");
     }
     assert_eq!(
         ways(&c, "lighthouse", FLOORS[1])[0].0,
-        (5, 2),
+        (7, 2),
         "the kitchen's stairs"
     );
     for here in &FLOORS[0..=2] {
-        assert_eq!(tile(&c, here, (5, 2)), "stair_round_w", "{here}");
-        assert_eq!(tile(&c, here, (6, 2)), "stair_round_e", "{here}");
+        assert_eq!(tile(&c, here, (7, 2)), "stair_round_w", "{here}");
+        assert_eq!(tile(&c, here, (8, 2)), "stair_round_e", "{here}");
     }
     assert_eq!(
-        tile(&c, "lighthouse_gran", (5, 2)),
+        tile(&c, "lighthouse_gran", (7, 2)),
         "door_gramps",
         "Gran's floor: Grandpa's door is the way up"
     );
@@ -185,7 +189,7 @@ fn the_story_keeps_its_places() {
     let c = content();
     assert_eq!(
         (c.start.map.as_str(), c.start.pos),
-        ("lighthouse_upstairs", (2, 4)),
+        ("lighthouse_upstairs", (5, 3)),
         "a new game starts beside your bed"
     );
     let up = c.map("lighthouse_upstairs");
@@ -193,7 +197,7 @@ fn the_story_keeps_its_places() {
         up.def
             .signs
             .iter()
-            .any(|s| s.at == (3, 5) && s.scene.as_deref() == Some("sleep")),
+            .any(|s| s.at == (4, 3) && s.scene.as_deref() == Some("sleep")),
         "your bed is where the night begins"
     );
     let chest = up
@@ -204,10 +208,10 @@ fn the_story_keeps_its_places() {
         .expect("your sea chest");
     assert_eq!(
         (chest.at, chest.item.as_deref(), chest.gold, chest.hidden),
-        ((2, 5), Some("herb"), 0, true)
+        ((4, 4), Some("herb"), 0, true)
     );
     assert!(
-        walk(&c, "lighthouse_upstairs", &[], (2, 4)),
+        walk(&c, "lighthouse_upstairs", &[], (5, 3)),
         "reached from beside your bed"
     );
     // A bed is two cells: the sleeper's head on the pillow, the body under the blanket below.
@@ -220,15 +224,15 @@ fn the_story_keeps_its_places() {
     };
     let asleep = |map: &str, at: (i32, i32)| patched(map, at, "bed_asleep_head");
     assert!(
-        asleep("lighthouse_parents", (3, 2)),
+        asleep("lighthouse_parents", (2, 3)),
         "Mum and Dad asleep at bedtime"
     );
-    assert!(asleep("lighthouse_parents", (4, 2)), "both of them");
-    assert!(asleep("lighthouse_gran", (4, 2)), "Gran asleep at bedtime");
+    assert!(asleep("lighthouse_parents", (3, 3)), "both of them");
+    assert!(asleep("lighthouse_gran", (1, 5)), "Gran asleep at bedtime");
     for (map, at) in [
-        ("lighthouse_parents", (3, 3)),
-        ("lighthouse_parents", (4, 3)),
-        ("lighthouse_gran", (4, 3)),
+        ("lighthouse_parents", (2, 4)),
+        ("lighthouse_parents", (3, 4)),
+        ("lighthouse_gran", (1, 6)),
     ] {
         assert!(
             patched(map, at, "bed_asleep"),
@@ -240,7 +244,7 @@ fn the_story_keeps_its_places() {
         gran.def
             .triggers
             .iter()
-            .any(|t| t.id == "grandpa_room" && t.at == vec![(5, 3), (6, 2)]),
+            .any(|t| t.id == "grandpa_room" && t.at == vec![(7, 3), (8, 3)]),
         "Grandpa's room opens from both cells the door is entered from"
     );
 }
@@ -252,17 +256,19 @@ fn the_story_keeps_its_places() {
 fn every_way_to_the_stairs_in_grandpas_room_passes_its_scenes() {
     let c = content();
     let m = c.map("lighthouse_attic");
-    let stairs = m
+    let stairs: Vec<(i32, i32)> = m
         .def
         .warps
         .iter()
-        .find(|w| w.to == "lighthouse_gran")
-        .expect("the stairs down")
-        .at;
+        .filter(|w| w.to == "lighthouse_gran")
+        .map(|w| w.at)
+        .collect();
+    assert_eq!(stairs, [(9, 4), (9, 3)], "both cells of the first step");
     let flags = ["bedtime", "massacre", "saw_family", "door_seen"];
-    let (x, y) = stairs;
-    let beside: Vec<(i32, i32)> = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
-        .into_iter()
+    let beside: Vec<(i32, i32)> = stairs
+        .iter()
+        .flat_map(|&(x, y)| [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+        .filter(|p| !stairs.contains(p))
         .filter(|&p| walk(&c, "lighthouse_attic", &flags, p))
         .collect();
     assert!(!beside.is_empty(), "the stairs are reached");
@@ -390,14 +396,14 @@ fn the_morning_after_keeps_its_scene() {
     let c = content();
     let flags = ["bedtime", "massacre"];
     // The ramp's top, the chart on the wall and the broken table are no floor.
-    for cell in [(6, 2), (7, 3), (4, 3), (4, 4)] {
+    for cell in [(8, 2), (11, 5), (2, 5), (2, 6)] {
         assert!(
             !walk(&c, "lighthouse", &flags, cell),
             "{cell:?} is part of the room"
         );
     }
     // Where the hero comes down the stairs, and where Mum and Dad stand, is floor.
-    for cell in [(5, 3), (3, 3), (6, 3)] {
+    for cell in [(6, 2), (3, 3), (7, 3)] {
         assert!(walk(&c, "lighthouse", &flags, cell), "{cell:?} is floor");
     }
     // The three are on the map only once the hero has seen them (scene "discovery").
@@ -424,10 +430,10 @@ fn the_morning_after_keeps_its_scene() {
     assert_eq!(morning("mother"), Some((3, 3)), "Mum by the hearth");
     assert_eq!(
         morning("father"),
-        Some((6, 3)),
+        Some((7, 3)),
         "Dad at the foot of the stairs"
     );
-    assert_eq!(morning("gran"), Some((6, 5)), "Gran by the table");
+    assert_eq!(morning("gran"), Some((4, 6)), "Gran by the table");
     assert!(
         !c.map("lighthouse_gran")
             .def
@@ -456,7 +462,7 @@ fn the_blankets_take_the_place_of_the_three() {
             .map(|p| p.at)
             .collect()
     };
-    let places = BTreeSet::from([(3, 3), (6, 3), (6, 5)]);
+    let places = BTreeSet::from([(3, 3), (7, 3), (4, 6)]);
     assert_eq!(three(&before), places, "the three on the floor");
     assert_eq!(blankets(&before), BTreeSet::new(), "no blanket yet");
     assert_eq!(three(&after), BTreeSet::new(), "nobody uncovered");
@@ -470,8 +476,8 @@ fn the_blankets_take_the_place_of_the_three() {
     }
 
     // From the mat, where the scene leaves the hero.
-    let mut seen = BTreeSet::from([(4, 5)]);
-    let mut queue = VecDeque::from([(4, 5)]);
+    let mut seen = BTreeSet::from([(6, 8)]);
+    let mut queue = VecDeque::from([(6, 8)]);
     while let Some((x, y)) = queue.pop_front() {
         for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
             if walk(&c, "lighthouse", &after, n) && seen.insert(n) {
@@ -479,8 +485,8 @@ fn the_blankets_take_the_place_of_the_three() {
             }
         }
     }
-    assert!(seen.contains(&(4, 6)), "the way out");
-    assert!(seen.contains(&(5, 2)), "the stairs");
+    assert!(seen.contains(&(6, 9)), "the way out");
+    assert!(seen.contains(&(7, 2)), "the stairs");
     let signs = m.def.signs.iter().filter(|s| holds(&s.when, &after));
     let chests = m.def.chests.iter().map(|ch| ch.at);
     for (x, y) in signs.map(|s| s.at).chain(chests) {

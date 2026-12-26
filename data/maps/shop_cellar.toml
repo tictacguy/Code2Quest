@@ -1,6 +1,6 @@
-# The cellar under the shop: the stairs up in the north east corner, under the shop's, their foot
-# the warp; barrels, crates and jars kept cool, and against the far wall a chest with a barley
-# tonic put by and forgotten.
+# The cellar under the shop, half empty: what is left of the stock is by the west wall, the rest
+# is bare floor. The stairs up lean on a short wall, under the shop's, their foot the warp.
+# Against the south wall is a chest with a barley tonic put by and forgotten.
 
 id = "shop_cellar"
 name = "Too Much for Everything, cellar"
@@ -10,33 +10,41 @@ place = "thornwick"
 music = "town"
 
 grid = '''
-WWWWWWWWWW
-W[[0x,ABCW
-W,,,,,DEFW
-W,,,,,Q,,W
-W,,,,,,,,W
-W0x0,,,x0W
-WWWWWWWWWW
+WWWWWWWWWWWWWW
+W[[kkgABCW,,,W
+W,,,,GDEFW,,,W
+W0,,,,,,,,,,,W
+Ws,,,,,,,,,,,W
+W0x,,,,,,,,xkW
+WWWWWWWWWWWWWW
 '''
 
 [legend]
-"Q" = "rug"
+"," = "floor_stone"
+"0" = "barrel"
 "A" = "stair_up_w_n"
 "B" = "stair_up_m_n"
 "C" = "stair_up_e_n"
 "D" = "stair_up_w_s"
 "E" = "stair_up_m_s"
 "F" = "stair_up_e_s"
-"," = "floor_stone"
-"0" = "barrel"
+"G" = "stair_rug_up_s"
+"g" = "stair_rug_up_n"
 "W" = "wall_stone"
 "[" = "shelf"
+"k" = "keg_rack"
+"s" = "sacks"
 "x" = "crate"
 
 [[warps]]
 at = [6, 2]
 to = "shop"
-pos = [10, 4]
+pos = [9, 3]
+
+[[warps]]
+at = [6, 1]
+to = "shop"
+pos = [9, 3]
 
 [[chests]]
 id = "pell_cellar_tonic"

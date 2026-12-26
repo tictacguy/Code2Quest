@@ -65,7 +65,7 @@ fn the_island_day(app: &mut App) {
         assert!(s.g.lore.contains(l), "codex {l} after Gran");
     }
     assert!(!flag(app, "bedtime"), "not before the day's visits");
-    leave_by(app, (4, 6), Act::Down);
+    leave_by(app, (6, 9), Act::Down);
     talk_to(app, "father");
     use_at(app, (15, 24));
     enter(app, "lighthouse");
@@ -94,7 +94,7 @@ fn the_island_day(app: &mut App) {
 /// his clothes. Ends in Gran's room, in front of Grandpa's door, with the boat in mind.
 fn the_night_and_the_morning_after(app: &mut App) {
     enter(app, "lighthouse_upstairs");
-    use_at(app, (3, 5));
+    use_at(app, (4, 3));
     assert!(flag(app, "massacre"));
     // Nothing from the day's news reaches the island overnight.
     let s = app.session.as_ref().unwrap();
@@ -116,26 +116,26 @@ fn the_night_and_the_morning_after(app: &mut App) {
     settle(app);
     assert!(flag(app, "saw_family"), "the kitchen");
     let s = app.session.as_ref().unwrap();
-    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse", 5, 3));
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse", 6, 2));
 
     // Then up to Grandpa's door.
     enter(app, "lighthouse_upstairs");
     enter(app, "lighthouse_parents");
     enter(app, "lighthouse_gran");
-    assert!(walk_to(app, &[(5, 3)]));
+    assert!(walk_to(app, &[(7, 3)]));
     settle(app);
     assert!(flag(app, "door_seen"), "the broken door");
     enter(app, "lighthouse_attic");
-    walk_to(app, &[(7, 3)]);
+    walk_to(app, &[(9, 4)]);
     settle(app);
-    assert_eq!(pos(app), (5, 3), "not out before the wardrobe");
+    assert_eq!(pos(app), (7, 4), "not out before the wardrobe");
     assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_attic");
-    use_at(app, (3, 2));
-    walk_to(app, &[(7, 3)]);
+    use_at(app, (5, 2));
+    walk_to(app, &[(9, 4)]);
     settle(app);
     assert!(flag(app, "take_boat"));
     let s = app.session.as_ref().unwrap();
-    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse_gran", 5, 3));
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse_gran", 7, 3));
     assert!(!plain(app), "Grandpa's clothes");
 }
 
@@ -154,7 +154,7 @@ fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
         let dir = TempDir::new("striped");
         let mut app = new_game(&dir);
         enter(&mut app, "lighthouse");
-        leave_by(&mut app, (4, 6), Act::Down);
+        leave_by(&mut app, (6, 9), Act::Down);
         assert_eq!(app.session.as_ref().unwrap().g.map, "saltmere", "{case}");
         for &at in steps {
             use_at(&mut app, at);
@@ -193,7 +193,7 @@ fn to_the_landing(app: &mut App) {
     enter(app, "lighthouse_parents");
     enter(app, "lighthouse_upstairs");
     enter(app, "lighthouse");
-    leave_by(app, (4, 6), Act::Down);
+    leave_by(app, (6, 9), Act::Down);
     assert!(flag(app, "farewell"), "the three covered on the way out");
     enter(app, "boathouse");
     face_and_use(app, (5, 3));
@@ -223,19 +223,19 @@ fn the_island_is_played_in_either_order_to_the_landing() {
                 "mother" => {
                     enter(&mut app, "lighthouse");
                     talk_to(&mut app, "mother");
-                    leave_by(&mut app, (4, 6), Act::Down);
+                    leave_by(&mut app, (6, 9), Act::Down);
                 }
                 "father" => {
                     if app.session.as_ref().unwrap().g.map != "saltmere" {
                         enter(&mut app, "lighthouse");
-                        leave_by(&mut app, (4, 6), Act::Down);
+                        leave_by(&mut app, (6, 9), Act::Down);
                     }
                     talk_to(&mut app, "father");
                 }
                 _ => {
                     if app.session.as_ref().unwrap().g.map != "saltmere" {
                         enter(&mut app, "lighthouse");
-                        leave_by(&mut app, (4, 6), Act::Down);
+                        leave_by(&mut app, (6, 9), Act::Down);
                     }
                     use_at(&mut app, (15, 24));
                 }
@@ -321,13 +321,13 @@ fn the_morning_after_keeps_its_order() {
         s.g.flags.insert(f.into());
     }
     // The new game starts in the hero's room, beside the bed.
-    use_at(&mut app, (3, 5));
+    use_at(&mut app, (4, 3));
     assert!(flag(&app, "massacre"));
 
     // Up first: the smashed door, and no way through it yet.
     enter(&mut app, "lighthouse_parents");
     enter(&mut app, "lighthouse_gran");
-    assert!(walk_to(&mut app, &[(6, 2)]));
+    assert!(walk_to(&mut app, &[(7, 4)]));
     settle(&mut app);
     assert!(flag(&app, "door_seen"), "the door is seen on the way in");
     app.press(Act::Left);
@@ -344,17 +344,17 @@ fn the_morning_after_keeps_its_order() {
     enter(&mut app, "lighthouse_parents");
     enter(&mut app, "lighthouse_upstairs");
     enter(&mut app, "lighthouse");
-    assert!(walk_to(&mut app, &[(5, 4)]));
+    assert!(walk_to(&mut app, &[(6, 3)]));
     settle(&mut app);
     assert!(flag(&app, "saw_family"));
-    assert!(walk_to(&mut app, &[(4, 5)]));
+    assert!(walk_to(&mut app, &[(6, 8)]));
     app.press(Act::Down);
     ticks(&mut app, 8);
     settle(&mut app);
     let s = app.session.as_ref().unwrap();
     assert_eq!(
         (s.g.map.as_str(), s.g.x, s.g.y),
-        ("lighthouse", 4, 5),
+        ("lighthouse", 6, 8),
         "not out of the lighthouse without Grandpa's clothes"
     );
 }
@@ -379,7 +379,7 @@ fn go(app: &mut App, to: &str) {
             return;
         }
         if here == "lighthouse" && want == 0 {
-            leave_by(app, (4, 6), Act::Down);
+            leave_by(app, (6, 9), Act::Down);
         } else if want > at {
             enter(app, ISLAND[at + 1]);
         } else {
@@ -394,7 +394,7 @@ fn go(app: &mut App, to: &str) {
 fn finish_the_island(app: &mut App) {
     // Grandpa's room holds the hero until the wardrobe is opened.
     if app.session.as_ref().unwrap().g.map == "lighthouse_attic" && !flag(app, "grandpa_clothes") {
-        use_at(app, (3, 2));
+        use_at(app, (5, 2));
     }
     if !flag(app, "bedtime") {
         if !flag(app, "talked_mother") {
@@ -414,26 +414,26 @@ fn finish_the_island(app: &mut App) {
     }
     if !flag(app, "massacre") {
         go(app, "lighthouse_upstairs");
-        use_at(app, (3, 5));
+        use_at(app, (4, 3));
     }
     if !flag(app, "saw_family") && !flag(app, "take_boat") {
         go(app, "lighthouse");
-        assert!(walk_to(app, &[(5, 4)]));
+        assert!(walk_to(app, &[(6, 3)]));
         settle(app);
     }
     if !flag(app, "grandpa_clothes") {
         go(app, "lighthouse_attic");
-        use_at(app, (3, 2));
+        use_at(app, (5, 2));
     }
     if !flag(app, "take_boat") {
         go(app, "lighthouse_attic");
-        walk_to(app, &[(7, 3)]);
+        walk_to(app, &[(9, 4)]);
         settle(app);
     }
     assert!(flag(app, "take_boat"), "the boat in mind");
     if app.session.as_ref().unwrap().g.map != "boathouse" {
         go(app, "lighthouse");
-        leave_by(app, (4, 6), Act::Down);
+        leave_by(app, (6, 9), Act::Down);
         enter(app, "boathouse");
     }
     use_at(app, (5, 3));
@@ -475,35 +475,35 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         (
             "the day's visits done",
             "lighthouse",
-            (4, 5),
+            (6, 8),
             [&DAY[..], &VISITS[..]].concat(),
             None,
         ),
         (
             "bedtime",
             "lighthouse_upstairs",
-            (2, 4),
+            (5, 3),
             [&["plain_clothes", "bedtime"][..], &VISITS[..]].concat(),
             None,
         ),
         (
             "bedtime, with the night long gone",
             "lighthouse_upstairs",
-            (2, 4),
+            (5, 3),
             [&["plain_clothes", "bedtime"][..], &VISITS[..]].concat(),
             Some(NIGHT_GONE),
         ),
         (
             "the morning after",
             "lighthouse_upstairs",
-            (2, 4),
+            (5, 3),
             [&["plain_clothes", "bedtime", "massacre"][..], &VISITS[..]].concat(),
             None,
         ),
         (
             "in Grandpa's room",
             "lighthouse_attic",
-            (5, 3),
+            (7, 4),
             [
                 &["plain_clothes", "bedtime", "massacre", "in_grandpa_room"][..],
                 &VISITS[..],
@@ -514,7 +514,7 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         (
             "in Grandpa's clothes",
             "lighthouse_attic",
-            (5, 3),
+            (7, 4),
             [
                 &["bedtime", "massacre", "in_grandpa_room", "grandpa_clothes"][..],
                 &VISITS[..],
@@ -525,7 +525,7 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         (
             "with the boat in mind",
             "lighthouse_gran",
-            (5, 3),
+            (7, 3),
             [
                 &[
                     "bedtime",
@@ -612,12 +612,33 @@ fn a_save_from_the_island_of_the_version_after_it_reaches_the_boat() {
         app.ctx.store.as_mut().unwrap().save(1, &was, "").unwrap();
         let mut app = reopen(app, &dir, 1);
         let g = &app.session.as_ref().unwrap().g;
-        assert_eq!((&g.map, g.x, g.y), (&was.map, was.x, was.y), "{name}");
+        let to = island_today(&was.map, (was.x, was.y));
+        assert_eq!((&g.map, (g.x, g.y)), (&was.map, to), "{name}");
         finish_the_island(&mut app);
         app.autosave(true);
         let app = reopen(app, &dir, 0);
         let g = &app.session.as_ref().unwrap().g;
         assert_eq!((g.map.as_str(), g.x, g.y), ("coast", 15, 33), "{name}");
+    }
+}
+
+/// The games of 0.1.3 on the island, one on each floor of the lighthouse and one outside, each
+/// with the story at another point: all go on to the boat, once, on the maps of today.
+#[test]
+fn a_save_from_the_island_of_0_1_3_reaches_the_boat() {
+    let text = include_str!("fixtures/saves_0.1.3/island.json");
+    for slot in 0..=5 {
+        let dir = TempDir::new(&format!("island-013-{slot}"));
+        let mut app = boot(&dir);
+        let shelf = Shelf::read(text, &app.ctx.content)
+            .expect("a cassette")
+            .shelf;
+        let was = shelf.load(slot).expect("six games");
+        app.ctx.store.as_mut().unwrap().save(1, &was, "").unwrap();
+        let mut app = reopen(app, &dir, 1);
+        assert_eq!(map_id(&app), was.map, "slot {slot}");
+        finish_the_island(&mut app);
+        assert_eq!(map_id(&app), "coast", "slot {slot}, from {}", was.map);
     }
 }
 
@@ -638,18 +659,18 @@ fn a_scene_closed_in_the_middle_plays_again_and_the_story_goes_on() {
     // The scene's map, the cell before its trigger, the step onto it, what the story has done
     // by then, and the flag the scene leaves.
     let scenes = [
-        ("lighthouse", (5, 3), Act::Down, vec![], "saw_family"),
-        ("lighthouse_gran", (6, 3), Act::Up, vec![], "door_seen"),
+        ("lighthouse", (6, 2), Act::Down, vec![], "saw_family"),
+        ("lighthouse_gran", (8, 4), Act::Left, vec![], "door_seen"),
         (
             "lighthouse_attic",
-            (5, 3),
+            (7, 4),
             Act::Right,
             vec!["saw_family", "door_seen", "grandpa_clothes"],
             "take_boat",
         ),
         (
             "lighthouse",
-            (5, 5),
+            (7, 8),
             Act::Left,
             vec!["saw_family", "door_seen", "grandpa_clothes", "take_boat"],
             "farewell",
@@ -716,7 +737,7 @@ fn the_three_are_covered_when_the_hero_speaks() {
     let mut app = new_game(&dir);
     let mut g = app.session.as_ref().unwrap().g.clone();
     g.map = "lighthouse".into();
-    (g.x, g.y) = (5, 5);
+    (g.x, g.y) = (7, 8);
     g.flags = [
         "clock_still",
         "bedtime",
@@ -735,7 +756,7 @@ fn the_three_are_covered_when_the_hero_speaks() {
     let floor = |app: &App| {
         let f = &app.session.as_ref().unwrap().field;
         let blanket = app.ctx.content.tile_index["covered_body"];
-        let places = [(3, 3), (6, 3), (6, 5)];
+        let places = [(3, 3), (7, 3), (4, 6)];
         let covered = places.iter().filter(|p| f.tile(p.0, p.1) == Some(blanket));
         (f.npcs.len(), covered.count())
     };
@@ -821,7 +842,7 @@ fn dads_lines_through_the_day_go_in_order_and_the_last_repeats() {
     let dir = TempDir::new("father");
     let mut app = new_game(&dir);
     enter(&mut app, "lighthouse");
-    leave_by(&mut app, (4, 6), Act::Down);
+    leave_by(&mut app, (6, 9), Act::Down);
     let steps = [
         ("prima_1", "crab"),
         ("prima_2", "twenty"),
@@ -857,8 +878,8 @@ fn every_chest_and_cupboard_on_the_island_opens() {
     app.press(Act::Confirm);
     settle(&mut app);
     for (map, start) in [
-        ("lighthouse_upstairs", (2, 4)),
-        ("lighthouse", (4, 5)),
+        ("lighthouse_upstairs", (5, 3)),
+        ("lighthouse", (6, 8)),
         ("saltmere", (62, 18)),
         ("boathouse", (5, 4)),
     ] {
@@ -953,7 +974,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     );
     assert!(plain(&app), "plain clothes at first");
     // Bed is refused until Gran sends the hero there.
-    use_at(&mut app, (3, 5));
+    use_at(&mut app, (4, 3));
     assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
     the_island_day(&mut app);
 
@@ -1119,11 +1140,14 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     assert_eq!(top(&app), "explore", "the road is the player's");
 }
 
-/// Examine a tile without stepping on any of `avoid`, and return what is read. The Keeper
-/// stays asleep.
+/// Examine a tile of the Keeper's room without stepping on any of `avoid`, and return what is
+/// read. It does not wake the Keeper.
 fn read_from_outside(app: &mut App, t: (i32, i32), avoid: &[(i32, i32)]) -> String {
     // What can be walked onto is read by arriving with it straight ahead: one step from the
     // cell behind the one beside it. Anything else is faced by pressing towards it.
+    let met = flag(app, "keeper_met");
+    // While the name of the place is on screen, Confirm only takes it away.
+    app.session.as_mut().unwrap().banner = None;
     let open = |app: &App, at: (i32, i32)| {
         let s = app.session.as_ref().unwrap();
         !avoid.contains(&at) && s.field.walkable(at.0, at.1, &app.ctx.content, &s.g)
@@ -1149,18 +1173,15 @@ fn read_from_outside(app: &mut App, t: (i32, i32), avoid: &[(i32, i32)]) -> Stri
     ticks(app, 2);
     let text = read_through(app, 400);
     settle(app);
-    assert!(!flag(app, "keeper_met"), "{t:?} wakes the Keeper");
+    assert_eq!(flag(app, "keeper_met"), met, "{t:?} wakes the Keeper");
     assert_eq!(map_id(app), "grotto_lair");
     text
 }
 
-/// Before the fight the Keeper's room can be read: both niches of books, and the circle from
-/// outside it, with nothing waking up. The way out stays open, and the table comes last, since
-/// its text leads into the fight.
-#[test]
-fn the_keepers_room_can_be_read_before_the_fight() {
-    let dir = TempDir::new("lair");
-    let mut app = landed(&dir);
+/// In the Keeper's room for the first time, with Mira and all it takes to win, just in from the
+/// cave.
+fn in_the_keepers_room(dir: &TempDir) -> App {
+    let mut app = landed(dir);
     {
         let content = &app.ctx.content;
         let g = &mut app.session.as_mut().unwrap().g;
@@ -1171,7 +1192,7 @@ fn the_keepers_room_can_be_read_before_the_fight() {
         g.recruit("mira", content);
     }
     toughen(&mut app);
-    // In from the cave, whose warp says where the party stands.
+    // The warp of the cave says where the party stands.
     let (x, y) = {
         let warps = &app.ctx.content.map("grotto").def.warps;
         let w = warps.iter().find(|w| w.to == "grotto_lair");
@@ -1179,34 +1200,29 @@ fn the_keepers_room_can_be_read_before_the_fight() {
     };
     app.warp("grotto_lair", x, y);
     settle(&mut app);
+    app
+}
 
-    // Nothing here steps into the circle: that is what starts the fight.
-    let circle = triggers_for(&app, "keeper");
-    assert!(!circle.is_empty(), "the circle starts the fight");
-    let books = signs_for(&app, "lair_books");
-    let mid = app.session.as_ref().unwrap().field.width / 2;
-    let west = *books.iter().find(|b| b.0 < mid).expect("the west niche");
-    let east = *books.iter().find(|b| b.0 > mid).expect("the east niche");
-    let first = read_from_outside(&mut app, west, &circle);
-    let second = read_from_outside(&mut app, east, &circle);
-    // One sequence for both niches: whoever looks at one and then the other reads both texts.
+/// Before the fight the Keeper's room can be read from the near side of the table: both new
+/// books, the damp one and the circle, with nothing waking up. The way out stays open, and the
+/// table comes last, since its text leads into the fight.
+#[test]
+fn the_keepers_room_can_be_read_before_the_fight() {
+    let dir = TempDir::new("lair");
+    let mut app = in_the_keepers_room(&dir);
+
+    // Nothing here walks past the table: that is what starts the fight.
+    let line = triggers_for(&app, "keeper");
+    assert!(!line.is_empty(), "walking past the table starts the fight");
+    // Both texts, one at each pile: they share one sequence.
+    let first = read_from_outside(&mut app, (2, 8), &line);
+    let second = read_from_outside(&mut app, (12, 8), &line);
     assert!(first.contains("Snores"), "{first}");
     assert!(second.contains("whistles"), "{second}");
-
-    let rim: Vec<(i32, i32)> = {
-        let signs = &app.ctx.content.map("grotto_lair").def.signs;
-        signs
-            .iter()
-            .filter(|s| circle.contains(&s.at))
-            .map(|s| s.at)
-            .collect()
-    };
-    for side in [
-        rim.iter().find(|c| c.0 < mid),
-        rim.iter().find(|c| c.0 > mid),
-    ] {
-        let at = *side.expect("the circle can be examined from both sides");
-        let text = read_from_outside(&mut app, at, &circle);
+    let damp = read_from_outside(&mut app, (3, 10), &line);
+    assert!(damp.contains("still damp"), "{damp}");
+    for at in [(5, 7), (9, 7)] {
+        let text = read_from_outside(&mut app, at, &line);
         assert!(text.contains("circle"), "{at:?}: {text}");
     }
 
@@ -1217,14 +1233,73 @@ fn the_keepers_room_can_be_read_before_the_fight() {
         w.flat_map(|(x, y)| [(x, y - 1), (x - 1, y), (x + 1, y), (x, y + 1)])
             .collect()
     };
-    assert!(walk_around(&mut app, &door, &circle), "the way out is open");
+    assert!(walk_around(&mut app, &door, &line), "the way out is open");
     enter(&mut app, "grotto");
     enter(&mut app, "grotto_lair");
     assert!(!flag(&app, "keeper_met"));
 
+    // The table: what is on it, and then the Keeper.
     let table = signs_for(&app, "lair_table");
-    use_at(&mut app, *table.first().expect("the table can be examined"));
+    face_and_use(&mut app, *table.first().expect("the table can be examined"));
+    let said = settle_reading(&mut app, true);
+    let laid = said.find("laid for one").expect("the table's own text");
+    let wakes = said.find("the stones move").expect("the Keeper wakes");
+    assert!(laid < wakes, "{said}");
     assert!(flag(&app, "keeper_met"), "the table leads into the fight");
+}
+
+/// Once the Keeper is beaten nothing starts any more, and the whole room can be read, the niches
+/// at the back too.
+#[test]
+fn the_keepers_room_can_be_read_after_the_fight() {
+    let dir = TempDir::new("lair-after");
+    let mut app = in_the_keepers_room(&dir);
+    for f in ["keeper_met", "keeper_beaten", "keeper_down"] {
+        app.session.as_mut().unwrap().g.flags.insert(f.into());
+    }
+    app.warp("grotto_lair", 7, 11);
+    settle(&mut app);
+    for (at, words) in [
+        ((3, 2), "Snores"),
+        ((11, 2), "whistles"),
+        ((2, 8), "whistles"),
+        ((12, 8), "whistles"),
+        ((3, 10), "still damp"),
+        ((5, 5), "circle"),
+        ((9, 7), "circle"),
+        ((7, 8), "laid for one"),
+    ] {
+        let text = read_from_outside(&mut app, at, &[]);
+        assert!(text.contains(words), "{at:?}: {text}");
+        assert!(!text.contains("the stones move"), "{at:?}: {text}");
+    }
+}
+
+/// In 0.1.3 the fight started on the circle, so a game could be saved past the table before it.
+/// From there the way back out goes through the fight, and the story goes on.
+#[test]
+fn a_save_from_past_the_table_still_meets_the_keeper() {
+    for at in [(3, 3), (11, 6), (3, 7)] {
+        let dir = TempDir::new("lair-past");
+        let mut app = in_the_keepers_room(&dir);
+        app.warp("grotto_lair", at.0, at.1);
+        settle(&mut app);
+        app.autosave(true);
+        let mut app = reopen(app, &dir, 0);
+        assert_eq!((map_id(&app), pos(&app)), ("grotto_lair", at));
+        assert!(!flag(&app, "keeper_met"), "{at:?}: not yet");
+
+        assert!(
+            walk_to(&mut app, &[(7, 11)]),
+            "{at:?}: the way back is shut"
+        );
+        // Saved on the row itself, one step leaves it: the fight waits for the next time past.
+        if at.1 == 7 && !flag(&app, "keeper_met") {
+            set_off(&mut app, "keeper");
+        }
+        assert!(flag(&app, "keeper_down"), "{at:?}: the Keeper is beaten");
+        assert_eq!(map_id(&app), "coast", "{at:?}: the story goes on");
+    }
 }
 
 #[test]
@@ -1359,7 +1434,7 @@ fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
         let s = app.session.as_ref().unwrap();
         assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 62, 18));
         assert_eq!(s.g.last_inn, ("saltmere".to_string(), 62, 18));
-        assert_eq!(s.g.layout, 7);
+        assert_eq!(s.g.layout, 8);
         assert!(
             !s.g.world.npcs.contains_key("gran"),
             "the family is not met yet"

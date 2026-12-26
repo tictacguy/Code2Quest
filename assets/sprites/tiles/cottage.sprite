@@ -720,3 +720,124 @@ frame base
 ..........zz.z..
 .....z.....z....
 ................
+
+# The window, its curtains sewn with little stars.
+sprite window_stars
+size 16 16
+frame base
+................
+....mmmmmmmm....
+mnnnnnnnnnnnnnnm
+mBBBBbLYLLbBBBBm
+mBLBBbLYLYbBLBBm
+mBBBBbYUYYbBBBBm
+mBBBLbUUUUbBBBBm
+mBBBBbYUYYbLBBBm
+mBLBBbYUYObBBLBm
+mBBBBbUUUUbBBBBm
+mmmmnnnnnnnnmmmm
+..mqNjqIqNjqNm..
+.mjIqNIjNqjINIm.
+.mUnnnnnnnnnnUm.
+..mmmmmmmmmmmm..
+................
+
+# A single bed, its green blanket patched with fishing line: the head.
+sprite bed_patched_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5WWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnm55555555555um
+mnW5555555555Wum
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWWW5um
+mn555555555555um
+
+# A single bed, its green blanket patched with fishing line: the foot.
+sprite bed_patched
+size 16 16
+frame base
+mnGWGWGGGGGGGgum
+mnWnnnnWGWGGGgum
+mnGnnnnGGGWGGgum
+mnWnnnnWGWGGGgum
+mnGWGWGGGGWGGgum
+mnGGGGGWGWGWGgum
+mnGGGGWcccccWgum
+mnGGGGGcccccGgum
+mnGGGGWcccccWgum
+mngggggWgWgWggum
+mnhhhhhhhhhhhGgm
+mnGGGGGGGGGGGGgm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# A saw for two on the wall: the west half.
+sprite wall_saw_big_l
+size 16 24
+frame base
+................
+................
+................
+................
+.mm.............
+mnnm............
+mnnm............
+mnnmmmmmmmmmmmmm
+mnnm555555555555
+mnnU444444444444
+mnnU444444444444
+mnnU444444444444
+mnnm333333333333
+mnnm44444m44444m
+mnnmm444m.m444m.
+mnnm.m5m...m5m..
+.mm...m.....m...
+................
+................
+................
+................
+................
+................
+................
+
+# A saw for two on the wall: the east half.
+sprite wall_saw_big_r
+size 16 24
+frame base
+................
+................
+................
+................
+.............mm.
+............mnnm
+............mnnm
+mmmmmmmmmmmmmnnm
+555555555555mnnm
+444444444444Unnm
+444444444444Unnm
+444444444444Unnm
+333333333333mnnm
+44444m44444mmnnm
+m444m.m444m.mnnm
+.m5m...m5m..mnnm
+..m.....m....mm.
+................
+................
+................
+................
+................
+................
+................

@@ -7,13 +7,13 @@
 # heap, (6,8)-(8,8); then books and candles on the floor, and an empty basin, (10,10)-(12,10),
 # with the well's bucket standing beside it, (9,10).
 #
-# The aisles on both sides of the circle lead to the niches, so the books can be read, and the
-# circle looked at from outside, before anyone steps into it. Every way to the heap crosses the
-# circle, and nothing beyond the table leads out: tests/grotto_lair.rs holds both.
+# "keeper" plays on the first row past the table, row 7, on all of its eleven cells, (2,7)-(12,7),
+# wall to wall: nobody gets to the heap, the wheel or the niches without it. "lair_table" is the
+# sign of the table, on each of its three cells. Both have save_before = true.
 #
-# "keeper" plays on stepping into the circle, on any of its 22 open cells: the whole of rows 3, 4,
-# 6 and 7 between columns 5 and 9, and (5,5) and (9,5). "lair_table" is the sign of the table, on
-# each of its three cells. Both have save_before = true.
+# On the near side of that row everything else can be looked at first: the piles of books at (2,8),
+# (12,8) and (3,10), and the circle, from (5,8) and (9,8). The niches are read after the fight.
+# Nothing beyond the table leads out: tests/grotto_lair.rs holds all of this.
 
 id = "grotto_lair"
 name = "Seashell Cave"
@@ -79,8 +79,9 @@ ooooo
 ooooo
 '''
 
-# What can be read before the fight. The two niches share one sequence: whoever looks at one and
-# then the other reads both texts. The circle is read from the aisles, on its outer columns.
+# The books: the two niches, and at the end of this list the two piles by the table, which can be
+# read before the fight. They all share one sequence: whoever looks at one pile and then at the
+# other reads both texts. The circle is read on its outer columns, before the fight on row 7.
 
 [[signs]]
 at = [2, 2]
@@ -167,16 +168,26 @@ at = [8, 8]
 scene = "lair_table"
 save_before = true
 
+# The piles of books by the table. Last, because translations match the signs by their order.
+
+[[signs]]
+at = [2, 8]
+scene = "lair_books"
+
+[[signs]]
+at = [12, 8]
+scene = "lair_books"
+
 # Around the way in, since a trigger never fires on the cell of arrival. Once.
 [[triggers]]
 id = "enter"
 at = [[6, 11], [8, 11], [7, 10]]
 scene = "lair_enter"
 
-# Stepping into the circle, until the Keeper is beaten. The same save as the table.
+# Walking past the table, until the Keeper is beaten. The same save as the table.
 [[triggers]]
 id = "keeper"
-at = [[5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [5, 5], [9, 5]]
+at = [[2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [10, 7], [11, 7], [12, 7]]
 when = ["!flag:keeper_down"]
 scene = "keeper"
 repeat = true

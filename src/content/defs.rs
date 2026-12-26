@@ -917,6 +917,10 @@ pub struct TileDef {
     pub sprite: String,
     #[serde(default)]
     pub walk: bool,
+    /// The one side it is stepped on and off by, such as the first step of a stair along a
+    /// wall: every other side is a wall. None: any side.
+    #[serde(default)]
+    pub enter_from: Option<Side>,
     /// Encounter rate multiplier on this tile (tall grass > path).
     #[serde(default = "one")]
     pub encounter: f64,
@@ -1014,6 +1018,24 @@ pub enum Layer {
     Floor,
     Object,
     Structure,
+}
+
+/// A side of a cell (`TileDef::enter_from`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Side {
+    Left,
+    Right,
+}
+
+impl Side {
+    /// The cell on this side of `at`.
+    pub fn of(self, (x, y): (i32, i32)) -> (i32, i32) {
+        match self {
+            Side::Left => (x - 1, y),
+            Side::Right => (x + 1, y),
+        }
+    }
 }
 
 /// Which side of a cell the ground of its neighbour comes into (`TileDef::inset`).
@@ -1512,6 +1534,10 @@ pub struct Node {
     /// them.
     #[serde(default)]
     pub quiet: bool,
+    /// Its words are a voice heard, such as one in a shell: with no name, in a box and a
+    /// colour of their own, so they are not taken for the narrator's.
+    #[serde(default)]
+    pub voice: bool,
     /// With `false`, the speaker's name shows over the words but not their face: the hero
     /// as a child, say, before they have the face they grow up with.
     #[serde(default = "yes")]
