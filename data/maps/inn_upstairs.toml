@@ -13,7 +13,7 @@ music = "town"
 grid = '''
 ####################
 ###o#####w######o###
-#nH.HnR#t.XVW#nH..y#
+#nH.HnR#taXVW#nH..y#
 #cb.b..#.Adef#cb...#
 #..................#
 ########.....#######
@@ -37,7 +37,8 @@ grid = '''
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"A" = "stair_rug_side"
+"A" = "stair_rug_down_s"
+"a" = "stair_rug_down_n"
 "H" = "bed_head"
 "J" = "bed_double_nw"
 "K" = "bed_double_ne"
@@ -69,6 +70,11 @@ grid = '''
 
 [[warps]]
 at = [10, 3]
+to = "inn"
+pos = [9, 3]
+
+[[warps]]
+at = [10, 2]
 to = "inn"
 pos = [9, 3]
 

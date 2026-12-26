@@ -2326,6 +2326,228 @@ color = "stone-3"
 layer = "object"
 shadow = false
 
+# The lighthouse floors, each with its twin that blocks under the wall; its low partitions.
+
+[[tile]]
+id = "lh_floor_flag"
+sprite = "lh_floor_flag"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-3"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_flag"
+sprite = "lh_floor_flag"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_floor_flag_e"
+sprite = "lh_floor_flag_e"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-3"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_flag_e"
+sprite = "lh_floor_flag_e"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_floor_oak"
+sprite = "lh_floor_oak"
+walk = true
+encounter = 0
+glyph = "."
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_oak"
+sprite = "lh_floor_oak"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_floor_pale"
+sprite = "lh_floor_pale"
+walk = true
+encounter = 0
+glyph = "."
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_pale"
+sprite = "lh_floor_pale"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_floor_dust"
+sprite = "lh_floor_dust"
+walk = true
+encounter = 0
+glyph = "."
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_dust"
+sprite = "lh_floor_dust"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_wall_sleep"
+sprite = "lh_wall_sleep"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_wall_sleep_e"
+sprite = "lh_wall_sleep_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_desk"
+sprite = "lh_desk"
+walk = false
+encounter = 0
+glyph = "d"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "lh_desk_dusty"
+sprite = "lh_desk_dusty"
+walk = false
+encounter = 0
+glyph = "d"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "lh_parents_top"
+sprite = "lh_parents_top"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_parents_low"
+sprite = "lh_parents_low"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_living_top_e"
+sprite = "lh_living_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_sleep_top_e"
+sprite = "lh_sleep_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_stairs_top_e"
+sprite = "lh_stairs_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_parents_top_e"
+sprite = "lh_parents_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_attic_top_e"
+sprite = "lh_attic_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_part_v"
+sprite = "lh_part_v"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+shadow = false
+ground = "lh_floor_oak"
+
+[[tile]]
+id = "lh_part_v_s"
+sprite = "lh_part_v_s"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+shadow = false
+ground = "lh_floor_oak"
+
 [[tile]]
 id = "lh_hearth"
 sprite = "lh_hearth"
@@ -2407,7 +2629,7 @@ shadow = false
 [[tile]]
 id = "crockery_broken"
 sprite = "crockery_broken"
-walk = true
+walk = false
 encounter = 0
 glyph = ","
 color = "cream"
@@ -7187,11 +7409,13 @@ wind = true
 
 # ---- interiors at the scale of the people (tools/art/furnish.py) ----
 # The stairs up: three cells along the back wall and two deep, rising east into the corner. The
-# west column is the foot, walked on, where the warp goes; the rest is the flight itself.
+# west column is the foot, both cells walked on from the west, where the warps go; the rest is the
+# flight itself.
 [[tile]]
 id = "stair_up_w_n"
 sprite = "stair_up_w_n"
 walk = true
+enter_from = "left"
 encounter = 0.0
 glyph = "<"
 color = "tan"
@@ -7254,6 +7478,7 @@ shadow = false
 id = "stair_down_w_n"
 sprite = "stair_down_w_n"
 walk = true
+enter_from = "left"
 encounter = 0.0
 glyph = ">"
 color = "tan"
@@ -7524,7 +7749,8 @@ ground = "carpet_c"
 [[tile]]
 id = "stair_down_round_w_n"
 sprite = "stair_down_round_w_n"
-walk = false
+walk = true
+enter_from = "left"
 encounter = 0.0
 glyph = ">"
 color = "tan"
@@ -7545,6 +7771,7 @@ shadow = false
 id = "stair_down_round_w_s"
 sprite = "stair_down_round_w_s"
 walk = true
+enter_from = "left"
 encounter = 0.0
 glyph = ">"
 color = "tan"
@@ -7571,8 +7798,8 @@ color = "red"
 layer = "floor"
 
 [[tile]]
-id = "stair_rug_side"
-sprite = "stair_rug_side"
+id = "stair_rug_up_n"
+sprite = "stair_rug_up_n"
 walk = true
 encounter = 0
 glyph = "_"
@@ -7580,8 +7807,8 @@ color = "red"
 layer = "floor"
 
 [[tile]]
-id = "stair_rug_l"
-sprite = "stair_rug_l"
+id = "stair_rug_up_s"
+sprite = "stair_rug_up_s"
 walk = true
 encounter = 0
 glyph = "_"
@@ -7589,8 +7816,8 @@ color = "red"
 layer = "floor"
 
 [[tile]]
-id = "stair_rug_c"
-sprite = "stair_rug_c"
+id = "stair_rug_down_n"
+sprite = "stair_rug_down_n"
 walk = true
 encounter = 0
 glyph = "_"
@@ -7598,8 +7825,17 @@ color = "red"
 layer = "floor"
 
 [[tile]]
-id = "stair_rug_r"
-sprite = "stair_rug_r"
+id = "stair_rug_down_s"
+sprite = "stair_rug_down_s"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "stair_rug_round"
+sprite = "stair_rug_round"
 walk = true
 encounter = 0
 glyph = "_"
@@ -7610,6 +7846,7 @@ layer = "floor"
 id = "stair_round_w"
 sprite = "stair_round_w"
 walk = true
+enter_from = "left"
 encounter = 0.0
 glyph = "<"
 color = "tan"

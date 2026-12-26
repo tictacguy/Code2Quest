@@ -12,10 +12,28 @@ text = ["L'armadio del nonno, ormai vuoto."]
 text = ["Il letto del nonno. Le lenzuola sono ingiallite."]
 
 [[signs]]
-text = ["Il letto del nonno. Le lenzuola sono ingiallite."]
-
-[[signs]]
 text = ["Corde, ami, una lanterna senz'olio."]
 
 [[signs]]
 text = ["Sotto il telo ci sono due remi."]
+
+[[signs]]
+text = ["Sotto il telo c'è uno sgabello."]
+
+[[signs]]
+text = ["Sotto il telo c'è un tavolo con tre gambe."]
+
+[[signs]]
+text = ["Un vecchio vaso, crepato da un lato."]
+
+[[signs]]
+text = ["Vecchia tela da vele. I topi sono arrivati prima."]
+
+[[signs]]
+text = ["Barattoli vuoti, avvolti nella paglia."]
+
+[[signs]]
+text = ["Un barile vuoto. Il legno si è seccato."]
+
+[[signs]]
+text = ["Pece secca, attaccata al fondo del barile."]

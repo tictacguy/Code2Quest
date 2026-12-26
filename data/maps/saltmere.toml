@@ -62,7 +62,7 @@ grid = '''
 ~~~~~sAss&&&&..::..L.&&&&&&&P...&&..&&&..::.........J&&&&&Pssss~~~~~~~~~~~~~~~
 ~~~~~ssss&&&&..:......&&&&&Psss&&&&&&&&..::.....J....&&&&Pss~~~~~~~~~~~~~~~~~~
 ~~~~~sAss&&&&..:...l..&&&&PsssssPY&&&&&..::.XXXXXXX..P&&Pss~~~~~~~~~~ss~~~~~~~
-~~~~~~ssY.&&..::....a&&&&&ssssssssP&&&&..::.XXXXXXXf..aPsss~~~~~~~~Assss~~~~~~
+~~~~~~ssY&&&..::....a&&&&&ssssssssP&&&&..::.XXXXXXXf..aPsss~~~~~~~~Assss~~~~~~
 ~~~~~~ss.Pa..::......&&&&asssssssssa&&&..::.XXXXXXX..Y.Css~~~~~~~~~Assss~~~~~~
 ~~~~~~~sss..:::.......&&Y.sq~~sssss.a&&...::XXXHXXXssss~~~~~~~~~~~~ssAs~~~~~~~
 ~~~~~~~~gsss:::sssss.YP..sss~~~~sssC.P.YP.:::::=ssfssss~~~~~~~~~~~~~~~~~~~~~~~
@@ -166,7 +166,7 @@ grid = '''
 [[warps]]
 at = [62, 17]
 to = "lighthouse"
-pos = [4, 5]
+pos = [6, 8]
 
 [[warps]]
 at = [47, 49]

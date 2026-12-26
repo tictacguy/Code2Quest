@@ -3474,14 +3474,14 @@ mmmmmmmmmmmmmmm.
 sprite stair_rug
 size 16 16
 frame base
-yrrrrrrrrrrrrrry
-LRYYYYYYYYYYYYRL
-yRYRRRRYYRRRRYRy
-LRYRRRYooYRRRYRL
-yRYRRRYooYRRRYRy
-LRYRRRRYYRRRRYRL
-yRYYYYYYYYYYYYRy
-LrrrrrrrrrrrrrrL
+.yrrrrrrrrrrrry.
+.LRYYYYYYYYYYRL.
+.yRYRRRYYRRRYRy.
+.LRYRRYooYRRYRL.
+.yRYRRYooYRRYRy.
+.LRYRRRYYRRRYRL.
+.yRYYYYYYYYYYRy.
+.LrrrrrrrrrrrrL.
 ................
 ................
 ................
@@ -3567,6 +3567,106 @@ rrrrrrrrrrrrrrrL
 ................
 ................
 ................
+................
+................
+................
+
+sprite stair_rug_up_n
+size 16 16
+frame base
+........LyLyLyLy
+........rRRRRRRr
+........rYYYYYYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRYYRYr
+........rYYooYYr
+........rYYooYYr
+........rYRYYRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+
+sprite stair_rug_up_s
+size 16 16
+frame base
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRYYRYr
+........rYYooYYr
+........rYYooYYr
+........rYRYYRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYYYYYYr
+........rRRRRRRr
+........LyLyLyLy
+................
+
+sprite stair_rug_round
+size 16 16
+frame base
+........LyLyLyLy
+........rRRRRRRr
+........rYYYYYYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRYYRYr
+........rYYooYYr
+........rYRYYRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYYYYYYr
+........rRRRRRRr
+........LyLyLyLy
+................
+
+sprite stair_rug_down_n
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+........LyLyLyLy
+........rRRRRRRr
+........rYYYYYYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRYYRYr
+........rYYooYYr
+........rYYooYYr
+........rYRYYRYr
+........rYRRRRYr
+
+sprite stair_rug_down_s
+size 16 16
+frame base
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYRYYRYr
+........rYYooYYr
+........rYYooYYr
+........rYRYYRYr
+........rYRRRRYr
+........rYRRRRYr
+........rYYYYYYr
+........rRRRRRRr
+........LyLyLyLy
 ................
 ................
 ................

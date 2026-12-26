@@ -1,7 +1,7 @@
 # Aldren's house, behind the big door on the square with the green roof: large, fine and empty.
-# The door opens on a tiled hall with a rug, his portrait, a console and a mirror, and the stairs
+# The door opens on a tiled hall with a rug, his portrait and a console, and the stairs
 # up. West of it the dining room: a very long table with a single chair. East of it two bedrooms,
-# three small beds in the north one and a double bed in the south one.
+# three small beds in the north one, a double bed and a mirror in the south one.
 
 id = "aldren_house"
 name = "Aldren's House"
@@ -14,13 +14,13 @@ exit = { at = [0, 0], to = "thornwick", pos = [54, 16] }
 grid = '''
 #######################
 #qo#&####p#######o##o##
-#..V.V#yztmABC#dH.HT.H#
+#..V.V#yztrABC#dH.HT.H#
 #.....#tttIDEF#.b.befb#
 #..N..#ttttttt#.c.cijc#
 #.hM..#ttttttt........#
 #..M..#tt123tt#########
 #..G..#tt456tt#########
-#..M..#tt456tt#wd.nJKn#
+#..M..#tt456tt#wdmnJKn#
 #..M..#tt456tt#....LQ.#
 #..S..#tt789tt....1223#
 #......ttttttt#...7889#
@@ -49,7 +49,8 @@ grid = '''
 "F" = "stair_up_e_s"
 "G" = "table_great_c"
 "H" = "bed_head"
-"I" = "stair_rug_side"
+"I" = "stair_rug_up_s"
+"r" = "stair_rug_up_n"
 "J" = "bed_double_nw"
 "K" = "bed_double_ne"
 "L" = "bed_double_sw"

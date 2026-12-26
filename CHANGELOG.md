@@ -2,6 +2,22 @@
 
 What changed in each version, as a player sees it.
 
+## 0.1.3.1 (2026-12-25)
+
+New drawings for the places you know: the lighthouse, Saltmere, Thornwick and Reedholm. The story is the one of 0.1.3.
+
+- **The lighthouse.** Its five floors are larger and furnished, and each one shows who lives there. More of what stands in the rooms can be looked at.
+- **Saltmere.** The headland has terraces with unbroken edges, a wider beach to the east, and a kitchen garden beside the lighthouse. The emblem on the island's banner has new waves.
+- **Thornwick.** The village has winding lanes, gardens, low walls and trees of several greens in place of its rows of fences. Every house has a plan of its own, and what people say about their homes is there to see: the four oars, the ten scythes, the seven mugs over the hearth. The tavern has four bedrooms upstairs.
+- **Reedholm.** The town is redrawn from outside, with its streets kept clear, and the keep has new rooms and furniture.
+- **Stairs.** Indoors you take the stairs from the side of their first step, where a small carpet lies. Nothing stands in front of it.
+- **The Keeper.** The scene in his room starts when you look at the table or walk past it. Until then you can read the books, the circle and the table.
+- **A voice of its own.** What you hear in Nilo's shell has a blue box, apart from the narrator's.
+- **Fixes.**
+  - The journey card counts only the Tidewright's pages, not every collectible.
+  - On the web page, the note about saves goes away once you start to play.
+- **Your saves.** Games from 0.1.3 go on where you left them. If a wall or a table now stands on that spot, the party is moved to a free place close by, and in the lighthouse it is moved beside the stairs of the same floor.
+
 ## 0.1.3 (2026-12-25)
 
 The first chapter is a new story. It begins on the island, moves to a Thornwick full of new people, and ends when the road east opens. Some older places and people are away for now: the last two entries say which, and what happens to your saves.

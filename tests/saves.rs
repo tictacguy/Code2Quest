@@ -59,7 +59,7 @@ layout = 2
 
 [[move]]
 map = "lighthouse_upstairs"
-from = [1, 2, 3, 4]
+from = [1, 2, 5, 4]
 to = [5, 4]
 "#;
 
@@ -70,7 +70,7 @@ fn a_save_on_an_older_layout_moves_with_the_table() {
     let start = c.start.pos;
     assert_eq!(
         (c.start.map.as_str(), start),
-        ("lighthouse_upstairs", (2, 4))
+        ("lighthouse_upstairs", (5, 3))
     );
 
     // Saved on layout 1 inside the rectangle: it moves, and so does its last inn.
