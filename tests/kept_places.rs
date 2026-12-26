@@ -9,27 +9,53 @@
 //! The fixture is `census` of the content of 0.1.3. In its grids `.` is a cell the party can
 //! always stand on, `?` one it can stand on at times (a patch or a secret opens or shuts it),
 //! `#` one it never can, and `,` and `!` are `.` and `?` where no way in leads.
+//!
+//! The same is kept of 0.1.2.1, whose games go on where they were on the family's island and
+//! begin the chapter again anywhere else. And of both, in `who_*.txt`, who and what stood on the
+//! ground and when (`who`), so that a cell somebody has taken since is told too: nobody wakes on
+//! top of a person or a chest, whatever the story and the hour have changed on the map.
 
 use code2quest::assets::Assets;
 use code2quest::content::{Content, MapKind};
-use code2quest::field::{Field, settle};
+use code2quest::field::{Field, found_flag, settle};
 use code2quest::game::GameState;
 use code2quest::persistence::cassette::Shelf;
 use code2quest::render::Art;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::path::{Path, PathBuf};
 
 const THEN: &str = include_str!("fixtures/maps_0.1.3.txt");
 /// The layout of 0.1.3.
 const SINCE: u32 = 7;
 
+/// What is kept of a version: its layout, its grounds and who stood on them.
+struct Version {
+    layout: u32,
+    maps: &'static str,
+    who: &'static str,
+}
+
+const V0_1_3: Version = Version {
+    layout: SINCE,
+    maps: THEN,
+    who: include_str!("fixtures/who_0.1.3.txt"),
+};
+const V0_1_2_1: Version = Version {
+    layout: 6,
+    maps: include_str!("fixtures/maps_0.1.2.1.txt"),
+    who: include_str!("fixtures/who_0.1.2.1.txt"),
+};
+
 type Cell = (i32, i32);
 
 /// The real content with some files changed, and every text in it, for the scripted ways in.
 fn load(change: impl Fn(&str, &str) -> String) -> (Content, String) {
-    let files = Assets::embedded()
-        .under("", "")
-        .map(|(p, t)| (p.to_string(), change(p, t)))
-        .collect::<Vec<(String, String)>>();
+    let real = Assets::embedded();
+    let files = real.under("", "");
+    read(files.map(|(p, t)| (p.to_string(), change(p, t))).collect())
+}
+
+fn read(files: Vec<(String, String)>) -> (Content, String) {
     let texts = files
         .iter()
         .filter(|(p, _)| p.starts_with("data/") && !p.starts_with("data/lang/"))
@@ -183,8 +209,13 @@ fn census(grounds: &BTreeMap<String, Ground>) -> String {
 }
 
 fn then() -> BTreeMap<String, Ground> {
+    drawn(THEN)
+}
+
+/// The grounds of a fixture.
+fn drawn(census: &str) -> BTreeMap<String, Ground> {
     let mut out = BTreeMap::new();
-    for part in THEN.split("= ").skip(1) {
+    for part in census.split("= ").skip(1) {
         let mut lines = part.lines();
         let id = lines.next().expect("a map's name").to_string();
         let rows: Vec<&str> = lines.collect();
@@ -198,7 +229,12 @@ fn then() -> BTreeMap<String, Ground> {
 }
 
 /// What is wrong with where the saves of 0.1.3 are today, a line for each cell.
-fn lost((c, texts): &(Content, String)) -> Vec<String> {
+fn lost(c: &(Content, String)) -> Vec<String> {
+    lost_since(c, &V0_1_3)
+}
+
+/// The same for the saves of `v`, on the maps where they go on from where they were.
+fn lost_since((c, texts): &(Content, String), v: &Version) -> Vec<String> {
     let ins = ways_in(c, texts);
     let now = grounds(c, &ins);
     // Where people are at some hour of their day.
@@ -208,16 +244,19 @@ fn lost((c, texts): &(Content, String)) -> Vec<String> {
         .flat_map(|n| n.kept_schedule().map(|s| (&s.map, s.at)))
         .collect();
     let mut out = Vec::new();
-    for (id, old) in &then() {
+    for (id, old) in &drawn(v.maps) {
         let Some(new) = now.get(id) else {
             out.push(format!("{id}: the map is gone"));
             continue;
         };
+        if c.restart_for(v.layout, id, &BTreeSet::new()).is_some() {
+            continue;
+        }
         let def = &c.maps[id].def;
         // Ground that is always there, joined by such ground to a way in.
         let sure = new.walk(ins.get(id).into_iter().flatten().copied(), b".");
         for (at, was) in old.cells().filter(|(_, s)| *s != b'#') {
-            let to = c.layout.today(SINCE, id, at);
+            let to = c.layout.today(v.layout, id, at);
             let sign = new.at(to);
             let wrong = if to == at {
                 // As good as it was, or better.
@@ -519,11 +558,369 @@ fn on_the_island_no_cell_leads_to_the_last_inn() {
     }
 }
 
-/// Writes the fixture again, from a checkout of 0.1.3: `CENSUS=file cargo test -- --ignored`.
+/// Who and what stands on the ground, a line each: `kind map at who conditions`. A `chest` is
+/// there while its conditions hold. A person is at the first `story` spot of theirs that holds,
+/// on whatever map; or else where their `plan` has them at that hour; or else at their `place`.
+fn who(c: &Content) -> String {
+    let mut out = String::new();
+    let mut line = |kind: &str, map: &str, (x, y): Cell, who: &str, when: &[String]| {
+        let when = when.join(" ");
+        out.push_str(format!("{kind} {map} {x},{y} {who} {when}").trim_end());
+        out.push('\n');
+    };
+    for (id, m) in c.maps.iter().filter(|(_, m)| m.def.generator.is_none()) {
+        for h in m
+            .def
+            .chests
+            .iter()
+            .filter(|h| !h.hidden || h.look.is_some())
+        {
+            line("chest", id, h.at, &h.id, &h.when);
+        }
+        for p in m.def.npcs.iter().filter(|p| !c.npcs[&p.npc].parked) {
+            let kind = if p.when.is_empty() { "place" } else { "story" };
+            line(kind, id, p.at, &p.npc, &p.when);
+        }
+    }
+    for (id, n) in &c.npcs {
+        for s in n.kept_schedule() {
+            line("plan", &s.map, s.at, id, &[format!("time:{}", s.time)]);
+        }
+    }
+    out
+}
+
+struct Stood<'a> {
+    kind: &'a str,
+    map: &'a str,
+    at: Cell,
+    who: &'a str,
+    when: Vec<String>,
+}
+
+fn stood(v: &Version) -> Vec<Stood<'static>> {
+    let read = |l: &'static str| {
+        let mut w = l.split(' ');
+        let mut next = || w.next().expect("four words");
+        let (kind, map, at, who) = (next(), next(), next(), next());
+        let (x, y) = at.split_once(',').expect("a cell");
+        Stood {
+            kind,
+            map,
+            at: (x.parse().unwrap(), y.parse().unwrap()),
+            who,
+            when: w.map(str::to_string).collect(),
+        }
+    };
+    v.who.lines().map(read).collect()
+}
+
+/// The cells of `map` where somebody or something stood then, in the state of `g`.
+fn taken_then(stood: &[Stood], map: &str, g: &GameState, c: &Content) -> BTreeSet<Cell> {
+    let holds = |s: &&Stood| g.check_all(&s.when, c);
+    let mut out: BTreeSet<Cell> = stood
+        .iter()
+        .filter(|s| s.kind == "chest" && s.map == map)
+        .filter(holds)
+        .map(|s| s.at)
+        .collect();
+    let people: BTreeSet<&str> = stood
+        .iter()
+        .filter(|s| s.kind != "chest" && s.map == map)
+        .map(|s| s.who)
+        .collect();
+    for who in people {
+        let along = c.npcs.get(who).and_then(|n| n.companion.as_ref());
+        if along.is_some_and(|m| g.member(m).is_some()) {
+            continue;
+        }
+        let of = |kind| {
+            stood
+                .iter()
+                .find(|s| s.who == who && s.kind == kind && g.check_all(&s.when, c))
+        };
+        let place = || {
+            stood
+                .iter()
+                .find(|s| s.who == who && s.kind == "place" && s.map == map)
+        };
+        let spot = of("story").or_else(|| of("plan")).or_else(place);
+        out.extend(spot.filter(|s| s.map == map).map(|s| s.at));
+    }
+    out
+}
+
+/// What the story sets one after the other, the later first: no game has the one without the
+/// other.
+const AFTER: [(&str, &str); 3] = [
+    ("flag:massacre", "flag:bedtime"),
+    ("flag:saw_family", "flag:massacre"),
+    ("flag:farewell", "flag:saw_family"),
+];
+
+/// `game` in every state `map` tells apart, for its ground, its chests and its people, then and
+/// now: each mix of what their conditions ask, at every time of day. Where they ask more than
+/// ten things, none and all of them, and each one and two of them alone set or alone not.
+fn states(c: &Content, map: &str, stood: &[Stood], game: &GameState) -> Vec<GameState> {
+    let def = &c.maps[map].def;
+    let mut who: BTreeSet<&str> = def.npcs.iter().map(|n| n.npc.as_str()).collect();
+    let plans = |n: &str| c.npcs[n].kept_schedule().any(|s| s.map == map);
+    who.extend(c.npcs.keys().map(|n| n.as_str()).filter(|n| plans(n)));
+    let was = stood.iter().filter(|s| s.map == map && s.kind != "chest");
+    who.extend(was.map(|s| s.who));
+    let spots = c.maps.values().flat_map(|m| &m.def.npcs);
+    let mut conditions: Vec<&String> = Vec::new();
+    conditions.extend(
+        spots
+            .filter(|n| who.contains(n.npc.as_str()))
+            .flat_map(|n| &n.when),
+    );
+    conditions.extend(def.patches.iter().flat_map(|p| &p.when));
+    conditions.extend(def.patch_sets.iter().flat_map(|p| &p.when));
+    conditions.extend(def.chests.iter().flat_map(|h| &h.when));
+    let was = stood.iter().filter(|s| s.map == map || who.contains(s.who));
+    conditions.extend(was.flat_map(|s| &s.when));
+    let mut asked: BTreeSet<String> = conditions
+        .iter()
+        .flat_map(|w| w.strip_prefix("any:").unwrap_or(w).split('|'))
+        .map(|w| w.trim_start_matches('!').to_string())
+        .filter(|w| !w.starts_with("time:"))
+        .collect();
+    asked.extend(def.levers.iter().map(|l| format!("flag:{}", l.flag)));
+    asked.extend(
+        def.secrets
+            .iter()
+            .map(|s| format!("flag:{}", found_flag(map, &s.id))),
+    );
+    let asked: Vec<String> = asked.into_iter().collect();
+    let n = asked.len();
+    let all: u64 = (1 << n) - 1;
+    let mixes: BTreeSet<u64> = if n <= 10 {
+        (0..=all).collect()
+    } else {
+        let two = (0..n).flat_map(|i| (i..n).map(move |j| 1 << i | 1 << j));
+        two.flat_map(|m| [m, all ^ m]).chain([0, all]).collect()
+    };
+    let mut out = Vec::new();
+    for mix in mixes {
+        let on = |w: &str| {
+            let i = asked.iter().position(|a| a == w);
+            i.is_none_or(|i| mix >> i & 1 == 1)
+        };
+        if AFTER
+            .iter()
+            .any(|(late, soon)| asked.iter().any(|a| a == late) && on(late) && !on(soon))
+        {
+            continue;
+        }
+        let mut g = game.clone();
+        g.map = map.to_string();
+        for (i, what) in asked.iter().enumerate() {
+            let on = mix >> i & 1 == 1;
+            match what.split_once(':').expect("a condition") {
+                ("flag", f) if on => {
+                    g.flags.insert(f.to_string());
+                }
+                ("flag", f) => {
+                    g.flags.remove(f);
+                }
+                ("item", i) => {
+                    g.inventory.remove(i);
+                    if on {
+                        g.add_item(i, 1);
+                    }
+                }
+                ("party", m) => {
+                    assert!(g.member(m).is_some(), "the game has {m} along");
+                    if !on {
+                        g.party.retain(|p| p.id != m);
+                    }
+                }
+                _ => panic!("{map}: {what}: how is it set?"),
+            }
+        }
+        for hour in [6, 12, 18, 22] {
+            let mut g = g.clone();
+            g.time.wake(hour);
+            out.push(g);
+        }
+    }
+    out
+}
+
+/// What is in the way of a party at `at`: the ground, a person or a chest.
+fn in_the_way(f: &Field, c: &Content, g: &GameState, (x, y): Cell) -> Option<String> {
+    if !c.walk_at(|x, y| f.tile(x, y), x, y) {
+        return Some("is no ground".into());
+    }
+    match f.npc_at(x, y) {
+        Some(i) => Some(format!("is on {}", f.npcs[i].npc)),
+        None => (!f.walkable(x, y, c, g)).then(|| "is on a chest".into()),
+    }
+}
+
+/// Every cell where a game of `v` could be saved, in every state of its map: how many there
+/// are, and a line for each that does not wake on free ground of the same map. Off the maps
+/// where the chapter does not begin again, everybody wakes where it does.
+fn in_somebodys_place(c: &Content, v: &Version, only: &[&str]) -> (usize, Vec<String>) {
+    let stood = stood(v);
+    let mut game = saves(c)
+        .into_iter()
+        .map(|(_, g)| g)
+        .find(|g| g.member("mira").is_some())
+        .expect("a game with Mira");
+    game.layout = v.layout;
+    let (mut cells, mut out) = (0, BTreeSet::new());
+    let mut again = None;
+    for (id, old) in &drawn(v.maps) {
+        if !only.is_empty() && !only.contains(&id.as_str()) {
+            continue;
+        }
+        let saved: Vec<(Cell, u8)> = old.cells().filter(|(_, s)| *s != b'#').collect();
+        cells += saved.len();
+        if let Some(r) = c.restart_for(v.layout, id, &game.flags) {
+            let mut g = game.clone();
+            (g.map, (g.x, g.y)) = (id.clone(), saved[0].0);
+            settle(&mut g, c);
+            assert_eq!((&g.map, g.x, g.y), (&r.to.0, r.to.1, r.to.2), "from {id}");
+            again = Some(&r.to);
+            continue;
+        }
+        // The table moves whoever it names, and `settle` goes by it.
+        for &(at, _) in &saved {
+            let to = c.layout.today(v.layout, id, at);
+            if to != at {
+                let mut g = game.clone();
+                (g.map, (g.x, g.y)) = (id.clone(), at);
+                settle(&mut g, c);
+                if (&g.map, (g.x, g.y)) != (id, to) {
+                    out.insert(format!("{id} {at:?} -> {to:?}: wakes on {}", g.map));
+                }
+            }
+        }
+        let mut seen = BTreeSet::new();
+        for g in states(c, id, &stood, &game) {
+            let f = Field::enter(id, &g, c);
+            let then = taken_then(&stood, id, &g, c);
+            let people: Vec<Cell> = f.npcs.iter().map(|n| (n.x, n.y)).collect();
+            let chests: Vec<Cell> = f.chests.iter().map(|h| h.at).collect();
+            if !seen.insert((f.tiles.clone(), people, chests, then.clone())) {
+                continue;
+            }
+            for &(at, was) in saved.iter().filter(|(at, _)| !then.contains(at)) {
+                let to = c.layout.today(v.layout, id, at);
+                let Some(what) = in_the_way(&f, c, &g, to) else {
+                    continue;
+                };
+                // Ground that comes and goes, as it did: nobody has saved there while away.
+                if to == at && matches!(was, b'?' | b'!') && what == "is no ground" {
+                    continue;
+                }
+                out.insert(format!("{id} {at:?} -> {to:?}: {what}"));
+            }
+        }
+    }
+    if let Some((map, x, y)) = again {
+        for g in states(c, map, &[], &game) {
+            let f = Field::enter(map, &g, c);
+            if let Some(what) = in_the_way(&f, c, &g, (*x, *y)) {
+                out.insert(format!("{map} ({x}, {y}), where all begin again: {what}"));
+            }
+        }
+    }
+    (cells, out.into_iter().collect())
+}
+
 #[test]
-#[ignore = "writes the fixture from the maps of 0.1.3"]
+fn nobody_of_0_1_3_wakes_on_somebody_or_something() {
+    let (c, _) = load(|_, t| t.to_string());
+    let (cells, wrong) = in_somebodys_place(&c, &V0_1_3, &[]);
+    println!("0.1.3: {cells} cells");
+    assert!(cells > 30_000, "{cells}");
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn nobody_of_0_1_2_1_wakes_on_somebody_or_something() {
+    let real = load(|_, t| t.to_string());
+    let lost = lost_since(&real, &V0_1_2_1);
+    assert!(lost.is_empty(), "{}", lost.join("\n"));
+    let (cells, wrong) = in_somebodys_place(&real.0, &V0_1_2_1, &[]);
+    println!("0.1.2.1: {cells} cells");
+    assert!(cells > 30_000, "{cells}");
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The shell of the island: whoever comes from before it moves off its cell, from whatever layout
+/// the island has had, and whoever has found it since may stand there.
+#[test]
+fn only_who_saved_before_the_shell_moves_off_its_cell() {
+    let (c, _) = load(|_, t| t.to_string());
+    for since in 0..=c.layout.layout {
+        let to = if since < SINCE { (34, 22) } else { (34, 21) };
+        assert_eq!(c.layout.today(since, "saltmere", (34, 21)), to, "{since}");
+    }
+}
+
+/// Without their rows, the cells taken since are told, each with who or what is there now.
+#[test]
+fn a_cell_taken_since_without_a_move_is_told() {
+    let rows = [
+        ("brannock_house", "[9, 4, 9, 4]"),
+        ("rook_house", "[6, 4, 6, 4]"),
+        ("saltmere", "[34, 21, 34, 21]"),
+    ];
+    let (c, _) = load(|p, t| {
+        let mut t = t.to_string();
+        if p == "data/save_moves.toml" {
+            for (map, from) in rows {
+                let row = format!("[[move]]\nmap = \"{map}\"\nfrom = {from}\n");
+                let (before, after) = t.split_once(&row).expect("its row");
+                let (_, rest) = after.split_once("\n\n").expect("the next");
+                t = format!("{before}{rest}");
+            }
+        }
+        t
+    });
+    let maps = rows.map(|(map, _)| map);
+    assert_eq!(
+        in_somebodys_place(&c, &V0_1_3, &maps).1,
+        [
+            "brannock_house (9, 4) -> (9, 4): is on choppina",
+            "rook_house (6, 4) -> (6, 4): is on grumbolt",
+        ]
+    );
+    assert_eq!(
+        in_somebodys_place(&c, &V0_1_2_1, &maps).1,
+        ["saltmere (34, 21) -> (34, 21): is no ground"]
+    );
+}
+
+/// Every file under `dir` that is text, by its path from `root`.
+fn files(dir: &Path, root: &Path, out: &mut Vec<(String, String)>) {
+    for e in std::fs::read_dir(dir).unwrap() {
+        let p = e.unwrap().path();
+        if p.is_dir() {
+            files(&p, root, out);
+        } else if let Ok(t) = std::fs::read_to_string(&p) {
+            let name = p.strip_prefix(root).unwrap().to_str().unwrap();
+            out.push((name.to_string(), t));
+        }
+    }
+}
+
+/// Writes the two fixtures of a version from its own data, taken from its tag:
+/// `git archive v0.1.3 data assets | tar -x -C DIR`, then
+/// `FROM=DIR MAPS=file WHO=file cargo test --test kept_places -- --ignored`.
+#[test]
+#[ignore = "writes the fixtures of an old version"]
 fn write_the_census() {
-    let (c, texts) = load(|_, t| t.to_string());
-    let out = std::env::var("CENSUS").expect("CENSUS: the file to write");
-    std::fs::write(out, census(&grounds(&c, &ways_in(&c, &texts)))).unwrap();
+    let var = |name| std::env::var(name).unwrap_or_else(|_| panic!("{name}: see above"));
+    let root = PathBuf::from(var("FROM"));
+    let mut found = Vec::new();
+    files(&root, &root, &mut found);
+    let (c, texts) = read(found);
+    let maps = census(&grounds(&c, &ways_in(&c, &texts)));
+    std::fs::write(var("MAPS"), maps).unwrap();
+    std::fs::write(var("WHO"), who(&c)).unwrap();
 }

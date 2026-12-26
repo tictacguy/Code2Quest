@@ -1,0 +1,118 @@
+place archive_gate 11,5 corvin
+story archive_gate 4,11 quill flag:lantern_returned
+place chapel 5,3 maelis
+place chapel 10,2 fenn
+place hal_house 5,3 hal
+place inn 4,2 marta
+story inn 9,7 tamsin time:night
+story inn 3,8 villager_bram time:night
+story lighthouse 7,4 mother !flag:bedtime
+story lighthouse 3,3 gran !flag:bedtime
+story lighthouse 3,3 mother flag:massacre
+story lighthouse 6,3 father flag:massacre
+story lighthouse_gran 6,5 gran flag:massacre
+story reedholm 49,12 rennick flag:met_ysmay
+story reedholm 47,13 keep_guard_a flag:met_ysmay
+story reedholm 55,13 keep_guard_b flag:met_ysmay
+place reedholm 36,26 tobb
+story reedholm 18,25 wenna !time:night
+story reedholm 39,41 halvard !time:night
+story reedholm 53,41 corla !time:night
+place reedholm 30,17 hollis
+story reedholm 38,18 dagny !time:night
+story reedholm 23,5 odo !time:night
+story reedholm 40,34 lise !time:night
+story reedholm 27,19 nib !time:night
+story reedholm 25,21 ree !time:night
+story reedholm 5,11 aldous !time:night
+story reedholm 43,19 rinna !time:night
+story reedholm 44,33 halde !time:night
+place reedholm_keep 16,4 ysmay
+place reedholm_keep 12,11 keep_door_guard_a
+place reedholm_keep 16,11 keep_door_guard_b
+place reedholm_keep 10,2 keep_throne_guard_a
+place reedholm_keep 18,2 keep_throne_guard_b
+place reedholm_keep 14,14 inga
+place reedholm_keep 4,15 maren
+place reedholm_keep 4,2 helka
+place reedholm_keep 11,31 tova
+place reedholm_keep 3,21 sigrun
+place reedholm_keep 6,24 edde
+place reedholm_keep 23,23 ketil
+place reedholm_keep 24,30 arvo
+story reedholm_keep 2,5 gerd !time:night
+place reedholm_keep 14,25 brund
+place reedholm_keep 11,20 pim
+place reedholm_keep 11,14 keep_guard_rounds
+place reedholm_keep 6,7 osla
+chest saltmere 31,35 saltmere_cairn
+chest saltmere 6,45 saltmere_rocks
+chest saltmere 25,39 saltmere_clearing
+chest saltmere 51,45 saltmere_boathouse
+story saltmere 49,50 father !flag:bedtime
+place shop 3,2 pell
+chest shop_cellar 5,5 pell_cellar_tonic
+chest thornwick 45,8 thornwick_nook
+chest thornwick 3,10 thornwick_clearing
+chest thornwick 85,31 thornwick_woodpile
+place thornwick 67,49 oswin
+place thornwick 75,51 dunstan
+story thornwick 55,30 hesper !time:night
+story thornwick 47,29 kit !time:night
+story thornwick 43,55 rook !time:night
+story thornwick 47,54 wynne time:night
+story thornwick 16,47 nell !time:night
+story thornwick 42,28 tamsin !time:night
+story thornwick 40,31 villager_ada !time:night
+story thornwick 31,28 villager_bram !time:night
+story thornwick 82,31 brannock !time:night
+chest vale 36,23 vale_page2
+chest vale 75,60 vale_crate
+chest vale 151,109 vale_tower_cache
+chest vale 164,134 vale_secret_tonic
+chest warren 4,10 warren_smoke
+chest warren 20,21 warren_lid
+chest warren 12,14 warren_niche
+chest warren 31,9 warren_sting
+story warren 6,15 ilka !flag:ilka_freed
+chest warren_hall 12,3 warren_stone
+chest warren_hall 24,3 warren_page3
+chest warren_hall 20,2 warren_hoard
+plan reedholm_keep 27,32 arvo time:night
+plan brannock_house 1,2 brannock time:night
+plan reedholm_keep 5,20 brund time:dawn
+plan reedholm_keep 5,20 brund time:dusk
+plan reedholm_keep 23,16 brund time:night
+plan archive_gate 11,5 corvin time:day
+plan thornwick 75,51 dunstan time:day
+plan thornwick 75,51 dunstan time:night
+plan reedholm_keep 23,11 edde time:night
+plan hal_house 5,3 hal time:dawn
+plan hal_house 5,3 hal time:day
+plan hal_house 9,2 hal time:night
+plan reedholm_keep 5,11 helka time:night
+plan hesper_house 1,2 hesper time:night
+plan reedholm_keep 25,11 inga time:night
+plan reedholm_keep 27,25 ketil time:night
+plan thornwick 47,29 kit time:day
+plan ada_house 7,2 kit time:night
+plan chapel 5,3 maelis time:day
+plan reedholm_keep 3,11 maren time:night
+plan thornwick 16,47 nell time:day
+plan thornwick_cottage 1,2 nell time:night
+plan reedholm_keep 4,16 osla time:night
+plan thornwick 67,49 oswin time:day
+plan thornwick 67,49 oswin time:night
+plan reedholm_keep 25,16 pim time:night
+plan thornwick 43,55 rook time:day
+plan rook_house 1,2 rook time:night
+plan reedholm_keep 21,11 sigrun time:night
+plan thornwick 42,28 tamsin time:day
+plan inn 9,7 tamsin time:night
+plan reedholm_keep 27,11 tova time:night
+plan ada_house 1,2 villager_ada time:night
+plan wynne_house 1,2 wynne time:dawn
+plan wynne_house 1,2 wynne time:day
+plan wynne_house 4,3 wynne time:dusk
+plan thornwick 47,54 wynne time:night
+plan reedholm_keep 1,11 ysmay time:night
