@@ -65,11 +65,11 @@ fn walk(c: &Content, map: &str, flags: &[&str], (x, y): (i32, i32)) -> bool {
 }
 
 #[test]
-fn every_bedroom_has_one_way_down_and_one_way_up() {
+fn every_bedroom_has_one_stair_down_and_one_way_up() {
     let c = content();
     for i in 1..=3 {
         let (below, here, above) = (FLOORS[i - 1], FLOORS[i], FLOORS[i + 1]);
-        assert_eq!(ways(&c, here, below).len(), 1, "{here}: one way down");
+        one_stair_down(&c, here, below);
         assert_eq!(ways(&c, here, above).len(), 1, "{here}: one way up");
     }
     assert_eq!(
@@ -77,11 +77,15 @@ fn every_bedroom_has_one_way_down_and_one_way_up() {
         1,
         "the kitchen: one way up"
     );
-    assert_eq!(
-        ways(&c, "lighthouse_attic", FLOORS[3]).len(),
-        1,
-        "Grandpa's room: one way down"
-    );
+    one_stair_down(&c, "lighthouse_attic", FLOORS[3]);
+}
+
+/// The stairs down of `here` are taken from both cells of their first step, to the same place.
+fn one_stair_down(c: &Content, here: &str, below: &str) {
+    let ways = ways(c, here, below);
+    let at: Vec<(i32, i32)> = ways.iter().map(|w| w.0).collect();
+    assert_eq!(at, [(9, 4), (9, 3)], "{here}: one stair down");
+    assert_eq!(ways[0].1, ways[1].1, "{here}: to one place");
 }
 
 #[test]
