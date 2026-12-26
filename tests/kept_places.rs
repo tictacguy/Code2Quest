@@ -299,29 +299,29 @@ fn in_the_shop(walls: &[Cell], rows: &[(Cell, Cell)]) -> Vec<String> {
 fn a_closed_cell_without_a_good_move_is_told_whatever_the_map() {
     // As it is, nothing to say; a new wall is told, and a move to open ground mends it.
     assert_eq!(in_the_shop(&[], &[]), [""; 0]);
-    let wall = (4, 2);
+    let wall = (4, 3);
     assert_eq!(
         in_the_shop(&[wall], &[]),
-        ["ada_house (4, 2) -> (4, 2): is closed and has no move"]
+        ["ada_house (4, 3) -> (4, 3): is closed and has no move"]
     );
-    assert_eq!(in_the_shop(&[wall], &[(wall, (4, 3))]), [""; 0]);
+    assert_eq!(in_the_shop(&[wall], &[(wall, (4, 4))]), [""; 0]);
     // Not onto whoever stands there.
     assert_eq!(
-        in_the_shop(&[wall], &[(wall, (3, 3))]),
-        ["ada_house (4, 2) -> (3, 3): moves onto someone"]
+        in_the_shop(&[wall], &[(wall, (5, 8))]),
+        ["ada_house (4, 3) -> (5, 8): moves onto someone"]
     );
 
-    // The way behind the counter walled up: the cells there are open still, but nobody gets
-    // out of them, and a move among them is no better.
-    let walls = [(6, 4), (7, 4)];
-    let rows = [(walls[0], (6, 5)), (walls[1], (6, 5)), ((2, 2), (2, 3))];
+    // The way to the bedroom walled up: the cells there are open still, but nobody gets out of
+    // them, and a move among them is no better.
+    let walls = [(4, 5), (5, 5)];
+    let rows = [(walls[0], (4, 6)), (walls[1], (4, 6)), ((2, 2), (2, 3))];
     let said = in_the_shop(&walls, &rows);
     assert!(
         said.contains(&"ada_house (2, 2) -> (2, 3): moves out of reach".into())
             && said.contains(&"ada_house (4, 3) -> (4, 3): is shut off and has no move".into())
             && !said
                 .iter()
-                .any(|l| l.contains("(6, 4)") || l.contains("(7, 4)")),
+                .any(|l| l.starts_with("ada_house (4, 5)") || l.starts_with("ada_house (5, 5)")),
         "{said:?}"
     );
 }
