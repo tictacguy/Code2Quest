@@ -96,11 +96,6 @@ to = [1, 4]
 
 [[move]]
 map = "inn"
-from = [10, 2, 10, 2]
-to = [9, 2]
-
-[[move]]
-map = "inn"
 from = [4, 6, 4, 6]
 to = [5, 6]
 
@@ -146,11 +141,6 @@ to = [6, 3]
 
 [[move]]
 map = "inn_upstairs"
-from = [10, 2, 10, 2]
-to = [9, 2]
-
-[[move]]
-map = "inn_upstairs"
 from = [1, 5, 1, 5]
 to = [1, 4]
 
@@ -182,11 +172,6 @@ to = [6, 4]
 [[move]]
 map = "shop"
 from = [7, 2, 8, 2]
-to = [9, 2]
-
-[[move]]
-map = "shop"
-from = [10, 2, 10, 2]
 to = [9, 2]
 
 [[move]]
@@ -268,11 +253,6 @@ to = [10, 6]
 map = "shop"
 from = [11, 7, 11, 7]
 to = [11, 6]
-
-[[move]]
-map = "shop_cellar"
-from = [6, 1, 6, 1]
-to = [5, 1]
 
 [[move]]
 map = "shop_cellar"
@@ -631,8 +611,8 @@ to = [6, 6]
 
 [[move]]
 map = "aldren_house"
-from = [11, 2, 12, 2]
-to = [11, 3]
+from = [12, 2, 12, 3]
+to = [10, 3]
 
 [[move]]
 map = "aldren_house"
@@ -648,16 +628,6 @@ to = [4, 2]
 map = "aldren_house"
 from = [7, 2, 7, 2]
 to = [7, 3]
-
-[[move]]
-map = "aldren_house"
-from = [10, 2, 10, 2]
-to = [9, 2]
-
-[[move]]
-map = "aldren_house"
-from = [12, 3, 12, 3]
-to = [11, 3]
 
 [[move]]
 map = "aldren_house"
